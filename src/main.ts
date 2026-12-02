@@ -1,20 +1,15 @@
 import './style.css';
-import { renderHome, renderMethods, renderDatasets, renderMetrics } from './pages/static';
+import { renderFindings } from './pages/findings';
 import { renderLab } from './pages/lab';
-import { renderArchive } from './pages/archive';
 import { renderHardware } from './pages/hardware';
-import { renderCalc } from './pages/calc';
+import { renderNotes } from './pages/notes';
 import { hideTip } from './ui/charts';
 
 const ROUTES: Record<string, { title: string; render: (el: HTMLElement) => void | Promise<void> }> = {
-  '': { title: 'Genel bakış', render: renderHome },
-  lab: { title: 'Laboratuvar', render: renderLab },
-  arsiv: { title: 'Deney arşivi', render: renderArchive },
-  yontemler: { title: 'Yöntemler', render: renderMethods },
-  olcutler: { title: 'Kalite ölçütleri', render: renderMetrics },
-  veri: { title: 'Veri setleri', render: renderDatasets },
-  donanim: { title: 'Donanım ve maliyet', render: renderHardware },
-  hesap: { title: 'Uçuş hesaplayıcı', render: renderCalc },
+  '': { title: 'Bulgular', render: renderFindings },
+  deney: { title: 'Deney', render: renderLab },
+  donanim: { title: 'Donanım', render: renderHardware },
+  notlar: { title: 'Notlar', render: renderNotes },
 };
 
 const nav = document.getElementById('nav')!;

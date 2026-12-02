@@ -1,17 +1,15 @@
 import type { SimConfig } from '../sim/flight';
 
-export type AlgoId = 'orb' | 'akaze' | 'brisk' | 'kaze' | 'lk' | 'gnss_imu' | 'fusion';
+export type AlgoId = 'orb' | 'akaze' | 'lk' | 'gnss_imu' | 'fusion';
 
 export interface AlgoInfo { id: AlgoId; name: string; kind: 'görsel' | 'sensör' | 'füzyon'; desc: string; }
 
 export const ALGOS: AlgoInfo[] = [
-  { id: 'orb', name: 'ORB + Hamming + RANSAC', kind: 'görsel', desc: 'FAST köşe + ikili BRIEF tanımlayıcı. Düşük hesaplama maliyeti.' },
-  { id: 'akaze', name: 'AKAZE + Hamming + RANSAC', kind: 'görsel', desc: 'Doğrusal olmayan ölçek uzayı, ikili M-LDB tanımlayıcı.' },
-  { id: 'brisk', name: 'BRISK + Hamming + RANSAC', kind: 'görsel', desc: 'Ölçek uzayında AGAST + ikili örnekleme deseni.' },
-  { id: 'kaze', name: 'KAZE + L2 + RANSAC', kind: 'görsel', desc: 'Kayan nokta tanımlayıcı; doğru ama yavaş (SIFT\'e en yakın seçenek).' },
-  { id: 'lk', name: 'Shi-Tomasi + Lucas–Kanade akışı', kind: 'görsel', desc: 'Ardışık karelerde nokta takibi; tanımlayıcı yok.' },
-  { id: 'gnss_imu', name: 'Yalnızca GNSS/IMU projeksiyonu', kind: 'sensör', desc: 'Görüntü eşleştirme yok; kare, kestirilen konum ve yönelimle zemine yansıtılır.' },
-  { id: 'fusion', name: 'ORB + GNSS (basit füzyon)', kind: 'füzyon', desc: 'ORB zinciri, her karede GNSS konumuyla tamamlayıcı filtre şeklinde düzeltilir.' },
+  { id: 'orb', name: 'ORB', kind: 'görsel', desc: 'Hızlı öznitelik eşleştirme. Jetson/Pi üzerinde canlı çalışabilecek en hafif seçenek.' },
+  { id: 'akaze', name: 'AKAZE', kind: 'görsel', desc: 'ORB ile aynı iş, daha doğru ama yaklaşık 2 kat yavaş.' },
+  { id: 'lk', name: 'Optik akış', kind: 'görsel', desc: 'Lucas–Kanade nokta takibi. Kareler arası dönüş büyükse zorlanır.' },
+  { id: 'gnss_imu', name: 'Sadece GNSS + IMU', kind: 'sensör', desc: 'Görüntü eşleştirme yok; kare, ölçülen konum ve yönelimle zemine yansıtılır.' },
+  { id: 'fusion', name: 'ORB + GNSS', kind: 'füzyon', desc: 'ORB zinciri, GNSS konumuyla düzeltilir (basit Kalman).' },
 ];
 
 export interface PerFrame { err: number; kp: number; matches: number; inliers: number; precision: number; ms: number; ok: boolean; }
