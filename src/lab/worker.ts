@@ -1,10 +1,10 @@
 /// <reference lib="webworker" />
 // Deney motoru: sentetik uçuş kareleri üretir, OpenCV.js (WASM) ile eşleştirme ve
 // homografi zinciri çalıştırır, gerçek geometriye göre hataları ölçer.
-import { apply, deg, imagePoints, inv, M3, mapToImage, mul, mulberry32, normalize, Pose } from '../sim/geometry';
+import { apply, deg, gauss, imagePoints, inv, M3, mapToImage, mul, mulberry32, normalize, Pose } from '../sim/geometry';
 import { Flight, frameErrors, MAP_GSD, MAP_H, MAP_W, planFlight, sensorPoses, SimConfig } from '../sim/flight';
 import { generateTerrain } from '../sim/terrain';
-import type { AlgoId, FromWorker, Metrics, MatchViz, PerFrame, RunResult, ToWorker } from './types';
+import type { AlgoId, FromWorker, Metrics, MatchViz, PerFrame, RealConfig, RunResult, ToWorker } from './types';
 
 declare const self: DedicatedWorkerGlobalScope;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -22,6 +22,7 @@ self.onmessage = async (ev: MessageEvent<ToWorker>) => {
     if (msg.type === 'init') await init(msg.opencvUrl);
     else if (msg.type === 'preview') preview(msg.config);
     else if (msg.type === 'run') await runSim(msg.config, msg.algos, msg.vizPair);
+    else if (msg.type === 'runReal') await runReal(msg.config, msg.algos, msg.baseUrl);
     else if (msg.type === 'runVideo') await runVideo(msg.frames, msg.algos, msg.nFeatures);
   } catch (e) {
     post({ type: 'error', message: e instanceof Error ? e.message : String(e) });
@@ -232,6 +233,17 @@ function lkPair(prev: any, next: any, nFeatures: number): { src: number[]; dst: 
   return { src, dst, kp };
 }
 
+/** Füzyon düzeltmesi: kestirimin köşelerini sensör kestirimine K oranında yaklaştırır (konum, dönüş ve ölçek birlikte). */
+function blendTo(E: M3, S: M3, K: number, w: number, h: number): M3 {
+  const cs = [[0, 0], [w, 0], [w, h], [0, h]] as [number, number][];
+  const dst = cs.flatMap(([x, y]) => { const [a, b] = apply(E, x, y), [c, d] = apply(S, x, y); return [a + (c - a) * K, b + (d - b) * K]; });
+  const A = cv.matFromArray(4, 1, cv.CV_32FC2, cs.flat()), B = cv.matFromArray(4, 1, cv.CV_32FC2, dst);
+  const M = cv.getPerspectiveTransform(A, B);
+  const out = normalize(Array.from(M.data64F as Float64Array));
+  A.delete(); B.delete(); M.delete();
+  return out;
+}
+
 // ---------------- deney koşucuları ----------------
 
 const MOSAIC_SCALE = 0.25;
@@ -318,10 +330,7 @@ async function runSim(c: SimConfig, algos: AlgoId[], vizPair: number) {
               kfP += kfQ;
               const K = kfP / (kfP + c.gnssSigma ** 2);
               kfP = (1 - K) * kfP;
-              const cx = fl.intr.w / 2, cy = fl.intr.hgt / 2;
-              const [vx, vy] = apply(E, cx, cy);
-              const [gx, gy] = apply(inv(mapToImage(sensors[i], fl.intr, MAP_GSD)), cx, cy);
-              E = normalize(mul([1, 0, (gx - vx) * K, 0, 1, (gy - vy) * K, 0, 0, 1], E));
+              E = blendTo(E, inv(mapToImage(sensors[i], fl.intr, MAP_GSD)), K, fl.intr.w, fl.intr.hgt);
             }
           }
           if (i === pair) {
@@ -509,6 +518,175 @@ async function runVideo(frames: ImageData[], algos: AlgoId[], nFeatures: number)
     const estPath = est.map((e) => { const [u, v] = apply(mul(T, e), w / 2, h / 2); return [u, v] as [number, number]; });
     post({ type: 'result', result: { algo, config: null, metrics, perFrame: per, mosaic: matToImageData(mosaic), mosaicScale: sc, truthPath: [], estPath, matchViz: viz } });
     mosaic.delete();
+  }
+  post({ type: 'done' });
+}
+
+// ---------------- gerçek uçuş verisi (RTK konumlu fotoğraflar) ----------------
+
+interface RealFrame { file: string; east: number; north: number; relAlt: number; gimbalYaw: number; gimbalPitch: number }
+interface RealGcp { frame: number; id: string; x: number; y: number; east: number; north: number }
+interface RealMeta { title: string; width: number; focalPx: number; frames: RealFrame[]; gcps: RealGcp[] }
+let realCache: { base: string; meta: RealMeta; blobs: Blob[] } | null = null;
+
+async function loadRealBlobs(base: string) {
+  if (realCache?.base === base) return realCache;
+  const meta: RealMeta = await (await fetch(base + 'meta.json')).json();
+  const blobs: Blob[] = [];
+  for (let i = 0; i < meta.frames.length; i++) {
+    blobs.push(await (await fetch(base + meta.frames[i].file)).blob());
+    if (i % 8 === 0) post({ type: 'progress', algo: 'hazırlık', done: i + 1, total: meta.frames.length, note: 'Fotoğraflar indiriliyor' });
+  }
+  realCache = { base, meta, blobs };
+  return realCache;
+}
+
+async function decode(blob: Blob, width: number): Promise<ImageData> {
+  const bmp = await createImageBitmap(blob, { resizeWidth: width, resizeQuality: 'high' });
+  const oc = new OffscreenCanvas(bmp.width, bmp.height);
+  const g = oc.getContext('2d')!;
+  g.drawImage(bmp, 0, 0); bmp.close();
+  return g.getImageData(0, 0, oc.width, oc.height);
+}
+
+/** RTK konumu + gimbal açılarından zemin (metre; X doğu, Y güney) -> görüntü homografisi. Zemin düz kabul edilir. */
+function realGroundToImage(fr: RealFrame, w: number, h: number, focal: number): M3 {
+  const psi = fr.gimbalYaw * deg;
+  const pose: Pose = { x: fr.east, y: -fr.north, h: fr.relAlt, heading: Math.atan2(-Math.cos(psi), Math.sin(psi)), pitch: -(90 + fr.gimbalPitch) * deg, roll: 0, yawJit: 0 };
+  return mapToImage(pose, { w, hgt: h, f: focal }, 1);
+}
+
+async function runReal(rc: RealConfig, algos: AlgoId[], base: string) {
+  const { meta, blobs } = await loadRealBlobs(base);
+  const idx = meta.frames.map((_, i) => i).filter((i) => i % rc.step === 0);
+  const n = idx.length;
+  const first = await decode(blobs[0], rc.width);
+  const w = first.width, h = first.height;
+  const focal = meta.focalPx * w / meta.width;
+  const truth = idx.map((i) => inv(realGroundToImage(meta.frames[i], w, h, focal))); // görüntü -> zemin
+  const cx = w / 2, cy = h / 2;
+  const center = (E: M3) => apply(E, cx, cy);
+  const truthC = truth.map(center);
+  // sensör kestirimi: RTK kaydı veya ona eklenmiş standart GNSS/IMU hatası (simülasyondakiyle aynı hata modeli)
+  const rnd = mulberry32(7);
+  let bx = gauss(rnd) * rc.gnssSigma * 0.8, by = gauss(rnd) * rc.gnssSigma * 0.8;
+  const yb = gauss(rnd) * rc.imuSigmaDeg * 0.7;
+  const sens = idx.map((i) => {
+    if (!rc.gnssSigma && !rc.imuSigmaDeg) return truth[idx.indexOf(i)];
+    bx = 0.97 * bx + 0.24 * gauss(rnd) * rc.gnssSigma * 0.8; by = 0.97 * by + 0.24 * gauss(rnd) * rc.gnssSigma * 0.8;
+    const fr = meta.frames[i];
+    const noisy = { ...fr, east: fr.east + bx + gauss(rnd) * rc.gnssSigma * 0.6, north: fr.north + by + gauss(rnd) * rc.gnssSigma * 0.6,
+      gimbalYaw: fr.gimbalYaw + yb + gauss(rnd) * rc.imuSigmaDeg * 0.7 };
+    return inv(realGroundToImage(noisy, w, h, focal));
+  });
+  const kfQ = 0.8 ** 2, kfR = Math.max(rc.gnssSigma, 0.05) ** 2; // görsel adım belirsizliği (ölçülen medyan ~1 m), GNSS ölçüm gürültüsü
+  // yer kontrol noktaları: yalnızca kullanılan karelerdekiler
+  const gcps = meta.gcps.filter((g) => g.frame % rc.step === 0).map((g) => ({ ...g, k: idx.indexOf(g.frame), x: g.x * w / meta.width, y: g.y * w / meta.width }));
+  // ardışık kareler gerçekte örtüşüyor mu? (örtüşmüyorsa eşleşme beklenmez, kayıp sayılmaz)
+  const overlaps = idx.map((_, k) => { if (!k) return true; const [u, v] = apply(inv(truth[k - 1]), ...truthC[k]); return u >= 0 && u < w && v >= 0 && v < h; });
+  // mozaik sınırları: gerçek izdüşümler
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const T of truth) for (const [x, y] of imagePoints(w, h)) { const [u, v] = apply(T, x, y); x0 = Math.min(x0, u); y0 = Math.min(y0, v); x1 = Math.max(x1, u); y1 = Math.max(y1, v); }
+  x0 -= 20; y0 -= 20; x1 += 20; y1 += 20;
+  const sc = Math.min(5, 1200 / Math.max(x1 - x0, y1 - y0));
+  const MW = Math.ceil((x1 - x0) * sc), MH = Math.ceil((y1 - y0) * sc);
+  const T0: M3 = [sc, 0, -x0 * sc, 0, sc, -y0 * sc, 0, 0, 1];
+  const toMos = ([u, v]: [number, number]) => [(u - x0) * sc, (v - y0) * sc] as [number, number];
+  let pathLength = 0;
+  for (let k = 1; k < n; k++) pathLength += Math.hypot(truthC[k][0] - truthC[k - 1][0], truthC[k][1] - truthC[k - 1][1]);
+
+  for (const algo of algos) {
+    const det = makeDetector(algo, rc.nFeatures);
+    const matcher = det ? new cv.BFMatcher(det.norm, false) : null;
+    const mosaic = new cv.Mat(MH, MW, cv.CV_8UC4, new cv.Scalar(0, 0, 0, 0));
+    const est: M3[] = [];
+    const per: PerFrame[] = [];
+    const steps: number[] = [], grid: number[] = [];
+    let prevGray: unknown = null, prevFeat: Feat | null = null, prevImg: ImageData | null = null;
+    let viz: MatchViz | undefined;
+    const pair = Math.max(1, Math.floor(n / 4));
+    let kfP = kfR;
+    // kesintisiz görsel zincir parçaları: [son hata, yol uzunluğu]
+    const segs: [number, number][] = []; let segLen = 0;
+    const closeSeg = (k: number) => { if (k > 0 && segLen > 0) segs.push([per[k - 1].err, segLen]); segLen = 0; };
+    for (let k = 0; k < n; k++) {
+      const img = k ? await decode(blobs[idx[k]], rc.width) : first;
+      const rgba = cv.matFromImageData(img);
+      const gray = new cv.Mat(); cv.cvtColor(rgba, gray, cv.COLOR_RGBA2GRAY);
+      const pf: PerFrame = { err: NaN, kp: 0, matches: 0, inliers: 0, precision: NaN, ms: 0, ok: true };
+      const t0 = performance.now();
+      const feat = det ? detect(det.det, gray) : null;
+      let E: M3;
+      if (algo === 'gnss_imu') { E = sens[k]; pf.ms = performance.now() - t0; }
+      else if (k === 0) { pf.kp = feat ? feat.pts.length / 2 : 0; pf.ms = performance.now() - t0; E = sens[0]; }
+      else {
+        let src: number[], dst: number[], kp: number;
+        if (algo === 'lk') { const r = lkPair(prevGray, gray, rc.nFeatures); src = r.src; dst = r.dst; kp = r.kp; }
+        else { const r = matchPair(det!.norm, prevFeat!, feat!, matcher); src = r.src; dst = r.dst; kp = feat!.pts.length / 2; }
+        const hh = homography(src, dst);
+        pf.ms = performance.now() - t0;
+        pf.kp = kp; pf.matches = src.length / 2; pf.inliers = hh.mask.reduce((a, b) => a + (b ? 1 : 0), 0);
+        const rel = hh.H;
+        const valid = rel && pf.inliers >= 15 && pf.inliers >= 0.25 * pf.matches && sane(rel, w, h);
+        if (!valid) {
+          // takip kaybı: sensör pozundan yeniden başlat. Gerçekte örtüşme yoksa kayıp sayılmaz.
+          pf.ok = !overlaps[k];
+          E = sens[k]; kfP = kfR; closeSeg(k);
+        } else {
+          const relInv = inv(rel!);
+          E = normalize(mul(est[k - 1], relInv));
+          segLen += Math.hypot(truthC[k][0] - truthC[k - 1][0], truthC[k][1] - truthC[k - 1][1]);
+          if (algo === 'fusion') {
+            kfP += kfQ;
+            const K = kfP / (kfP + kfR);
+            kfP = (1 - K) * kfP;
+            E = blendTo(E, sens[k], K, w, h);
+          }
+          const [a, b] = apply(mul(truth[k - 1], relInv), cx, cy);
+          steps.push(Math.hypot(a - truthC[k][0], b - truthC[k][1]));
+          const cells = new Set<number>();
+          for (let q = 0; q < pf.matches; q++) if (hh.mask[q]) cells.add(Math.min(3, Math.floor(dst[2 * q + 1] / h * 4)) * 4 + Math.min(3, Math.floor(dst[2 * q] / w * 4)));
+          grid.push(cells.size / 16);
+        }
+        if (k === pair) {
+          const lines: number[] = [];
+          for (let q = 0; q < pf.matches; q++) lines.push(src[2 * q], src[2 * q + 1], dst[2 * q], dst[2 * q + 1], hh.mask[q] ? 1 : 0);
+          viz = { pair, w, h, a: prevImg!, b: img, lines };
+        }
+      }
+      const [ex, ey] = center(E);
+      pf.err = Math.hypot(ex - truthC[k][0], ey - truthC[k][1]);
+      est.push(E); per.push(pf);
+      const M = cv.matFromArray(3, 3, cv.CV_64F, mul(T0, E));
+      cv.warpPerspective(rgba, mosaic, M, mosaic.size(), cv.INTER_LINEAR, cv.BORDER_TRANSPARENT);
+      M.delete(); rgba.delete();
+      freeFeat(prevFeat); prevFeat = feat;
+      if (prevGray) (prevGray as { delete(): void }).delete();
+      prevGray = gray; prevImg = k + 1 === pair ? img : null;
+      if (k % 4 === 0 || k === n - 1) { post({ type: 'progress', algo, done: k + 1, total: n }); await new Promise((r) => setTimeout(r, 0)); }
+    }
+    freeFeat(prevFeat); if (prevGray) (prevGray as { delete(): void }).delete();
+    det?.det.delete(); matcher?.delete();
+    closeSeg(n);
+    const longSegs = segs.filter(([, l]) => l >= 20);
+    const expected = overlaps.slice(1).filter(Boolean).length;
+    const errs = per.map((p) => p.err);
+    const gErr = gcps.filter((g) => g.k >= 0).map((g) => { const [u, v] = apply(est[g.k], g.x, g.y); return Math.hypot(u - g.east, v + g.north); });
+    const pairs = per.slice(1);
+    const totM = pairs.reduce((a, p) => a + p.matches, 0), totI = pairs.reduce((a, p) => a + p.inliers, 0);
+    const metrics: Metrics = {
+      frames: n, rmseH: Math.sqrt(mean(errs.map((e) => e * e))), p95: pct(errs, 0.95), maxErr: Math.max(...errs),
+      finalDrift: errs[n - 1], driftPct: (errs[n - 1] / pathLength) * 100, iou: NaN, coverageRatio: NaN,
+      meanKp: mean(per.map((p) => p.kp || NaN)), meanMatches: mean(pairs.map((p) => p.matches)), meanInliers: mean(pairs.map((p) => p.inliers)),
+      inlierRatio: totM ? totI / totM : NaN, matchPrecision: NaN, ransacPrecision: NaN, relCornerErr: NaN, gridCoverage: mean(grid),
+      failures: per.filter((p) => !p.ok).length, msPerFrame: mean(pairs.map((p) => p.ms)), p95Ms: pct(pairs.map((p) => p.ms), 0.95),
+      gsdCm: meta.frames[0].relAlt / focal * 100, pathLength, stepErr: pct(steps, 0.5), matchRate: algo === 'gnss_imu' ? NaN : 1 - per.filter((p) => !p.ok).length / expected,
+      driftPer100: longSegs.length ? 100 * longSegs.reduce((a, s) => a + s[0], 0) / longSegs.reduce((a, s) => a + s[1], 0) : NaN, gcpErr: Math.sqrt(mean(gErr.map((e) => e * e))),
+    };
+    const result: RunResult = { algo, config: null, real: rc, metrics, perFrame: per, mosaic: matToImageData(mosaic), mosaicScale: sc,
+      truthPath: truthC.map(toMos), estPath: est.map((e) => toMos(center(e))), matchViz: viz };
+    mosaic.delete();
+    post({ type: 'result', result });
   }
   post({ type: 'done' });
 }

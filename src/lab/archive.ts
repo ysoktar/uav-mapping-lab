@@ -1,6 +1,6 @@
 // Deney arşivi: tarayıcıda IndexedDB. Sunucu gerektirmez; JSON ile dışa/içe aktarılabilir.
 import type { SimConfig } from '../sim/flight';
-import type { AlgoId, Metrics, PerFrame } from './types';
+import type { AlgoId, Metrics, PerFrame, RealConfig } from './types';
 
 export interface HardwareSnapshot { parts: Record<string, string>; costTl: [number, number]; weightG: number; powerW: number; usdTry: number; }
 
@@ -9,10 +9,11 @@ export interface Experiment {
   createdAt: string;
   appVersion: string;
   engine: string;              // ör. "OpenCV 4.12.0 (WASM)"
-  source: 'sentetik' | 'video';
+  source: 'sentetik' | 'video' | 'gercek';
   sourceLabel: string;
   configHash: string;
   config: SimConfig | null;
+  real?: RealConfig;
   algo: AlgoId;
   metrics: Metrics;
   perFrame: PerFrame[];
@@ -22,7 +23,7 @@ export interface Experiment {
   note?: string;
 }
 
-export const APP_VERSION = '0.2.0';
+export const APP_VERSION = '0.3.0';
 const DB = 'uav-mapping-lab', STORE = 'experiments';
 
 function open(): Promise<IDBDatabase> {
@@ -56,7 +57,7 @@ export async function findCached(hash: string, algo: AlgoId): Promise<Experiment
   return all.filter((e) => e.algo === algo && e.appVersion === APP_VERSION).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
 }
 
-export function hashConfig(c: SimConfig): string {
+export function hashConfig(c: SimConfig | RealConfig): string {
   const s = JSON.stringify(c, Object.keys(c).sort());
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }

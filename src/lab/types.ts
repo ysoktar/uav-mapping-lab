@@ -36,6 +36,10 @@ export interface Metrics {
   p95Ms: number;
   gsdCm: number;
   pathLength: number;
+  gcpErr?: number;        // m, gerçek veri: arazide ölçülmüş yer kontrol noktalarında harita hatası (RMSE)
+  stepErr?: number;
+  matchRate?: number;     // gerçek veri: gerçekte örtüşen ardışık karelerden eşleştirilebilenlerin oranı
+  driftPer100?: number;   // m, gerçek veri: kesintisiz görsel zincirde 100 m yol başına biriken sapma       // m, gerçek veri: tek adımlık (RTK'dan başlatılmış) konum hatasının medyanı
 }
 
 export interface MatchViz {
@@ -45,9 +49,18 @@ export interface MatchViz {
   lines: number[];   // x1,y1,x2,y2,flag(1 doğru, 0 yanlış, 2 inlier ama yanlış) tekrar eden
 }
 
+/** Gerçek uçuş verisi deneyi: fotoğraflar küçültülür, her `step`. fotoğraf kullanılır. */
+export interface RealConfig {
+  dataset: 'helenenschacht'; width: number; step: number; nFeatures: number;
+  gnssSigma: number;   // 0: kayıttaki RTK konumu; >0: RTK'ya yapay standart GNSS hatası eklenir (m)
+  imuSigmaDeg: number; // 0: kayıttaki gimbal açısı; >0: yön açısına hata eklenir
+}
+export const defaultReal: RealConfig = { dataset: 'helenenschacht', width: 960, step: 1, nFeatures: 3000, gnssSigma: 0, imuSigmaDeg: 0 };
+
 export interface RunResult {
   algo: AlgoId;
-  config: SimConfig | null;      // video modunda null
+  config: SimConfig | null;      // video ve gerçek veri modunda null
+  real?: RealConfig;
   metrics: Metrics;
   perFrame: PerFrame[];
   mosaic: ImageData;
@@ -60,6 +73,7 @@ export interface RunResult {
 export type ToWorker =
   | { type: 'init'; opencvUrl: string }
   | { type: 'run'; config: SimConfig; algos: AlgoId[]; vizPair: number }
+  | { type: 'runReal'; config: RealConfig; algos: AlgoId[]; baseUrl: string }
   | { type: 'runVideo'; frames: ImageData[]; algos: AlgoId[]; nFeatures: number }
   | { type: 'preview'; config: SimConfig };
 

@@ -15,7 +15,7 @@ const force = args.includes('--force');
 const only = args.find((a) => a.startsWith('--only='))?.slice(7);
 
 // Sonucu etkileyen dosyalar. Sayfa/arayüz değişiklikleri kıyaslamayı yeniden tetiklemez.
-const ENGINE_INPUTS = ['src/sim', 'src/lab/worker.ts', 'src/lab/types.ts', 'scripts/bench.mjs'];
+const ENGINE_INPUTS = ['src/sim', 'src/lab/worker.ts', 'src/lab/types.ts', 'scripts/bench.mjs', 'public/data/helenenschacht/meta.json'];
 const walk = (p) => statSync(p).isDirectory() ? readdirSync(p).sort().flatMap((f) => walk(join(p, f))) : [p];
 const engineHash = (() => {
   const h = createHash('sha256');
@@ -28,7 +28,7 @@ const spec = JSON.parse(readFileSync('bench/scenarios.json', 'utf8'));
 mkdirSync(OUT, { recursive: true });
 const jobs = [];
 for (const sc of spec.scenarios) {
-  if (only && sc.id !== only) continue;
+  if (only && !only.split(',').includes(sc.id)) continue;
   for (const algo of sc.algos ?? spec.algos) {
     const inputHash = createHash('sha256').update(engineHash).update(JSON.stringify(sc.config)).update(algo).digest('hex').slice(0, 16);
     const file = join(OUT, `${sc.id}__${algo}.json`);
@@ -44,7 +44,7 @@ console.log(`motor özeti ${engineHash}: ${jobs.length} deney, ${jobs.length - t
 if (todo.length) {
   const { chromium } = await import('playwright');
   // dist/ için minimal statik sunucu (vite gerektirmez)
-  const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
+  const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg' };
   const server = createServer((req, res) => {
     const u = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     const p = join(ROOT, 'dist', u.endsWith('/') ? u + 'index.html' : u);
@@ -70,7 +70,7 @@ if (todo.length) {
         const r = res.find((x) => x.algo === j.algo);
         writeFileSync(j.file, JSON.stringify({ scenario: id, label: j.sc.label, algo: j.algo, inputHash: j.inputHash, engineHash, engine: r.engine,
           config: j.sc.config, createdAt: new Date().toISOString(), runner: process.env.GITHUB_ACTIONS ? 'github-actions' : 'yerel',
-          metrics: r.metrics, errPerFrame: r.perFrame.map((p) => Number.isFinite(p.err) ? +p.err.toFixed(3) : null) }, null, 1));
+          metrics: r.metrics, group: j.sc.group ?? 'sim', errPerFrame: r.perFrame.map((p) => Number.isFinite(p.err) ? +p.err.toFixed(3) : null) }, null, 1));
       }
       console.log(`  ${id}: ${list.map((j) => j.algo).join(', ')} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
     }
@@ -81,18 +81,18 @@ if (todo.length) {
 // Birleşik sonuç dosyası: sitede "CI sonuçları" olarak gösterilir.
 const all = jobs.map((j) => JSON.parse(readFileSync(j.file, 'utf8')));
 const bundle = { format: 'uav-mapping-lab/bench', engineHash, generatedAt: new Date().toISOString(), commit: process.env.GITHUB_SHA ?? null,
-  scenarios: spec.scenarios.map(({ id, label, config }) => ({ id, label, config })), results: all };
+  scenarios: spec.scenarios.map(({ id, label, config, group }) => ({ id, label, config, group: group ?? 'sim' })), results: all };
 if (existsSync('dist')) { mkdirSync('dist/bench', { recursive: true }); writeFileSync('dist/bench/results.json', JSON.stringify(bundle)); }
 writeFileSync('bench/results.json', JSON.stringify(bundle, null, 1));
 
 // GitHub iş özeti (Markdown tablo)
 const f = (v, d = 2, s = 1) => (v == null || !Number.isFinite(v) ? '—' : (v * s).toFixed(d));
 let md = `### Haritalama kıyaslaması\n\nMotor özeti \`${engineHash}\` · ${jobs.length - todo.length} önbellekten, ${todo.length} yeniden çalıştırıldı\n\n`;
-md += '| Senaryo | Yöntem | RMSE (m) | Son sapma (m) | IoU (%) | Eşl. doğruluğu (%) | Takip kaybı | ms/kare | |\n|---|---|---:|---:|---:|---:|---:|---:|---|\n';
+md += '| Senaryo | Yöntem | GCP hatası (m) | Eşleşme (%) | Adım hatası (m) | Sapma/100 m | RMSE (m) | Son sapma (m) | IoU (%) | Eşl. doğruluğu (%) | Takip kaybı | ms/kare | |\n|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|\n';
 for (const j of jobs) {
   const r = all.find((x) => x.scenario === j.sc.id && x.algo === j.algo);
   const m = r.metrics;
-  md += `| ${j.sc.id} | ${j.algo} | ${f(m.rmseH)} | ${f(m.finalDrift)} | ${f(m.iou, 1, 100)} | ${f(m.matchPrecision, 1, 100)} | ${m.failures} | ${f(m.msPerFrame, 1)} | ${j.fresh ? 'önbellek' : 'yeni'} |\n`;
+  md += `| ${j.sc.id} | ${j.algo} | ${f(m.gcpErr)} | ${f(m.matchRate, 0, 100)} | ${f(m.stepErr)} | ${f(m.driftPer100, 1)} | ${f(m.rmseH)} | ${f(m.finalDrift)} | ${f(m.iou, 1, 100)} | ${f(m.matchPrecision, 1, 100)} | ${m.failures} | ${f(m.msPerFrame, 1)} | ${j.fresh ? 'önbellek' : 'yeni'} |\n`;
 }
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
 else console.log(md);
