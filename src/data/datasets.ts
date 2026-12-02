@@ -1,0 +1,17 @@
+export interface Dataset {
+  name: string; kind: 'Gerçek' | 'Sentetik'; desc: string; sensors: string; gt: string;
+  uses: { d2: boolean; d3: boolean; imu: boolean; rtk: boolean; lidar: boolean };
+  license: string; url: string; phase: 1 | 2 | 3;
+}
+
+export const DATASETS: Dataset[] = [
+  { name: 'UAV Mapping Lab sentetik arazi', kind: 'Sentetik', desc: 'Bu sitede tarayıcıda üretilir. Kamera pozu, homografi ve zemin geometrisi birebir bilinir.', sensors: 'Kamera (parametrik), simüle GNSS/IMU', gt: 'Tam (düzlemsel)', uses: { d2: true, d3: false, imu: true, rtk: true, lidar: false }, license: 'MIT (bu depo)', url: '#/lab', phase: 1 },
+  { name: 'OpenDroneMap ODMData', kind: 'Gerçek', desc: 'Gerçek İHA görüntüleri. Brighton Beach (18 görüntü, 62 MB), Helenenschacht (176 görüntü, ~2,55 GB, RTK + GCP).', sensors: 'Kamera, GNSS (bazılarında RTK, GCP)', gt: 'GCP (alt veri setine bağlı)', uses: { d2: true, d3: true, imu: false, rtk: true, lidar: false }, license: 'Veri setine göre değişir', url: 'https://github.com/OpenDroneMap/ODMdata', phase: 1 },
+  { name: 'Mid-Air', kind: 'Sentetik', desc: 'Sentetik İHA uçuşları; RGB, stereo, derinlik, IMU, GNSS. Hava koşulu ve sensör gürültüsü deneyleri.', sensors: 'Stereo RGB, derinlik, IMU, GNSS', gt: 'Poz, derinlik', uses: { d2: true, d3: true, imu: true, rtk: false, lidar: false }, license: 'Ticari olmayan kullanım', url: 'https://midair.ulg.ac.be/', phase: 1 },
+  { name: 'EuRoC MAV', kind: 'Gerçek', desc: 'Kapalı alan; stereo + IMU + yüksek doğruluklu referans yörünge. IMU kalitesi deneyleri.', sensors: 'Stereo (global shutter), IMU', gt: 'Vicon / lazer izleyici yörünge', uses: { d2: false, d3: true, imu: true, rtk: false, lidar: false }, license: 'Araştırma', url: 'https://projects.asl.ethz.ch/datasets/doku.php?id=kmavvisualinertialdatasets', phase: 1 },
+  { name: 'Zurich Urban MAV', kind: 'Gerçek', desc: '~2 km şehir uçuşu; kamera, GPS, IMU, referans konum.', sensors: 'Kamera, GPS, IMU', gt: 'Referans konum', uses: { d2: true, d3: true, imu: true, rtk: false, lidar: false }, license: 'Araştırma', url: 'https://rpg.ifi.uzh.ch/zurichmavdataset.html', phase: 2 },
+  { name: 'UZH-FPV Drone Racing', kind: 'Gerçek', desc: 'Agresif ve hızlı hareket; titreşim, bulanıklık, hızlı yönelim değişimi.', sensors: 'Kamera (event dahil), IMU', gt: 'Lazer izleyici yörünge', uses: { d2: false, d3: false, imu: true, rtk: false, lidar: false }, license: 'Araştırma', url: 'https://fpv.ifi.uzh.ch/', phase: 2 },
+  { name: 'NTU VIRAL', kind: 'Gerçek', desc: 'Stereo, iki 3B LiDAR, IMU, UWB; aynı uçuşta sensör kombinasyonları.', sensors: 'Stereo, 2× LiDAR, IMU, UWB', gt: 'Lazer izleyici', uses: { d2: false, d3: true, imu: true, rtk: false, lidar: true }, license: 'Araştırma', url: 'https://ntu-aris.github.io/ntu_viral_dataset/', phase: 2 },
+  { name: 'MUN-FRL', kind: 'Gerçek', desc: 'Dış ortam uçuşları; global shutter, 3B LiDAR, IMU, RTK-GNSS.', sensors: 'Global shutter kamera, LiDAR, IMU, RTK', gt: 'RTK-GNSS / INS', uses: { d2: true, d3: true, imu: true, rtk: true, lidar: true }, license: 'Araştırma', url: 'https://mun-frl-vil-dataset.readthedocs.io/en/latest/', phase: 3 },
+  { name: 'EuroSDR RPAS Benchmark', kind: 'Gerçek', desc: 'DJI Phantom 4 RTK haritalama görüntüleri, GNSS ve yer kontrol verileri. RTK etkisi.', sensors: 'Kamera, RTK GNSS', gt: 'Yer kontrol noktaları', uses: { d2: true, d3: true, imu: false, rtk: true, lidar: false }, license: 'Zenodo kaydına bakınız', url: 'https://zenodo.org/records/10059050', phase: 3 },
+];

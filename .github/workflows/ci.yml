@@ -1,0 +1,99 @@
+name: CI · kıyaslama · yayın
+
+# Akıllı yeniden çalıştırma:
+#  1) Yalnızca dokümantasyon değişirse iş akışı hiç çalışmaz (paths-ignore).
+#  2) Kıyaslama, (senaryo, algoritma) başına girdi özetiyle artımlıdır: önceki sonuçlar
+#     actions/cache ile geri yüklenir, scripts/bench.mjs yalnızca özeti değişen deneyleri çalıştırır.
+#     Motor girdileri aynıysa (tam önbellek isabeti) Chromium kurulmaz bile; yalnızca arayüz
+#     değişikliğinde site yeniden derlenir ve sonuçlar önbellekten yayımlanır.
+#  3) Aynı dal için eski çalıştırmalar iptal edilir (concurrency).
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE']
+  pull_request:
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE']
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Bütün kıyaslamaları önbelleği yok sayarak yeniden çalıştır'
+        type: boolean
+        default: false
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Tip denetimi ve derleme
+        run: npm run build
+
+      # Önceki kıyaslama sonuçları. Anahtar girdilerin özetidir; tam eşleşme yoksa
+      # en yakın eski önbellek geri yüklenir ve betik yalnızca değişen deneyleri çalıştırır.
+      - name: Kıyaslama sonuç önbelleği
+        id: results
+        uses: actions/cache@v4
+        with:
+          path: bench/results
+          key: bench-${{ hashFiles('src/sim/**', 'src/lab/worker.ts', 'src/lab/types.ts', 'scripts/bench.mjs', 'bench/scenarios.json', 'package-lock.json') }}
+          restore-keys: bench-
+
+      - name: Playwright tarayıcı önbelleği
+        if: steps.results.outputs.cache-hit != 'true' || inputs.force
+        id: pw
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Chromium kurulumu
+        if: (steps.results.outputs.cache-hit != 'true' || inputs.force) && steps.pw.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Chromium sistem bağımlılıkları
+        if: (steps.results.outputs.cache-hit != 'true' || inputs.force) && steps.pw.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      - name: Artımlı kıyaslama
+        run: npm run bench -- ${{ inputs.force && '--force' || '' }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bench-results
+          path: bench/results.json
+
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: dist
+
+  deploy:
+    needs: build-bench
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
