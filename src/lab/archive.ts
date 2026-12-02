@@ -22,7 +22,7 @@ export interface Experiment {
   note?: string;
 }
 
-export const APP_VERSION = '0.1.0';
+export const APP_VERSION = '0.2.0';
 const DB = 'uav-mapping-lab', STORE = 'experiments';
 
 function open(): Promise<IDBDatabase> {

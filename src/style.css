@@ -159,3 +159,20 @@ img.thumb { width: 120px; border-radius: 6px; display: block; }
   .cols2 { columns: 1; }
   .charts { grid-template-columns: 1fr; }
 }
+
+/* sade düzen */
+#app { max-width: 1100px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.chips button { border-radius: 999px; font-size: .88rem; padding: 6px 14px; background: var(--surface-2); }
+.chips button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.settings { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2px 28px; margin-bottom: 12px; }
+.algos { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0 24px; }
+details summary { cursor: pointer; color: var(--accent); font-size: .92rem; margin: 6px 0; }
+details[open] summary { margin-bottom: 10px; }
+.findings { padding-left: 18px; margin: 0; } .findings li { margin-bottom: 10px; line-height: 1.55; }
+table.results td, table.results th { white-space: nowrap; }
+.defs { display: grid; grid-template-columns: 170px 1fr; gap: 6px 16px; margin: 0; }
+.defs dt { font-weight: 600; } .defs dd { margin: 0; color: var(--text-2); }
+.hwgrid { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); }
+.totals div b { font-size: 1rem; }
+@media (max-width: 760px) { .defs { grid-template-columns: 1fr; } .defs dd { margin-bottom: 8px; } }

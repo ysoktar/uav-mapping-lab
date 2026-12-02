@@ -43,6 +43,7 @@ export interface Part {
   powerW: number;         // tipik
   prices: Price[];
   sim?: SimProfile;
+  px?: number;            // kameralar: gerçek yatay çözünürlük
   needs?: string[];       // uyumluluk notları
 }
 
@@ -51,23 +52,23 @@ const D = '2 Aralık 2026';
 
 export const PARTS: Part[] = [
   // ---- kameralar ----
-  { id: 'rpi_hq', slot: 'kamera', name: 'Raspberry Pi HQ Camera (IMX477)', specs: '12,3 MP (4056×3040), rolling shutter, 1/2.3" sensör, C/CS lens (6 mm lens ile ~55° yatay)', weightG: 80, powerW: 1.0,
+  { id: 'rpi_hq', slot: 'kamera', px: 4056, name: 'Raspberry Pi HQ Camera (IMX477)', specs: '12,3 MP (4056×3040), rolling shutter, 1/2.3" sensör, C/CS lens (6 mm lens ile ~55° yatay)', weightG: 80, powerW: 1.0,
     prices: [{ kind: 'satici', tl: 3656.62, seller: 'Robotistan', date: D, stock: 'Stokta görünmüyor', url: 'https://www.robotistan.com/' }],
     sim: { width: 1600, aspect: 0.75, hfov: 55, rollingShutter: true, noiseSigma: 3 }, needs: ['CSI-2 (Pi 5 / Jetson taşıyıcı kart)', 'Lens ayrıca alınır'] },
-  { id: 'rpi_gs', slot: 'kamera', name: 'Raspberry Pi Global Shutter Camera (IMX296)', specs: '1,6 MP (1456×1088), global shutter, 1/2.9" sensör, C/CS lens', weightG: 75, powerW: 1.0,
+  { id: 'rpi_gs', slot: 'kamera', px: 1456, name: 'Raspberry Pi Global Shutter Camera (IMX296)', specs: '1,6 MP (1456×1088), global shutter, 1/2.9" sensör, C/CS lens', weightG: 75, powerW: 1.0,
     prices: [{ kind: 'satici', tl: 3657.90, seller: 'Robotistan', date: D, stock: 'Stokta görünmüyor', url: 'https://www.robotistan.com/' }],
     sim: { width: 1456, aspect: 0.75, hfov: 60, rollingShutter: false, noiseSigma: 4 }, needs: ['CSI-2', 'Lens ayrıca alınır'] },
-  { id: 'rpi_cam3', slot: 'kamera', name: 'Raspberry Pi Camera Module 3 (IMX708)', specs: '11,9 MP (4608×2592), rolling shutter, otomatik odak, 66° yatay (standart)', weightG: 4, powerW: 0.8,
+  { id: 'rpi_cam3', slot: 'kamera', px: 4608, name: 'Raspberry Pi Camera Module 3 (IMX708)', specs: '11,9 MP (4608×2592), rolling shutter, otomatik odak, 66° yatay (standart)', weightG: 4, powerW: 0.8,
     prices: [T([25, 35])], sim: { width: 1600, aspect: 0.5625, hfov: 66, rollingShutter: true, noiseSigma: 4 }, needs: ['CSI-2'] },
-  { id: 'ov9281', slot: 'kamera', name: 'OV9281 global shutter (mono, 1 MP)', specs: '1280×800, global shutter, monokrom, yüksek FPS (navigasyon kamerası)', weightG: 15, powerW: 0.6,
+  { id: 'ov9281', slot: 'kamera', px: 1280, name: 'OV9281 global shutter (mono, 1 MP)', specs: '1280×800, global shutter, monokrom, yüksek FPS (navigasyon kamerası)', weightG: 15, powerW: 0.6,
     prices: [T([40, 70])], sim: { width: 1280, aspect: 0.625, hfov: 70, rollingShutter: false, noiseSigma: 3 }, needs: ['CSI-2 veya USB'] },
-  { id: 'imx264', slot: 'kamera', name: 'Endüstriyel global shutter (IMX264, 5 MP, USB3)', specs: '2448×2048, global shutter, harici tetik girişi', weightG: 90, powerW: 2.5,
+  { id: 'imx264', slot: 'kamera', px: 2448, name: 'Endüstriyel global shutter (IMX264, 5 MP, USB3)', specs: '2448×2048, global shutter, harici tetik girişi', weightG: 90, powerW: 2.5,
     prices: [T([400, 900])], sim: { width: 1600, aspect: 0.84, hfov: 60, rollingShutter: false, noiseSigma: 2 }, needs: ['USB3', 'Harici tetik için FC bağlantısı'] },
-  { id: 'zedx_mini', slot: 'kamera', name: 'Stereolabs ZED X Mini (stereo)', specs: '2×1920×1200, global shutter, dahili IMU, GMSL2', weightG: 150, powerW: 4,
+  { id: 'zedx_mini', slot: 'kamera', px: 1920, name: 'Stereolabs ZED X Mini (stereo)', specs: '2×1920×1200, global shutter, dahili IMU, GMSL2', weightG: 150, powerW: 4,
     prices: [T([450, 700])], sim: { width: 1600, aspect: 0.625, hfov: 90, rollingShutter: false, noiseSigma: 3 }, needs: ['GMSL2 yakalama kartı + Jetson'] },
-  { id: 'oakd_lite', slot: 'kamera', name: 'Luxonis OAK-D Lite', specs: '13 MP renkli (rolling) + stereo mono (global), kamera üzerinde işleme', weightG: 61, powerW: 3,
+  { id: 'oakd_lite', slot: 'kamera', px: 4208, name: 'Luxonis OAK-D Lite', specs: '13 MP renkli (rolling) + stereo mono (global), kamera üzerinde işleme', weightG: 61, powerW: 3,
     prices: [T([150, 200])], sim: { width: 1600, aspect: 0.75, hfov: 69, rollingShutter: true, noiseSigma: 4 }, needs: ['USB3'] },
-  { id: 'd455', slot: 'kamera', name: 'Intel RealSense D455', specs: 'Stereo derinlik + 1280×800 global shutter RGB, dahili IMU', weightG: 390, powerW: 3.5,
+  { id: 'd455', slot: 'kamera', px: 1280, name: 'Intel RealSense D455', specs: 'Stereo derinlik + 1280×800 global shutter RGB, dahili IMU', weightG: 390, powerW: 3.5,
     prices: [T([400, 500])], sim: { width: 1280, aspect: 0.625, hfov: 90, rollingShutter: false, noiseSigma: 3 }, needs: ['USB3'] },
 
   // ---- gimbal ----

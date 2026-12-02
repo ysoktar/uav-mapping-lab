@@ -148,8 +148,6 @@ function makeDetector(algo: AlgoId, nFeatures: number): { det: any; norm: number
   switch (algo) {
     case 'orb': case 'fusion': return { det: new cv.ORB(nFeatures), norm: cv.NORM_HAMMING };
     case 'akaze': { const d = new cv.AKAZE(); return { det: d, norm: cv.NORM_HAMMING }; }
-    case 'brisk': return { det: new cv.BRISK(), norm: cv.NORM_HAMMING };
-    case 'kaze': return { det: new cv.KAZE(), norm: cv.NORM_L2 };
     default: return null;
   }
 }

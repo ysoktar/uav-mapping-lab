@@ -8,8 +8,9 @@
     "noUnusedLocals": true,
     "skipLibCheck": true,
     "isolatedModules": true,
+    "resolveJsonModule": true,
     "noEmit": true,
     "types": []
   },
-  "include": ["src"]
+  "include": ["src", "bench/scenarios.json"]
 }
