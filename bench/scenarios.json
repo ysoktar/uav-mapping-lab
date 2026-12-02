@@ -1,0 +1,12 @@
+{
+  "_doc": "CI kıyaslama senaryoları. Bir senaryoyu değiştirmek yalnızca o senaryoyu yeniden çalıştırır. config alanları SimConfig'in varsayılanlarını ezer.",
+  "algos": ["orb", "akaze", "brisk", "lk", "gnss_imu", "fusion"],
+  "scenarios": [
+    { "id": "temel-gimbal", "label": "Tarım, gimbal, 60 m, 8 m/s, 1 Hz", "config": { "maxFrames": 80 } },
+    { "id": "sabit-montaj", "label": "Sabit montaj, 4° salınım", "config": { "mount": "sabit", "maxFrames": 80 } },
+    { "id": "titresim-rs", "label": "Sabit montaj + titreşim + rolling shutter, 4 ms pozlama", "config": { "mount": "sabit_titresim", "rollingShutter": true, "exposureMs": 4, "maxFrames": 80 } },
+    { "id": "dusuk-doku", "label": "Düşük dokulu zemin", "config": { "terrain": "dusuk", "maxFrames": 80 } },
+    { "id": "kent-dusuk-cozunurluk", "label": "Kentsel, 480 px", "config": { "terrain": "kent", "width": 480, "maxFrames": 80 } },
+    { "id": "rtk-gimbal", "label": "RTK GNSS (σ 5 cm) + AHRS (0,25°)", "config": { "gnssSigma": 0.05, "imuSigmaDeg": 0.25, "maxFrames": 80 } }
+  ]
+}
