@@ -1,0 +1,2972 @@
+{
+ "name": "helenenschacht",
+ "title": "Helenenschacht orman yolu (Autel EVO II Pro RTK)",
+ "source": "https://github.com/OpenDroneMap/odm_data_helenenschacht",
+ "license": "GPL-3.0",
+ "author": "Daniel Dobosi, OpenDroneMap ODMData",
+ "width": 960,
+ "focalPx": 772.6608187719299,
+ "origin": {
+  "lat": 47.64368732,
+  "lon": 16.47592717
+ },
+ "frames": [
+  {
+   "file": "000.jpg",
+   "source": "MAX_0002.JPG",
+   "time": "2022:05:25 12:17:49",
+   "east": 0.0,
+   "north": 0.0,
+   "relAlt": 49.98,
+   "gimbalYaw": -149.39,
+   "gimbalPitch": -79.97,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.0137,
+    0.01439
+   ]
+  },
+  {
+   "file": "001.jpg",
+   "source": "MAX_0003.JPG",
+   "time": "2022:05:25 12:17:50",
+   "east": -2.448,
+   "north": -4.355,
+   "relAlt": 49.94,
+   "gimbalYaw": -150.55,
+   "gimbalPitch": -79.98,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01361,
+    0.01427
+   ]
+  },
+  {
+   "file": "002.jpg",
+   "source": "MAX_0004.JPG",
+   "time": "2022:05:25 12:17:52",
+   "east": -5.147,
+   "north": -9.294,
+   "relAlt": 49.97,
+   "gimbalYaw": -150.58,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01381,
+    0.01445
+   ]
+  },
+  {
+   "file": "003.jpg",
+   "source": "MAX_0005.JPG",
+   "time": "2022:05:25 12:17:53",
+   "east": -8.022,
+   "north": -14.544,
+   "relAlt": 49.97,
+   "gimbalYaw": -150.58,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01402,
+    0.01466
+   ]
+  },
+  {
+   "file": "004.jpg",
+   "source": "MAX_0006.JPG",
+   "time": "2022:05:25 12:17:55",
+   "east": -10.755,
+   "north": -19.402,
+   "relAlt": 49.98,
+   "gimbalYaw": -150.58,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01404,
+    0.01472
+   ]
+  },
+  {
+   "file": "005.jpg",
+   "source": "MAX_0007.JPG",
+   "time": "2022:05:25 12:17:56",
+   "east": -13.393,
+   "north": -24.184,
+   "relAlt": 50.0,
+   "gimbalYaw": -150.58,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01378,
+    0.01441
+   ]
+  },
+  {
+   "file": "006.jpg",
+   "source": "MAX_0008.JPG",
+   "time": "2022:05:25 12:17:57",
+   "east": -16.181,
+   "north": -29.195,
+   "relAlt": 50.01,
+   "gimbalYaw": -150.58,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01398,
+    0.01462
+   ]
+  },
+  {
+   "file": "007.jpg",
+   "source": "MAX_0009.JPG",
+   "time": "2022:05:25 12:17:59",
+   "east": -19.148,
+   "north": -34.542,
+   "relAlt": 50.0,
+   "gimbalYaw": -150.58,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01384,
+    0.01441
+   ]
+  },
+  {
+   "file": "008.jpg",
+   "source": "MAX_0010.JPG",
+   "time": "2022:05:25 12:18:00",
+   "east": -21.869,
+   "north": -39.431,
+   "relAlt": 50.0,
+   "gimbalYaw": -150.58,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01397,
+    0.01455
+   ]
+  },
+  {
+   "file": "009.jpg",
+   "source": "MAX_0011.JPG",
+   "time": "2022:05:25 12:18:02",
+   "east": -24.746,
+   "north": -44.541,
+   "relAlt": 50.01,
+   "gimbalYaw": -150.58,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01369,
+    0.01426
+   ]
+  },
+  {
+   "file": "010.jpg",
+   "source": "MAX_0012.JPG",
+   "time": "2022:05:25 12:18:03",
+   "east": -27.54,
+   "north": -49.546,
+   "relAlt": 49.99,
+   "gimbalYaw": -150.58,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01394,
+    0.01448
+   ]
+  },
+  {
+   "file": "011.jpg",
+   "source": "MAX_0013.JPG",
+   "time": "2022:05:25 12:18:05",
+   "east": -30.37,
+   "north": -54.621,
+   "relAlt": 49.99,
+   "gimbalYaw": -150.58,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.0137,
+    0.0143
+   ]
+  },
+  {
+   "file": "012.jpg",
+   "source": "MAX_0014.JPG",
+   "time": "2022:05:25 12:18:06",
+   "east": -33.026,
+   "north": -59.377,
+   "relAlt": 50.0,
+   "gimbalYaw": -150.58,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01384,
+    0.01441
+   ]
+  },
+  {
+   "file": "013.jpg",
+   "source": "MAX_0015.JPG",
+   "time": "2022:05:25 12:18:08",
+   "east": -35.939,
+   "north": -64.581,
+   "relAlt": 50.0,
+   "gimbalYaw": -150.58,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01356,
+    0.01414
+   ]
+  },
+  {
+   "file": "014.jpg",
+   "source": "MAX_0016.JPG",
+   "time": "2022:05:25 12:18:09",
+   "east": -38.554,
+   "north": -69.272,
+   "relAlt": 50.0,
+   "gimbalYaw": -150.58,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01341,
+    0.01401
+   ]
+  },
+  {
+   "file": "015.jpg",
+   "source": "MAX_0017.JPG",
+   "time": "2022:05:25 12:18:12",
+   "east": -38.905,
+   "north": -69.861,
+   "relAlt": 50.0,
+   "gimbalYaw": -150.77,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01341,
+    0.01402
+   ]
+  },
+  {
+   "file": "016.jpg",
+   "source": "MAX_0018.JPG",
+   "time": "2022:05:25 12:18:19",
+   "east": -32.388,
+   "north": -71.662,
+   "relAlt": 50.0,
+   "gimbalYaw": 110.09,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01338,
+    0.01409
+   ]
+  },
+  {
+   "file": "017.jpg",
+   "source": "MAX_0019.JPG",
+   "time": "2022:05:25 12:18:28",
+   "east": -26.56,
+   "north": -73.003,
+   "relAlt": 50.04,
+   "gimbalYaw": 29.14,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01333,
+    0.01416
+   ]
+  },
+  {
+   "file": "018.jpg",
+   "source": "MAX_0020.JPG",
+   "time": "2022:05:25 12:18:30",
+   "east": -24.044,
+   "north": -68.525,
+   "relAlt": 50.05,
+   "gimbalYaw": 29.14,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01329,
+    0.01415
+   ]
+  },
+  {
+   "file": "019.jpg",
+   "source": "MAX_0021.JPG",
+   "time": "2022:05:25 12:18:31",
+   "east": -21.224,
+   "north": -63.556,
+   "relAlt": 50.04,
+   "gimbalYaw": 29.14,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01346,
+    0.01433
+   ]
+  },
+  {
+   "file": "020.jpg",
+   "source": "MAX_0022.JPG",
+   "time": "2022:05:25 12:18:33",
+   "east": -18.294,
+   "north": -58.331,
+   "relAlt": 50.05,
+   "gimbalYaw": 29.14,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01376,
+    0.01461
+   ]
+  },
+  {
+   "file": "021.jpg",
+   "source": "MAX_0023.JPG",
+   "time": "2022:05:25 12:18:34",
+   "east": -15.424,
+   "north": -53.248,
+   "relAlt": 49.99,
+   "gimbalYaw": 29.14,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01352,
+    0.01436
+   ]
+  },
+  {
+   "file": "022.jpg",
+   "source": "MAX_0024.JPG",
+   "time": "2022:05:25 12:18:36",
+   "east": -12.482,
+   "north": -47.947,
+   "relAlt": 49.99,
+   "gimbalYaw": 29.14,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01372,
+    0.01458
+   ]
+  },
+  {
+   "file": "023.jpg",
+   "source": "MAX_0025.JPG",
+   "time": "2022:05:25 12:18:37",
+   "east": -9.731,
+   "north": -43.038,
+   "relAlt": 50.01,
+   "gimbalYaw": 29.14,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01337,
+    0.01425
+   ]
+  },
+  {
+   "file": "024.jpg",
+   "source": "MAX_0026.JPG",
+   "time": "2022:05:25 12:18:39",
+   "east": -6.743,
+   "north": -37.67,
+   "relAlt": 50.01,
+   "gimbalYaw": 29.14,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01364,
+    0.01451
+   ]
+  },
+  {
+   "file": "025.jpg",
+   "source": "MAX_0027.JPG",
+   "time": "2022:05:25 12:18:40",
+   "east": -3.9,
+   "north": -32.599,
+   "relAlt": 50.01,
+   "gimbalYaw": 29.14,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01392,
+    0.01478
+   ]
+  },
+  {
+   "file": "026.jpg",
+   "source": "MAX_0028.JPG",
+   "time": "2022:05:25 12:18:42",
+   "east": -1.066,
+   "north": -27.431,
+   "relAlt": 50.03,
+   "gimbalYaw": 29.14,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01412,
+    0.01498
+   ]
+  },
+  {
+   "file": "027.jpg",
+   "source": "MAX_0029.JPG",
+   "time": "2022:05:25 12:18:43",
+   "east": 1.642,
+   "north": -22.557,
+   "relAlt": 50.01,
+   "gimbalYaw": 29.14,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01397,
+    0.01484
+   ]
+  },
+  {
+   "file": "028.jpg",
+   "source": "MAX_0030.JPG",
+   "time": "2022:05:25 12:18:45",
+   "east": 4.584,
+   "north": -17.308,
+   "relAlt": 50.03,
+   "gimbalYaw": 29.14,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01462,
+    0.01549
+   ]
+  },
+  {
+   "file": "029.jpg",
+   "source": "MAX_0031.JPG",
+   "time": "2022:05:25 12:18:46",
+   "east": 7.475,
+   "north": -12.249,
+   "relAlt": 50.02,
+   "gimbalYaw": 29.14,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01395,
+    0.01484
+   ]
+  },
+  {
+   "file": "030.jpg",
+   "source": "MAX_0032.JPG",
+   "time": "2022:05:25 12:18:48",
+   "east": 10.297,
+   "north": -7.089,
+   "relAlt": 50.01,
+   "gimbalYaw": 29.14,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01412,
+    0.01499
+   ]
+  },
+  {
+   "file": "031.jpg",
+   "source": "MAX_0033.JPG",
+   "time": "2022:05:25 12:18:49",
+   "east": 12.934,
+   "north": -2.483,
+   "relAlt": 50.0,
+   "gimbalYaw": 29.14,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01401,
+    0.01488
+   ]
+  },
+  {
+   "file": "032.jpg",
+   "source": "MAX_0034.JPG",
+   "time": "2022:05:25 12:19:01",
+   "east": 19.619,
+   "north": -3.627,
+   "relAlt": 49.99,
+   "gimbalYaw": 102.62,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01384,
+    0.01462
+   ]
+  },
+  {
+   "file": "033.jpg",
+   "source": "MAX_0035.JPG",
+   "time": "2022:05:25 12:19:12",
+   "east": 25.235,
+   "north": -5.659,
+   "relAlt": 50.0,
+   "gimbalYaw": -152.02,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01328,
+    0.01407
+   ]
+  },
+  {
+   "file": "034.jpg",
+   "source": "MAX_0036.JPG",
+   "time": "2022:05:25 12:19:14",
+   "east": 22.619,
+   "north": -10.209,
+   "relAlt": 50.01,
+   "gimbalYaw": -152.02,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01318,
+    0.01395
+   ]
+  },
+  {
+   "file": "035.jpg",
+   "source": "MAX_0037.JPG",
+   "time": "2022:05:25 12:19:15",
+   "east": 19.774,
+   "north": -15.494,
+   "relAlt": 50.04,
+   "gimbalYaw": -152.02,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01288,
+    0.01367
+   ]
+  },
+  {
+   "file": "036.jpg",
+   "source": "MAX_0038.JPG",
+   "time": "2022:05:25 12:19:17",
+   "east": 17.106,
+   "north": -20.417,
+   "relAlt": 50.02,
+   "gimbalYaw": -152.02,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01302,
+    0.01383
+   ]
+  },
+  {
+   "file": "037.jpg",
+   "source": "MAX_0039.JPG",
+   "time": "2022:05:25 12:19:18",
+   "east": 14.135,
+   "north": -25.803,
+   "relAlt": 50.02,
+   "gimbalYaw": -152.02,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01272,
+    0.01355
+   ]
+  },
+  {
+   "file": "038.jpg",
+   "source": "MAX_0040.JPG",
+   "time": "2022:05:25 12:19:20",
+   "east": 11.363,
+   "north": -30.657,
+   "relAlt": 50.02,
+   "gimbalYaw": -152.02,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01292,
+    0.01375
+   ]
+  },
+  {
+   "file": "039.jpg",
+   "source": "MAX_0041.JPG",
+   "time": "2022:05:25 12:19:21",
+   "east": 8.352,
+   "north": -35.971,
+   "relAlt": 49.99,
+   "gimbalYaw": -152.02,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.0127,
+    0.01353
+   ]
+  },
+  {
+   "file": "040.jpg",
+   "source": "MAX_0042.JPG",
+   "time": "2022:05:25 12:19:23",
+   "east": 5.632,
+   "north": -40.858,
+   "relAlt": 50.0,
+   "gimbalYaw": -152.02,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01291,
+    0.01374
+   ]
+  },
+  {
+   "file": "041.jpg",
+   "source": "MAX_0043.JPG",
+   "time": "2022:05:25 12:19:24",
+   "east": 2.675,
+   "north": -46.082,
+   "relAlt": 50.01,
+   "gimbalYaw": -152.02,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01318,
+    0.01399
+   ]
+  },
+  {
+   "file": "042.jpg",
+   "source": "MAX_0044.JPG",
+   "time": "2022:05:25 12:19:26",
+   "east": -0.261,
+   "north": -51.328,
+   "relAlt": 50.01,
+   "gimbalYaw": -152.01,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01298,
+    0.01377
+   ]
+  },
+  {
+   "file": "043.jpg",
+   "source": "MAX_0045.JPG",
+   "time": "2022:05:25 12:19:27",
+   "east": -3.034,
+   "north": -56.318,
+   "relAlt": 50.03,
+   "gimbalYaw": -152.02,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01318,
+    0.01398
+   ]
+  },
+  {
+   "file": "044.jpg",
+   "source": "MAX_0046.JPG",
+   "time": "2022:05:25 12:19:28",
+   "east": -5.753,
+   "north": -61.299,
+   "relAlt": 50.03,
+   "gimbalYaw": -152.02,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01278,
+    0.01362
+   ]
+  },
+  {
+   "file": "045.jpg",
+   "source": "MAX_0047.JPG",
+   "time": "2022:05:25 12:19:30",
+   "east": -8.774,
+   "north": -66.723,
+   "relAlt": 50.02,
+   "gimbalYaw": -152.01,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01305,
+    0.01389
+   ]
+  },
+  {
+   "file": "046.jpg",
+   "source": "MAX_0048.JPG",
+   "time": "2022:05:25 12:19:31",
+   "east": -11.495,
+   "north": -71.568,
+   "relAlt": 50.01,
+   "gimbalYaw": -152.02,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01275,
+    0.01359
+   ]
+  },
+  {
+   "file": "047.jpg",
+   "source": "MAX_0049.JPG",
+   "time": "2022:05:25 12:19:33",
+   "east": -14.293,
+   "north": -76.65,
+   "relAlt": 50.0,
+   "gimbalYaw": -152.02,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01275,
+    0.0136
+   ]
+  },
+  {
+   "file": "048.jpg",
+   "source": "MAX_0050.JPG",
+   "time": "2022:05:25 12:19:43",
+   "east": -8.241,
+   "north": -78.464,
+   "relAlt": 50.03,
+   "gimbalYaw": 105.19,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01293,
+    0.01376
+   ]
+  },
+  {
+   "file": "049.jpg",
+   "source": "MAX_0051.JPG",
+   "time": "2022:05:25 12:19:52",
+   "east": -1.727,
+   "north": -79.435,
+   "relAlt": 50.0,
+   "gimbalYaw": 29.49,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01302,
+    0.01401
+   ]
+  },
+  {
+   "file": "050.jpg",
+   "source": "MAX_0052.JPG",
+   "time": "2022:05:25 12:19:54",
+   "east": 0.818,
+   "north": -74.906,
+   "relAlt": 50.01,
+   "gimbalYaw": 29.49,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01305,
+    0.01399
+   ]
+  },
+  {
+   "file": "051.jpg",
+   "source": "MAX_0053.JPG",
+   "time": "2022:05:25 12:19:55",
+   "east": 3.577,
+   "north": -69.883,
+   "relAlt": 50.03,
+   "gimbalYaw": 29.49,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01275,
+    0.01372
+   ]
+  },
+  {
+   "file": "052.jpg",
+   "source": "MAX_0054.JPG",
+   "time": "2022:05:25 12:19:57",
+   "east": 6.561,
+   "north": -64.463,
+   "relAlt": 50.04,
+   "gimbalYaw": 29.49,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01299,
+    0.01395
+   ]
+  },
+  {
+   "file": "053.jpg",
+   "source": "MAX_0055.JPG",
+   "time": "2022:05:25 12:19:58",
+   "east": 9.434,
+   "north": -59.275,
+   "relAlt": 50.06,
+   "gimbalYaw": 29.49,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.0127,
+    0.01363
+   ]
+  },
+  {
+   "file": "054.jpg",
+   "source": "MAX_0056.JPG",
+   "time": "2022:05:25 12:20:00",
+   "east": 12.317,
+   "north": -54.193,
+   "relAlt": 50.05,
+   "gimbalYaw": 29.49,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.013,
+    0.01393
+   ]
+  },
+  {
+   "file": "055.jpg",
+   "source": "MAX_0057.JPG",
+   "time": "2022:05:25 12:20:01",
+   "east": 15.182,
+   "north": -49.068,
+   "relAlt": 50.07,
+   "gimbalYaw": 29.49,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01266,
+    0.01363
+   ]
+  },
+  {
+   "file": "056.jpg",
+   "source": "MAX_0058.JPG",
+   "time": "2022:05:25 12:20:03",
+   "east": 17.947,
+   "north": -44.066,
+   "relAlt": 50.05,
+   "gimbalYaw": 29.49,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01296,
+    0.01393
+   ]
+  },
+  {
+   "file": "057.jpg",
+   "source": "MAX_0059.JPG",
+   "time": "2022:05:25 12:20:04",
+   "east": 20.969,
+   "north": -38.713,
+   "relAlt": 50.03,
+   "gimbalYaw": 29.49,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01256,
+    0.01357
+   ]
+  },
+  {
+   "file": "058.jpg",
+   "source": "MAX_0060.JPG",
+   "time": "2022:05:25 12:20:06",
+   "east": 23.858,
+   "north": -33.621,
+   "relAlt": 50.03,
+   "gimbalYaw": 29.49,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01283,
+    0.01384
+   ]
+  },
+  {
+   "file": "059.jpg",
+   "source": "MAX_0061.JPG",
+   "time": "2022:05:25 12:20:07",
+   "east": 26.825,
+   "north": -28.278,
+   "relAlt": 50.04,
+   "gimbalYaw": 29.49,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01256,
+    0.01358
+   ]
+  },
+  {
+   "file": "060.jpg",
+   "source": "MAX_0062.JPG",
+   "time": "2022:05:25 12:20:09",
+   "east": 29.495,
+   "north": -23.506,
+   "relAlt": 50.03,
+   "gimbalYaw": 29.49,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01277,
+    0.01377
+   ]
+  },
+  {
+   "file": "061.jpg",
+   "source": "MAX_0063.JPG",
+   "time": "2022:05:25 12:20:10",
+   "east": 32.535,
+   "north": -17.995,
+   "relAlt": 50.04,
+   "gimbalYaw": 29.49,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01246,
+    0.01348
+   ]
+  },
+  {
+   "file": "062.jpg",
+   "source": "MAX_0064.JPG",
+   "time": "2022:05:25 12:20:12",
+   "east": 35.338,
+   "north": -12.994,
+   "relAlt": 50.03,
+   "gimbalYaw": 29.49,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01273,
+    0.01374
+   ]
+  },
+  {
+   "file": "063.jpg",
+   "source": "MAX_0065.JPG",
+   "time": "2022:05:25 12:20:14",
+   "east": 38.1,
+   "north": -8.087,
+   "relAlt": 50.01,
+   "gimbalYaw": 29.49,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01266,
+    0.01365
+   ]
+  },
+  {
+   "file": "064.jpg",
+   "source": "MAX_0066.JPG",
+   "time": "2022:05:25 12:20:23",
+   "east": 44.865,
+   "north": -9.351,
+   "relAlt": 50.02,
+   "gimbalYaw": 102.31,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01299,
+    0.0139
+   ]
+  },
+  {
+   "file": "065.jpg",
+   "source": "MAX_0067.JPG",
+   "time": "2022:05:25 12:20:34",
+   "east": 50.42,
+   "north": -11.254,
+   "relAlt": 50.0,
+   "gimbalYaw": -152.17,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01293,
+    0.01386
+   ]
+  },
+  {
+   "file": "066.jpg",
+   "source": "MAX_0068.JPG",
+   "time": "2022:05:25 12:20:36",
+   "east": 47.726,
+   "north": -15.849,
+   "relAlt": 50.02,
+   "gimbalYaw": -152.17,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01298,
+    0.01387
+   ]
+  },
+  {
+   "file": "067.jpg",
+   "source": "MAX_0069.JPG",
+   "time": "2022:05:25 12:20:38",
+   "east": 44.949,
+   "north": -21.157,
+   "relAlt": 50.03,
+   "gimbalYaw": -152.17,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01321,
+    0.0141
+   ]
+  },
+  {
+   "file": "068.jpg",
+   "source": "MAX_0070.JPG",
+   "time": "2022:05:25 12:20:39",
+   "east": 42.186,
+   "north": -26.295,
+   "relAlt": 49.99,
+   "gimbalYaw": -152.17,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01295,
+    0.01392
+   ]
+  },
+  {
+   "file": "069.jpg",
+   "source": "MAX_0071.JPG",
+   "time": "2022:05:25 12:20:41",
+   "east": 39.303,
+   "north": -31.409,
+   "relAlt": 50.0,
+   "gimbalYaw": -152.17,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01263,
+    0.01359
+   ]
+  },
+  {
+   "file": "070.jpg",
+   "source": "MAX_0072.JPG",
+   "time": "2022:05:25 12:20:42",
+   "east": 36.416,
+   "north": -36.55,
+   "relAlt": 50.0,
+   "gimbalYaw": -152.17,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01233,
+    0.0133
+   ]
+  },
+  {
+   "file": "071.jpg",
+   "source": "MAX_0073.JPG",
+   "time": "2022:05:25 12:20:44",
+   "east": 33.471,
+   "north": -41.779,
+   "relAlt": 49.99,
+   "gimbalYaw": -152.17,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.0126,
+    0.01355
+   ]
+  },
+  {
+   "file": "072.jpg",
+   "source": "MAX_0074.JPG",
+   "time": "2022:05:25 12:20:45",
+   "east": 30.594,
+   "north": -46.911,
+   "relAlt": 50.0,
+   "gimbalYaw": -152.17,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01286,
+    0.01381
+   ]
+  },
+  {
+   "file": "073.jpg",
+   "source": "MAX_0075.JPG",
+   "time": "2022:05:25 12:20:47",
+   "east": 27.53,
+   "north": -52.336,
+   "relAlt": 49.99,
+   "gimbalYaw": -152.17,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01255,
+    0.01352
+   ]
+  },
+  {
+   "file": "074.jpg",
+   "source": "MAX_0076.JPG",
+   "time": "2022:05:25 12:20:48",
+   "east": 24.772,
+   "north": -57.25,
+   "relAlt": 50.0,
+   "gimbalYaw": -152.17,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01275,
+    0.0137
+   ]
+  },
+  {
+   "file": "075.jpg",
+   "source": "MAX_0077.JPG",
+   "time": "2022:05:25 12:20:49",
+   "east": 22.023,
+   "north": -62.295,
+   "relAlt": 50.0,
+   "gimbalYaw": -152.17,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01247,
+    0.01344
+   ]
+  },
+  {
+   "file": "076.jpg",
+   "source": "MAX_0078.JPG",
+   "time": "2022:05:25 12:20:51",
+   "east": 19.146,
+   "north": -67.526,
+   "relAlt": 50.0,
+   "gimbalYaw": -152.17,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01273,
+    0.01369
+   ]
+  },
+  {
+   "file": "077.jpg",
+   "source": "MAX_0079.JPG",
+   "time": "2022:05:25 12:20:52",
+   "east": 16.086,
+   "north": -72.979,
+   "relAlt": 49.99,
+   "gimbalYaw": -152.17,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01254,
+    0.0135
+   ]
+  },
+  {
+   "file": "078.jpg",
+   "source": "MAX_0080.JPG",
+   "time": "2022:05:25 12:20:54",
+   "east": 13.219,
+   "north": -78.056,
+   "relAlt": 50.0,
+   "gimbalYaw": -152.17,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01276,
+    0.01372
+   ]
+  },
+  {
+   "file": "079.jpg",
+   "source": "MAX_0081.JPG",
+   "time": "2022:05:25 12:20:56",
+   "east": 10.482,
+   "north": -83.074,
+   "relAlt": 50.0,
+   "gimbalYaw": -152.17,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01274,
+    0.01373
+   ]
+  },
+  {
+   "file": "080.jpg",
+   "source": "MAX_0082.JPG",
+   "time": "2022:05:25 12:21:07",
+   "east": -2.394,
+   "north": -79.965,
+   "relAlt": 50.0,
+   "gimbalYaw": -76.13,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01276,
+    0.01378
+   ]
+  },
+  {
+   "file": "081.jpg",
+   "source": "MAX_0083.JPG",
+   "time": "2022:05:25 12:21:18",
+   "east": -15.606,
+   "north": -76.312,
+   "relAlt": 50.01,
+   "gimbalYaw": -61.43,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01279,
+    0.01383
+   ]
+  },
+  {
+   "file": "082.jpg",
+   "source": "MAX_0084.JPG",
+   "time": "2022:05:25 12:21:20",
+   "east": -19.331,
+   "north": -74.175,
+   "relAlt": 50.0,
+   "gimbalYaw": -61.43,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01256,
+    0.01364
+   ]
+  },
+  {
+   "file": "083.jpg",
+   "source": "MAX_0085.JPG",
+   "time": "2022:05:25 12:21:21",
+   "east": -23.871,
+   "north": -71.765,
+   "relAlt": 50.02,
+   "gimbalYaw": -61.43,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01277,
+    0.01384
+   ]
+  },
+  {
+   "file": "084.jpg",
+   "source": "MAX_0086.JPG",
+   "time": "2022:05:25 12:21:22",
+   "east": -27.919,
+   "north": -69.586,
+   "relAlt": 50.02,
+   "gimbalYaw": -61.43,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01282,
+    0.01387
+   ]
+  },
+  {
+   "file": "085.jpg",
+   "source": "MAX_0087.JPG",
+   "time": "2022:05:25 12:21:23",
+   "east": -32.613,
+   "north": -67.07,
+   "relAlt": 50.02,
+   "gimbalYaw": -61.43,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.0124,
+    0.01347
+   ]
+  },
+  {
+   "file": "086.jpg",
+   "source": "MAX_0088.JPG",
+   "time": "2022:05:25 12:21:25",
+   "east": -36.609,
+   "north": -64.97,
+   "relAlt": 50.02,
+   "gimbalYaw": -61.43,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01276,
+    0.0138
+   ]
+  },
+  {
+   "file": "087.jpg",
+   "source": "MAX_0089.JPG",
+   "time": "2022:05:25 12:21:36",
+   "east": -34.165,
+   "north": -58.722,
+   "relAlt": 49.98,
+   "gimbalYaw": 21.71,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01234,
+    0.01345
+   ]
+  },
+  {
+   "file": "088.jpg",
+   "source": "MAX_0090.JPG",
+   "time": "2022:05:25 12:21:48",
+   "east": -31.418,
+   "north": -53.508,
+   "relAlt": 49.97,
+   "gimbalYaw": 118.56,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01329,
+    0.01421
+   ]
+  },
+  {
+   "file": "089.jpg",
+   "source": "MAX_0091.JPG",
+   "time": "2022:05:25 12:21:49",
+   "east": -27.141,
+   "north": -56.025,
+   "relAlt": 50.0,
+   "gimbalYaw": 118.55,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01302,
+    0.01397
+   ]
+  },
+  {
+   "file": "090.jpg",
+   "source": "MAX_0092.JPG",
+   "time": "2022:05:25 12:21:51",
+   "east": -21.892,
+   "north": -58.889,
+   "relAlt": 50.01,
+   "gimbalYaw": 118.55,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.0133,
+    0.01424
+   ]
+  },
+  {
+   "file": "091.jpg",
+   "source": "MAX_0093.JPG",
+   "time": "2022:05:25 12:21:52",
+   "east": -16.877,
+   "north": -61.501,
+   "relAlt": 50.0,
+   "gimbalYaw": 118.55,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01239,
+    0.01339
+   ]
+  },
+  {
+   "file": "092.jpg",
+   "source": "MAX_0094.JPG",
+   "time": "2022:05:25 12:21:54",
+   "east": -11.792,
+   "north": -64.283,
+   "relAlt": 50.02,
+   "gimbalYaw": 118.55,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01313,
+    0.0141
+   ]
+  },
+  {
+   "file": "093.jpg",
+   "source": "MAX_0095.JPG",
+   "time": "2022:05:25 12:21:55",
+   "east": -6.803,
+   "north": -67.099,
+   "relAlt": 50.03,
+   "gimbalYaw": 118.55,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01288,
+    0.01386
+   ]
+  },
+  {
+   "file": "094.jpg",
+   "source": "MAX_0096.JPG",
+   "time": "2022:05:25 12:21:57",
+   "east": -1.574,
+   "north": -70.047,
+   "relAlt": 50.02,
+   "gimbalYaw": 118.55,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01317,
+    0.01413
+   ]
+  },
+  {
+   "file": "095.jpg",
+   "source": "MAX_0097.JPG",
+   "time": "2022:05:25 12:21:58",
+   "east": 3.509,
+   "north": -72.866,
+   "relAlt": 50.03,
+   "gimbalYaw": 118.55,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01286,
+    0.01385
+   ]
+  },
+  {
+   "file": "096.jpg",
+   "source": "MAX_0098.JPG",
+   "time": "2022:05:25 12:22:00",
+   "east": 8.348,
+   "north": -75.56,
+   "relAlt": 50.01,
+   "gimbalYaw": 118.55,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01309,
+    0.01406
+   ]
+  },
+  {
+   "file": "097.jpg",
+   "source": "MAX_0099.JPG",
+   "time": "2022:05:25 12:22:01",
+   "east": 13.487,
+   "north": -78.398,
+   "relAlt": 50.03,
+   "gimbalYaw": 118.55,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01338,
+    0.01432
+   ]
+  },
+  {
+   "file": "098.jpg",
+   "source": "MAX_0100.JPG",
+   "time": "2022:05:25 12:22:03",
+   "east": 18.339,
+   "north": -81.004,
+   "relAlt": 50.03,
+   "gimbalYaw": 118.55,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01325,
+    0.01425
+   ]
+  },
+  {
+   "file": "099.jpg",
+   "source": "MAX_0101.JPG",
+   "time": "2022:05:25 12:22:12",
+   "east": 21.677,
+   "north": -75.72,
+   "relAlt": 50.02,
+   "gimbalYaw": 29.3,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01352,
+    0.01458
+   ]
+  },
+  {
+   "file": "100.jpg",
+   "source": "MAX_0102.JPG",
+   "time": "2022:05:25 12:22:23",
+   "east": 23.923,
+   "north": -69.963,
+   "relAlt": 50.0,
+   "gimbalYaw": -61.11,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01227,
+    0.01337
+   ]
+  },
+  {
+   "file": "101.jpg",
+   "source": "MAX_0103.JPG",
+   "time": "2022:05:25 12:22:25",
+   "east": 19.336,
+   "north": -67.367,
+   "relAlt": 50.01,
+   "gimbalYaw": -61.11,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01281,
+    0.01392
+   ]
+  },
+  {
+   "file": "102.jpg",
+   "source": "MAX_0104.JPG",
+   "time": "2022:05:25 12:22:27",
+   "east": 14.053,
+   "north": -64.603,
+   "relAlt": 50.01,
+   "gimbalYaw": -61.11,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01253,
+    0.01363
+   ]
+  },
+  {
+   "file": "103.jpg",
+   "source": "MAX_0105.JPG",
+   "time": "2022:05:25 12:22:28",
+   "east": 8.786,
+   "north": -61.783,
+   "relAlt": 50.01,
+   "gimbalYaw": -61.11,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01276,
+    0.01386
+   ]
+  },
+  {
+   "file": "104.jpg",
+   "source": "MAX_0106.JPG",
+   "time": "2022:05:25 12:22:30",
+   "east": 3.518,
+   "north": -58.884,
+   "relAlt": 50.01,
+   "gimbalYaw": -61.11,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01251,
+    0.01358
+   ]
+  },
+  {
+   "file": "105.jpg",
+   "source": "MAX_0107.JPG",
+   "time": "2022:05:25 12:22:31",
+   "east": -1.625,
+   "north": -56.017,
+   "relAlt": 50.05,
+   "gimbalYaw": -61.11,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.0122,
+    0.01331
+   ]
+  },
+  {
+   "file": "106.jpg",
+   "source": "MAX_0108.JPG",
+   "time": "2022:05:25 12:22:33",
+   "east": -6.651,
+   "north": -53.196,
+   "relAlt": 50.05,
+   "gimbalYaw": -61.11,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01244,
+    0.01355
+   ]
+  },
+  {
+   "file": "107.jpg",
+   "source": "MAX_0109.JPG",
+   "time": "2022:05:25 12:22:34",
+   "east": -11.965,
+   "north": -50.224,
+   "relAlt": 50.04,
+   "gimbalYaw": -61.11,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01279,
+    0.01396
+   ]
+  },
+  {
+   "file": "108.jpg",
+   "source": "MAX_0110.JPG",
+   "time": "2022:05:25 12:22:36",
+   "east": -17.229,
+   "north": -47.285,
+   "relAlt": 50.04,
+   "gimbalYaw": -61.11,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01247,
+    0.01358
+   ]
+  },
+  {
+   "file": "109.jpg",
+   "source": "MAX_0111.JPG",
+   "time": "2022:05:25 12:22:37",
+   "east": -22.219,
+   "north": -44.495,
+   "relAlt": 50.05,
+   "gimbalYaw": -61.11,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01267,
+    0.01377
+   ]
+  },
+  {
+   "file": "110.jpg",
+   "source": "MAX_0112.JPG",
+   "time": "2022:05:25 12:22:39",
+   "east": -27.246,
+   "north": -41.731,
+   "relAlt": 50.04,
+   "gimbalYaw": -61.1,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01319,
+    0.01424
+   ]
+  },
+  {
+   "file": "111.jpg",
+   "source": "MAX_0113.JPG",
+   "time": "2022:05:25 12:22:48",
+   "east": -24.925,
+   "north": -35.657,
+   "relAlt": 49.99,
+   "gimbalYaw": 21.89,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01232,
+    0.01348
+   ]
+  },
+  {
+   "file": "112.jpg",
+   "source": "MAX_0114.JPG",
+   "time": "2022:05:25 12:23:00",
+   "east": -22.151,
+   "north": -30.425,
+   "relAlt": 49.99,
+   "gimbalYaw": 118.84,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01261,
+    0.01362
+   ]
+  },
+  {
+   "file": "113.jpg",
+   "source": "MAX_0115.JPG",
+   "time": "2022:05:25 12:23:02",
+   "east": -17.569,
+   "north": -33.096,
+   "relAlt": 50.0,
+   "gimbalYaw": 118.84,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01259,
+    0.01358
+   ]
+  },
+  {
+   "file": "114.jpg",
+   "source": "MAX_0116.JPG",
+   "time": "2022:05:25 12:23:03",
+   "east": -11.993,
+   "north": -36.129,
+   "relAlt": 50.01,
+   "gimbalYaw": 118.83,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01279,
+    0.01379
+   ]
+  },
+  {
+   "file": "115.jpg",
+   "source": "MAX_0117.JPG",
+   "time": "2022:05:25 12:23:05",
+   "east": -6.776,
+   "north": -38.932,
+   "relAlt": 50.0,
+   "gimbalYaw": 118.83,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01254,
+    0.01356
+   ]
+  },
+  {
+   "file": "116.jpg",
+   "source": "MAX_0118.JPG",
+   "time": "2022:05:25 12:23:06",
+   "east": -1.33,
+   "north": -41.913,
+   "relAlt": 50.0,
+   "gimbalYaw": 118.83,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01253,
+    0.01355
+   ]
+  },
+  {
+   "file": "117.jpg",
+   "source": "MAX_0119.JPG",
+   "time": "2022:05:25 12:23:08",
+   "east": 3.686,
+   "north": -44.692,
+   "relAlt": 50.0,
+   "gimbalYaw": 118.83,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01255,
+    0.01356
+   ]
+  },
+  {
+   "file": "118.jpg",
+   "source": "MAX_0120.JPG",
+   "time": "2022:05:25 12:23:09",
+   "east": 9.526,
+   "north": -47.975,
+   "relAlt": 50.01,
+   "gimbalYaw": 118.83,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01236,
+    0.01341
+   ]
+  },
+  {
+   "file": "119.jpg",
+   "source": "MAX_0121.JPG",
+   "time": "2022:05:25 12:23:11",
+   "east": 14.279,
+   "north": -50.678,
+   "relAlt": 50.01,
+   "gimbalYaw": 118.83,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.0126,
+    0.01362
+   ]
+  },
+  {
+   "file": "120.jpg",
+   "source": "MAX_0122.JPG",
+   "time": "2022:05:25 12:23:12",
+   "east": 20.034,
+   "north": -53.854,
+   "relAlt": 50.0,
+   "gimbalYaw": 118.83,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01239,
+    0.01344
+   ]
+  },
+  {
+   "file": "121.jpg",
+   "source": "MAX_0123.JPG",
+   "time": "2022:05:25 12:23:14",
+   "east": 24.946,
+   "north": -56.499,
+   "relAlt": 50.0,
+   "gimbalYaw": 118.83,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01264,
+    0.01366
+   ]
+  },
+  {
+   "file": "122.jpg",
+   "source": "MAX_0124.JPG",
+   "time": "2022:05:25 12:23:16",
+   "east": 30.303,
+   "north": -59.379,
+   "relAlt": 50.0,
+   "gimbalYaw": 118.83,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01257,
+    0.01364
+   ]
+  },
+  {
+   "file": "123.jpg",
+   "source": "MAX_0125.JPG",
+   "time": "2022:05:25 12:23:25",
+   "east": 33.788,
+   "north": -53.951,
+   "relAlt": 50.02,
+   "gimbalYaw": 29.64,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01278,
+    0.01393
+   ]
+  },
+  {
+   "file": "124.jpg",
+   "source": "MAX_0126.JPG",
+   "time": "2022:05:25 12:23:36",
+   "east": 35.934,
+   "north": -48.393,
+   "relAlt": 50.0,
+   "gimbalYaw": -60.98,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01233,
+    0.01348
+   ]
+  },
+  {
+   "file": "125.jpg",
+   "source": "MAX_0127.JPG",
+   "time": "2022:05:25 12:23:38",
+   "east": 31.664,
+   "north": -45.915,
+   "relAlt": 50.01,
+   "gimbalYaw": -60.97,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01275,
+    0.01391
+   ]
+  },
+  {
+   "file": "126.jpg",
+   "source": "MAX_0128.JPG",
+   "time": "2022:05:25 12:23:39",
+   "east": 26.811,
+   "north": -43.339,
+   "relAlt": 50.01,
+   "gimbalYaw": -60.97,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01239,
+    0.01355
+   ]
+  },
+  {
+   "file": "127.jpg",
+   "source": "MAX_0129.JPG",
+   "time": "2022:05:25 12:23:41",
+   "east": 21.395,
+   "north": -40.484,
+   "relAlt": 50.03,
+   "gimbalYaw": -60.97,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01215,
+    0.01331
+   ]
+  },
+  {
+   "file": "128.jpg",
+   "source": "MAX_0130.JPG",
+   "time": "2022:05:25 12:23:42",
+   "east": 16.713,
+   "north": -37.892,
+   "relAlt": 50.06,
+   "gimbalYaw": -60.97,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01232,
+    0.01347
+   ]
+  },
+  {
+   "file": "129.jpg",
+   "source": "MAX_0131.JPG",
+   "time": "2022:05:25 12:23:44",
+   "east": 11.762,
+   "north": -35.178,
+   "relAlt": 50.06,
+   "gimbalYaw": -60.98,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01253,
+    0.01368
+   ]
+  },
+  {
+   "file": "130.jpg",
+   "source": "MAX_0132.JPG",
+   "time": "2022:05:25 12:23:45",
+   "east": 6.378,
+   "north": -32.21,
+   "relAlt": 50.07,
+   "gimbalYaw": -60.98,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01232,
+    0.01347
+   ]
+  },
+  {
+   "file": "131.jpg",
+   "source": "MAX_0133.JPG",
+   "time": "2022:05:25 12:23:47",
+   "east": 1.538,
+   "north": -29.506,
+   "relAlt": 50.06,
+   "gimbalYaw": -60.98,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01248,
+    0.01362
+   ]
+  },
+  {
+   "file": "132.jpg",
+   "source": "MAX_0134.JPG",
+   "time": "2022:05:25 12:23:48",
+   "east": -3.273,
+   "north": -26.851,
+   "relAlt": 50.05,
+   "gimbalYaw": -60.97,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01212,
+    0.01327
+   ]
+  },
+  {
+   "file": "133.jpg",
+   "source": "MAX_0135.JPG",
+   "time": "2022:05:25 12:23:49",
+   "east": -8.103,
+   "north": -24.112,
+   "relAlt": 50.03,
+   "gimbalYaw": -60.97,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01234,
+    0.01348
+   ]
+  },
+  {
+   "file": "134.jpg",
+   "source": "MAX_0136.JPG",
+   "time": "2022:05:25 12:23:51",
+   "east": -13.151,
+   "north": -21.283,
+   "relAlt": 50.02,
+   "gimbalYaw": -60.97,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01262,
+    0.01376
+   ]
+  },
+  {
+   "file": "135.jpg",
+   "source": "MAX_0137.JPG",
+   "time": "2022:05:25 12:23:53",
+   "east": -17.913,
+   "north": -18.739,
+   "relAlt": 50.01,
+   "gimbalYaw": -60.97,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01249,
+    0.0136
+   ]
+  },
+  {
+   "file": "136.jpg",
+   "source": "MAX_0138.JPG",
+   "time": "2022:05:25 12:24:02",
+   "east": -15.749,
+   "north": -12.805,
+   "relAlt": 50.01,
+   "gimbalYaw": 21.42,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01273,
+    0.01392
+   ]
+  },
+  {
+   "file": "137.jpg",
+   "source": "MAX_0139.JPG",
+   "time": "2022:05:25 12:24:13",
+   "east": -12.906,
+   "north": -7.342,
+   "relAlt": 50.0,
+   "gimbalYaw": 118.66,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01236,
+    0.01343
+   ]
+  },
+  {
+   "file": "138.jpg",
+   "source": "MAX_0140.JPG",
+   "time": "2022:05:25 12:24:15",
+   "east": -8.597,
+   "north": -9.819,
+   "relAlt": 49.99,
+   "gimbalYaw": 118.66,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01292,
+    0.01393
+   ]
+  },
+  {
+   "file": "139.jpg",
+   "source": "MAX_0141.JPG",
+   "time": "2022:05:25 12:24:17",
+   "east": -3.191,
+   "north": -12.743,
+   "relAlt": 49.97,
+   "gimbalYaw": 118.66,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01257,
+    0.0136
+   ]
+  },
+  {
+   "file": "140.jpg",
+   "source": "MAX_0142.JPG",
+   "time": "2022:05:25 12:24:18",
+   "east": 1.824,
+   "north": -15.481,
+   "relAlt": 49.99,
+   "gimbalYaw": 118.65,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01278,
+    0.01381
+   ]
+  },
+  {
+   "file": "141.jpg",
+   "source": "MAX_0143.JPG",
+   "time": "2022:05:25 12:24:19",
+   "east": 6.779,
+   "north": -18.227,
+   "relAlt": 50.01,
+   "gimbalYaw": 118.65,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01242,
+    0.01349
+   ]
+  },
+  {
+   "file": "142.jpg",
+   "source": "MAX_0144.JPG",
+   "time": "2022:05:25 12:24:21",
+   "east": 12.056,
+   "north": -21.198,
+   "relAlt": 50.02,
+   "gimbalYaw": 118.66,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01278,
+    0.01382
+   ]
+  },
+  {
+   "file": "143.jpg",
+   "source": "MAX_0145.JPG",
+   "time": "2022:05:25 12:24:22",
+   "east": 17.154,
+   "north": -24.023,
+   "relAlt": 49.99,
+   "gimbalYaw": 118.66,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01246,
+    0.01352
+   ]
+  },
+  {
+   "file": "144.jpg",
+   "source": "MAX_0146.JPG",
+   "time": "2022:05:25 12:24:24",
+   "east": 21.944,
+   "north": -26.629,
+   "relAlt": 50.0,
+   "gimbalYaw": 118.66,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01271,
+    0.01375
+   ]
+  },
+  {
+   "file": "145.jpg",
+   "source": "MAX_0147.JPG",
+   "time": "2022:05:25 12:24:25",
+   "east": 27.234,
+   "north": -29.543,
+   "relAlt": 50.0,
+   "gimbalYaw": 118.66,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01237,
+    0.01345
+   ]
+  },
+  {
+   "file": "146.jpg",
+   "source": "MAX_0148.JPG",
+   "time": "2022:05:25 12:24:27",
+   "east": 32.421,
+   "north": -32.483,
+   "relAlt": 49.99,
+   "gimbalYaw": 118.66,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01271,
+    0.01375
+   ]
+  },
+  {
+   "file": "147.jpg",
+   "source": "MAX_0149.JPG",
+   "time": "2022:05:25 12:24:28",
+   "east": 37.549,
+   "north": -35.318,
+   "relAlt": 50.0,
+   "gimbalYaw": 118.65,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01242,
+    0.01349
+   ]
+  },
+  {
+   "file": "148.jpg",
+   "source": "MAX_0150.JPG",
+   "time": "2022:05:25 12:24:30",
+   "east": 42.414,
+   "north": -37.88,
+   "relAlt": 49.98,
+   "gimbalYaw": 118.65,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01229,
+    0.0134
+   ]
+  },
+  {
+   "file": "149.jpg",
+   "source": "MAX_0151.JPG",
+   "time": "2022:05:25 12:24:41",
+   "east": 45.785,
+   "north": -32.511,
+   "relAlt": 50.04,
+   "gimbalYaw": 29.21,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01246,
+    0.0137
+   ]
+  },
+  {
+   "file": "150.jpg",
+   "source": "MAX_0152.JPG",
+   "time": "2022:05:25 12:24:53",
+   "east": 48.012,
+   "north": -26.88,
+   "relAlt": 49.98,
+   "gimbalYaw": -61.09,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01243,
+    0.01355
+   ]
+  },
+  {
+   "file": "151.jpg",
+   "source": "MAX_0153.JPG",
+   "time": "2022:05:25 12:24:54",
+   "east": 43.62,
+   "north": -24.353,
+   "relAlt": 50.0,
+   "gimbalYaw": -61.08,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01233,
+    0.01348
+   ]
+  },
+  {
+   "file": "152.jpg",
+   "source": "MAX_0154.JPG",
+   "time": "2022:05:25 12:24:56",
+   "east": 38.26,
+   "north": -21.485,
+   "relAlt": 49.99,
+   "gimbalYaw": -61.08,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01314,
+    0.01425
+   ]
+  },
+  {
+   "file": "153.jpg",
+   "source": "MAX_0155.JPG",
+   "time": "2022:05:25 12:24:58",
+   "east": 32.71,
+   "north": -18.552,
+   "relAlt": 50.0,
+   "gimbalYaw": -61.08,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01243,
+    0.01359
+   ]
+  },
+  {
+   "file": "154.jpg",
+   "source": "MAX_0156.JPG",
+   "time": "2022:05:25 12:24:59",
+   "east": 27.82,
+   "north": -15.858,
+   "relAlt": 49.99,
+   "gimbalYaw": -61.08,
+   "gimbalPitch": -79.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01262,
+    0.01376
+   ]
+  },
+  {
+   "file": "155.jpg",
+   "source": "MAX_0157.JPG",
+   "time": "2022:05:25 12:25:01",
+   "east": 22.411,
+   "north": -12.897,
+   "relAlt": 50.0,
+   "gimbalYaw": -61.08,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01285,
+    0.01401
+   ]
+  },
+  {
+   "file": "156.jpg",
+   "source": "MAX_0158.JPG",
+   "time": "2022:05:25 12:25:02",
+   "east": 17.21,
+   "north": -9.953,
+   "relAlt": 50.0,
+   "gimbalYaw": -61.08,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01313,
+    0.01427
+   ]
+  },
+  {
+   "file": "157.jpg",
+   "source": "MAX_0159.JPG",
+   "time": "2022:05:25 12:25:04",
+   "east": 11.895,
+   "north": -6.977,
+   "relAlt": 50.01,
+   "gimbalYaw": -61.08,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01237,
+    0.01355
+   ]
+  },
+  {
+   "file": "158.jpg",
+   "source": "MAX_0160.JPG",
+   "time": "2022:05:25 12:25:05",
+   "east": 6.785,
+   "north": -4.157,
+   "relAlt": 50.0,
+   "gimbalYaw": -61.08,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01313,
+    0.01427
+   ]
+  },
+  {
+   "file": "159.jpg",
+   "source": "MAX_0161.JPG",
+   "time": "2022:05:25 12:25:07",
+   "east": 1.43,
+   "north": -1.174,
+   "relAlt": 50.02,
+   "gimbalYaw": -61.08,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01293,
+    0.01409
+   ]
+  },
+  {
+   "file": "160.jpg",
+   "source": "MAX_0162.JPG",
+   "time": "2022:05:25 12:25:09",
+   "east": -3.529,
+   "north": 1.5,
+   "relAlt": 50.03,
+   "gimbalYaw": -61.08,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01284,
+    0.01398
+   ]
+  },
+  {
+   "file": "161.jpg",
+   "source": "MAX_0163.JPG",
+   "time": "2022:05:25 12:25:23",
+   "east": 17.197,
+   "north": -3.027,
+   "relAlt": 50.0,
+   "gimbalYaw": 102.53,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.0128,
+    0.01389
+   ]
+  },
+  {
+   "file": "162.jpg",
+   "source": "MAX_0164.JPG",
+   "time": "2022:05:25 12:25:39",
+   "east": 39.991,
+   "north": -8.423,
+   "relAlt": 49.99,
+   "gimbalYaw": 118.32,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.013,
+    0.01408
+   ]
+  },
+  {
+   "file": "163.jpg",
+   "source": "MAX_0165.JPG",
+   "time": "2022:05:25 12:25:41",
+   "east": 44.324,
+   "north": -10.879,
+   "relAlt": 50.0,
+   "gimbalYaw": 118.32,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01296,
+    0.01402
+   ]
+  },
+  {
+   "file": "164.jpg",
+   "source": "MAX_0166.JPG",
+   "time": "2022:05:25 12:25:42",
+   "east": 49.586,
+   "north": -13.703,
+   "relAlt": 49.99,
+   "gimbalYaw": 118.32,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01317,
+    0.01425
+   ]
+  },
+  {
+   "file": "165.jpg",
+   "source": "MAX_0167.JPG",
+   "time": "2022:05:25 12:25:44",
+   "east": 54.492,
+   "north": -16.238,
+   "relAlt": 49.97,
+   "gimbalYaw": 118.31,
+   "gimbalPitch": -80.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01301,
+    0.01413
+   ]
+  },
+  {
+   "file": "166.jpg",
+   "source": "MAX_0168.JPG",
+   "time": "2022:05:25 12:25:51",
+   "east": 53.927,
+   "north": -17.065,
+   "relAlt": 50.02,
+   "gimbalYaw": -117.83,
+   "gimbalPitch": -44.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01231,
+    0.01349
+   ]
+  },
+  {
+   "file": "167.jpg",
+   "source": "MAX_0169.JPG",
+   "time": "2022:05:25 12:25:52",
+   "east": 49.265,
+   "north": -19.149,
+   "relAlt": 50.02,
+   "gimbalYaw": -117.36,
+   "gimbalPitch": -44.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01266,
+    0.01383
+   ]
+  },
+  {
+   "file": "168.jpg",
+   "source": "MAX_0170.JPG",
+   "time": "2022:05:25 12:25:54",
+   "east": 43.851,
+   "north": -21.856,
+   "relAlt": 50.02,
+   "gimbalYaw": -117.33,
+   "gimbalPitch": -44.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01243,
+    0.01363
+   ]
+  },
+  {
+   "file": "169.jpg",
+   "source": "MAX_0171.JPG",
+   "time": "2022:05:25 12:25:55",
+   "east": 38.619,
+   "north": -24.47,
+   "relAlt": 50.02,
+   "gimbalYaw": -117.33,
+   "gimbalPitch": -45.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01213,
+    0.01333
+   ]
+  },
+  {
+   "file": "170.jpg",
+   "source": "MAX_0172.JPG",
+   "time": "2022:05:25 12:25:57",
+   "east": 33.318,
+   "north": -27.108,
+   "relAlt": 50.02,
+   "gimbalYaw": -117.33,
+   "gimbalPitch": -44.99,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.0124,
+    0.01359
+   ]
+  },
+  {
+   "file": "171.jpg",
+   "source": "MAX_0173.JPG",
+   "time": "2022:05:25 12:25:58",
+   "east": 28.027,
+   "north": -29.681,
+   "relAlt": 50.01,
+   "gimbalYaw": -117.33,
+   "gimbalPitch": -45.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01264,
+    0.01381
+   ]
+  },
+  {
+   "file": "172.jpg",
+   "source": "MAX_0174.JPG",
+   "time": "2022:05:25 12:26:00",
+   "east": 22.535,
+   "north": -32.346,
+   "relAlt": 49.99,
+   "gimbalYaw": -117.33,
+   "gimbalPitch": -45.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01235,
+    0.01355
+   ]
+  },
+  {
+   "file": "173.jpg",
+   "source": "MAX_0175.JPG",
+   "time": "2022:05:25 12:26:01",
+   "east": 17.309,
+   "north": -34.924,
+   "relAlt": 50.0,
+   "gimbalYaw": -117.33,
+   "gimbalPitch": -45.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01264,
+    0.01382
+   ]
+  },
+  {
+   "file": "174.jpg",
+   "source": "MAX_0176.JPG",
+   "time": "2022:05:25 12:26:03",
+   "east": 11.936,
+   "north": -37.574,
+   "relAlt": 50.0,
+   "gimbalYaw": -117.33,
+   "gimbalPitch": -45.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01241,
+    0.0136
+   ]
+  },
+  {
+   "file": "175.jpg",
+   "source": "MAX_0177.JPG",
+   "time": "2022:05:25 12:26:04",
+   "east": 7.175,
+   "north": -40.015,
+   "relAlt": 50.0,
+   "gimbalYaw": -117.33,
+   "gimbalPitch": -45.0,
+   "rtkFlag": 50.0,
+   "rtkStd": [
+    0.01221,
+    0.0134
+   ]
+  }
+ ],
+ "gcps": [
+  {
+   "frame": 27,
+   "id": "1",
+   "x": 438.79,
+   "y": 430.18,
+   "east": -0.383,
+   "north": -20.265,
+   "elev": 463.662
+  },
+  {
+   "frame": 140,
+   "id": "1",
+   "x": 558.94,
+   "y": 441.2,
+   "east": -0.383,
+   "north": -20.265,
+   "elev": 463.662
+  },
+  {
+   "frame": 28,
+   "id": "1",
+   "x": 435.36,
+   "y": 524.97,
+   "east": -0.383,
+   "north": -20.265,
+   "elev": 463.662
+  },
+  {
+   "frame": 132,
+   "id": "1",
+   "x": 584.39,
+   "y": 431.57,
+   "east": -0.383,
+   "north": -20.265,
+   "elev": 463.662
+  },
+  {
+   "frame": 26,
+   "id": "1",
+   "x": 441.97,
+   "y": 346.76,
+   "east": -0.383,
+   "north": -20.265,
+   "elev": 463.662
+  },
+  {
+   "frame": 141,
+   "id": "1",
+   "x": 562.55,
+   "y": 530.45,
+   "east": -0.383,
+   "north": -20.265,
+   "elev": 463.662
+  },
+  {
+   "frame": 4,
+   "id": "1",
+   "x": 330.8,
+   "y": 519.89,
+   "east": -0.383,
+   "north": -20.265,
+   "elev": 463.662
+  },
+  {
+   "frame": 144,
+   "id": "2",
+   "x": 467.48,
+   "y": 486.66,
+   "east": 20.072,
+   "north": -24.488,
+   "elev": 461.732
+  },
+  {
+   "frame": 143,
+   "id": "2",
+   "x": 465.31,
+   "y": 405.7,
+   "east": 20.072,
+   "north": -24.488,
+   "elev": 461.732
+  },
+  {
+   "frame": 36,
+   "id": "2",
+   "x": 408.21,
+   "y": 415.25,
+   "east": 20.072,
+   "north": -24.488,
+   "elev": 461.732
+  },
+  {
+   "frame": 37,
+   "id": "2",
+   "x": 407.58,
+   "y": 507.36,
+   "east": 20.072,
+   "north": -24.488,
+   "elev": 461.732
+  },
+  {
+   "frame": 59,
+   "id": "2",
+   "x": 370.44,
+   "y": 446.74,
+   "east": 20.072,
+   "north": -24.488,
+   "elev": 461.732
+  },
+  {
+   "frame": 58,
+   "id": "2",
+   "x": 371.07,
+   "y": 357.69,
+   "east": 20.072,
+   "north": -24.488,
+   "elev": 461.732
+  },
+  {
+   "frame": 38,
+   "id": "2",
+   "x": 406.18,
+   "y": 595.31,
+   "east": 20.072,
+   "north": -24.488,
+   "elev": 461.732
+  },
+  {
+   "frame": 117,
+   "id": "3",
+   "x": 451.51,
+   "y": 445.16,
+   "east": 4.858,
+   "north": -43.108,
+   "elev": 461.463
+  },
+  {
+   "frame": 40,
+   "id": "3",
+   "x": 470.0,
+   "y": 410.05,
+   "east": 4.858,
+   "north": -43.108,
+   "elev": 461.463
+  },
+  {
+   "frame": 41,
+   "id": "3",
+   "x": 470.57,
+   "y": 499.63,
+   "east": 4.858,
+   "north": -43.108,
+   "elev": 461.463
+  },
+  {
+   "frame": 116,
+   "id": "3",
+   "x": 450.72,
+   "y": 362.56,
+   "east": 4.858,
+   "north": -43.108,
+   "elev": 461.463
+  },
+  {
+   "frame": 118,
+   "id": "3",
+   "x": 452.5,
+   "y": 546.7,
+   "east": 4.858,
+   "north": -43.108,
+   "elev": 461.463
+  },
+  {
+   "frame": 115,
+   "id": "3",
+   "x": 448.39,
+   "y": 276.41,
+   "east": 4.858,
+   "north": -43.108,
+   "elev": 461.463
+  },
+  {
+   "frame": 129,
+   "id": "3",
+   "x": 326.93,
+   "y": 419.47,
+   "east": 4.858,
+   "north": -43.108,
+   "elev": 461.463
+  },
+  {
+   "frame": 103,
+   "id": "4",
+   "x": 478.56,
+   "y": 450.6,
+   "east": 8.824,
+   "north": -61.856,
+   "elev": 460.152
+  },
+  {
+   "frame": 53,
+   "id": "4",
+   "x": 495.13,
+   "y": 487.06,
+   "east": 8.824,
+   "north": -61.856,
+   "elev": 460.152
+  },
+  {
+   "frame": 52,
+   "id": "4",
+   "x": 493.84,
+   "y": 402.65,
+   "east": 8.824,
+   "north": -61.856,
+   "elev": 460.152
+  },
+  {
+   "frame": 102,
+   "id": "4",
+   "x": 474.85,
+   "y": 367.06,
+   "east": 8.824,
+   "north": -61.856,
+   "elev": 460.152
+  },
+  {
+   "frame": 104,
+   "id": "4",
+   "x": 482.24,
+   "y": 538.85,
+   "east": 8.824,
+   "north": -61.856,
+   "elev": 460.152
+  },
+  {
+   "frame": 54,
+   "id": "4",
+   "x": 495.52,
+   "y": 575.09,
+   "east": 8.824,
+   "north": -61.856,
+   "elev": 460.152
+  },
+  {
+   "frame": 95,
+   "id": "4",
+   "x": 304.86,
+   "y": 463.61,
+   "east": 8.824,
+   "north": -61.856,
+   "elev": 460.152
+  },
+  {
+   "frame": 106,
+   "id": "5",
+   "x": 403.39,
+   "y": 441.5,
+   "east": -9.587,
+   "north": -57.316,
+   "elev": 461.928
+  },
+  {
+   "frame": 44,
+   "id": "5",
+   "x": 555.98,
+   "y": 466.61,
+   "east": -9.587,
+   "north": -57.316,
+   "elev": 461.928
+  },
+  {
+   "frame": 43,
+   "id": "5",
+   "x": 552.52,
+   "y": 382.82,
+   "east": -9.587,
+   "north": -57.316,
+   "elev": 461.928
+  },
+  {
+   "frame": 21,
+   "id": "5",
+   "x": 586.65,
+   "y": 465.04,
+   "east": -9.587,
+   "north": -57.316,
+   "elev": 461.928
+  },
+  {
+   "frame": 92,
+   "id": "5",
+   "x": 373.2,
+   "y": 474.78,
+   "east": -9.587,
+   "north": -57.316,
+   "elev": 461.928
+  },
+  {
+   "frame": 107,
+   "id": "5",
+   "x": 404.52,
+   "y": 533.7,
+   "east": -9.587,
+   "north": -57.316,
+   "elev": 461.928
+  },
+  {
+   "frame": 22,
+   "id": "5",
+   "x": 586.89,
+   "y": 558.43,
+   "east": -9.587,
+   "north": -57.316,
+   "elev": 461.928
+  }
+ ]
+}

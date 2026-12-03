@@ -52,7 +52,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: bench/results
-          key: bench-${{ hashFiles('src/sim/**', 'src/lab/worker.ts', 'src/lab/types.ts', 'scripts/bench.mjs', 'bench/scenarios.json', 'package-lock.json') }}
+          key: bench-${{ hashFiles('src/sim/**', 'src/lab/worker.ts', 'src/lab/types.ts', 'scripts/bench.mjs', 'public/data/helenenschacht/meta.json', 'bench/scenarios.json', 'package-lock.json') }}
           restore-keys: bench-
 
       - name: Playwright tarayıcı önbelleği

@@ -1,12 +1,145 @@
 {
-  "_doc": "CI kıyaslama senaryoları. Bir senaryoyu değiştirmek yalnızca o senaryoyu yeniden çalıştırır. config alanları SimConfig'in varsayılanlarını ezer.",
-  "algos": ["orb", "akaze", "lk", "gnss_imu", "fusion"],
+  "_doc": "CI kıyaslama senaryoları. Bir senaryoyu değiştirmek yalnızca o senaryoyu yeniden çalıştırır. group=gercek: ODMData helenenschacht fotoğrafları (RTK konumlu); config RealConfig'i ezer. Diğerleri simülasyon; config SimConfig'i ezer.",
+  "algos": [
+    "orb",
+    "akaze",
+    "lk",
+    "gnss_imu",
+    "fusion"
+  ],
   "scenarios": [
-    { "id": "temel-gimbal", "label": "Gimbal, 60 m, 8 m/s", "config": { "maxFrames": 80 } },
-    { "id": "sabit-montaj", "label": "Gimbalsiz (sabit montaj)", "config": { "mount": "sabit", "maxFrames": 80 } },
-    { "id": "titresim-rs", "label": "Gimbalsiz + titreşim + rolling shutter", "config": { "mount": "sabit_titresim", "rollingShutter": true, "exposureMs": 4, "maxFrames": 80 } },
-    { "id": "dusuk-doku", "label": "Düşük dokulu zemin (kum/çim)", "config": { "terrain": "dusuk", "maxFrames": 80 } },
-    { "id": "kent-dusuk-cozunurluk", "label": "Kentsel, düşük çözünürlük (480 px)", "config": { "terrain": "kent", "width": 480, "maxFrames": 80 } },
-    { "id": "rtk-gimbal", "label": "RTK GNSS + iyi IMU", "config": { "gnssSigma": 0.05, "imuSigmaDeg": 0.25, "maxFrames": 80 } }
+    {
+      "id": "gercek-960",
+      "group": "gercek",
+      "label": "960 px, RTK",
+      "algos": [
+        "orb",
+        "akaze",
+        "lk",
+        "gnss_imu",
+        "fusion"
+      ],
+      "config": {
+        "dataset": "helenenschacht",
+        "width": 960,
+        "step": 1
+      }
+    },
+    {
+      "id": "gercek-960-gnss",
+      "group": "gercek",
+      "label": "960 px, standart GNSS (RTK yerine)",
+      "algos": [
+        "orb",
+        "gnss_imu",
+        "fusion"
+      ],
+      "config": {
+        "dataset": "helenenschacht",
+        "width": 960,
+        "step": 1,
+        "gnssSigma": 2.5,
+        "imuSigmaDeg": 1.5
+      }
+    },
+    {
+      "id": "gercek-480",
+      "group": "gercek",
+      "label": "480 px, RTK",
+      "algos": [
+        "orb",
+        "akaze",
+        "lk",
+        "fusion"
+      ],
+      "config": {
+        "dataset": "helenenschacht",
+        "width": 480,
+        "step": 1
+      }
+    },
+    {
+      "id": "gercek-240",
+      "group": "gercek",
+      "label": "240 px, RTK",
+      "algos": [
+        "orb",
+        "akaze",
+        "lk",
+        "fusion"
+      ],
+      "config": {
+        "dataset": "helenenschacht",
+        "width": 240,
+        "step": 1
+      }
+    },
+    {
+      "id": "gercek-960-seyrek",
+      "group": "gercek",
+      "label": "960 px, her 3. fotoğraf (az örtüşme), RTK",
+      "algos": [
+        "orb",
+        "akaze",
+        "lk",
+        "fusion"
+      ],
+      "config": {
+        "dataset": "helenenschacht",
+        "width": 960,
+        "step": 3
+      }
+    },
+    {
+      "id": "temel-gimbal",
+      "label": "Gimbal, 60 m, 8 m/s",
+      "config": {
+        "maxFrames": 80
+      }
+    },
+    {
+      "id": "sabit-montaj",
+      "label": "Gimbalsiz (sabit montaj)",
+      "config": {
+        "mount": "sabit",
+        "maxFrames": 80
+      }
+    },
+    {
+      "id": "titresim-rs",
+      "label": "Gimbalsiz + titreşim + rolling shutter",
+      "config": {
+        "mount": "sabit_titresim",
+        "rollingShutter": true,
+        "exposureMs": 4,
+        "maxFrames": 80
+      }
+    },
+    {
+      "id": "dusuk-doku",
+      "label": "Düşük dokulu zemin (kum/çim)",
+      "config": {
+        "terrain": "dusuk",
+        "maxFrames": 80
+      }
+    },
+    {
+      "id": "kent-dusuk-cozunurluk",
+      "label": "Kentsel, düşük çözünürlük (480 px)",
+      "config": {
+        "terrain": "kent",
+        "width": 480,
+        "maxFrames": 80
+      }
+    },
+    {
+      "id": "rtk-gimbal",
+      "label": "RTK GNSS + iyi IMU",
+      "config": {
+        "gnssSigma": 0.05,
+        "imuSigmaDeg": 0.25,
+        "maxFrames": 80
+      }
+    }
   ]
 }

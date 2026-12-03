@@ -1,15 +1,21 @@
 import { defaultConfig, planFlight, SimConfig } from '../sim/flight';
-import { ALGOS, AlgoId, FromWorker, RunResult } from '../lab/types';
+import { ALGOS, AlgoId, defaultReal, FromWorker, RealConfig, RunResult } from '../lab/types';
 import { getEngine, listen, send } from '../lab/client';
 import { APP_VERSION, clearAll, deviceInfo, download, Experiment, findCached, hashConfig, listExp, newId, saveExp, toCsv } from '../lab/archive';
 import { $, $$, esc, fmt, imageDataToCanvas } from '../ui/dom';
 import { ALGO_COLOR, lineChart } from '../ui/charts';
 import scenarios from '../../bench/scenarios.json';
 
-const CFG_KEY = 'uml.lab.cfg.v2';
+type Opt = [string, string];
+const CFG_KEY = 'uml.lab.cfg.v2', REAL_KEY = 'uml.lab.real.v1';
+
+const REAL_SELECTS: { key: keyof RealConfig; label: string; opts: Opt[] }[] = [
+  { key: 'width', label: 'Çözünürlük', opts: [['960', '960 px'], ['480', '480 px'], ['240', '240 px']] },
+  { key: 'step', label: 'Fotoğraflar', opts: [['1', 'Hepsi (~%86 örtüşme)'], ['2', 'Her 2. (~%73)'], ['3', 'Her 3. (~%59)']] },
+  { key: 'gnssSigma', label: 'GNSS', opts: [['0', 'RTK (uçuştaki kayıt)'], ['2.5', 'Standart (~2,5 m hata eklenir)']] },
+];
 
 // Seçenekler insan diliyle; arkada simülasyon parametrelerine karşılık gelir.
-type Opt = [string, string];
 const SELECTS: { key: keyof SimConfig; label: string; opts: Opt[]; num?: boolean }[] = [
   { key: 'terrain', label: 'Zemin', opts: [['tarim', 'Tarla + köy'], ['kent', 'Şehir'], ['dusuk', 'Kum / çim (az doku)']] },
   { key: 'mount', label: 'Kamera montajı', opts: [['gimbal', 'Gimbal'], ['sabit', 'Gövdeye sabit'], ['sabit_titresim', 'Gövdeye sabit, sönümleyicisiz']] },
@@ -25,7 +31,7 @@ const SLIDERS: { key: keyof SimConfig; label: string; min: number; max: number; 
   { key: 'exposureMs', label: 'Pozlama', min: 0.5, max: 10, step: 0.5, unit: 'ms' },
 ];
 
-const SCN = scenarios.scenarios as { id: string; label: string; config: Partial<SimConfig> }[];
+const SCN = (scenarios.scenarios as { id: string; label: string; group?: string; config: Partial<SimConfig> }[]).filter((s) => s.group !== 'gercek');
 const algoName = (a: AlgoId) => ALGOS.find((x) => x.id === a)!.name;
 
 function loadCfg(): SimConfig {
@@ -35,7 +41,8 @@ function loadCfg(): SimConfig {
 export function renderLab(root: HTMLElement) {
   let cfg = loadCfg();
   let algos: AlgoId[] = ALGOS.map((a) => a.id);
-  let mode: 'sentetik' | 'video' = 'sentetik';
+  let real: RealConfig = loadReal();
+  let mode: 'gercek' | 'sentetik' | 'video' = (localStorage.getItem('uml.lab.mode') as 'sentetik' | null) ?? 'gercek';
   let engine = '';
   let busy = false;
   const results: RunResult[] = [];
@@ -49,7 +56,13 @@ export function renderLab(root: HTMLElement) {
     <p>Bir koşul seçin, isterseniz ayarları değiştirin, çalıştırın. Hesaplama tarayıcıda yapılır (OpenCV, WebAssembly) ve sonuç bu tarayıcıda saklanır.</p>
   </section>
   <section class="card">
-    <h2>1. Koşul</h2>
+    <h2>1. Veri</h2>
+    <div class="seg" id="src"><button data-m="gercek">Gerçek uçuş</button><button data-m="sentetik">Simülasyon</button></div>
+    <div id="realBox">
+      <p class="small muted">Autel EVO II Pro RTK ile 50 m'den çekilmiş 176 fotoğraf (OpenDroneMap helenenschacht, GPL-3.0). İlk çalıştırmada ~33 MB indirilir; yöntem başına yaklaşık bir dakika sürer.</p>
+      <div class="settings">${REAL_SELECTS.map((s) => `<label class="row"><span>${s.label}</span><select data-r="${s.key}">${s.opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>`).join('')}</div>
+    </div>
+    <div id="simBox">
     <div class="chips" id="presets">${SCN.map((s) => `<button data-p="${s.id}">${esc(s.label)}</button>`).join('')}</div>
     <div class="settings">
       ${SELECTS.map((s) => `<label class="row"><span>${s.label}</span><select data-s="${s.key}">${s.opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>`).join('')}
@@ -57,6 +70,7 @@ export function renderLab(root: HTMLElement) {
     </div>
     <div class="derived" id="derived"></div>
     <details><summary>Uçuş planını göster</summary><div class="previewRow"><div id="mapPrev" class="mapPrev"></div><div id="sample" class="samples"></div></div></details>
+    </div>
   </section>
   <section class="card">
     <h2>2. Yöntemler</h2>
@@ -70,6 +84,23 @@ export function renderLab(root: HTMLElement) {
   </section>
   <section id="results"></section>
   <section class="card"><details id="history"><summary>Önceki çalıştırmalar</summary><div id="hist"></div></details></section>`;
+
+  // ---- veri kaynağı ----
+  const syncSrc = () => {
+    if (mode !== 'video') localStorage.setItem('uml.lab.mode', mode);
+    $$('#src button', root).forEach((b) => b.classList.toggle('on', b.dataset.m === (mode === 'video' ? 'sentetik' : mode)));
+    $('#realBox', root).hidden = mode !== 'gercek';
+    $('#simBox', root).hidden = mode === 'gercek';
+    $('#videoBox', root).hidden = mode === 'gercek';
+    for (const s of REAL_SELECTS) $<HTMLSelectElement>(`select[data-r="${s.key}"]`, root).value = String(real[s.key]);
+    localStorage.setItem(REAL_KEY, JSON.stringify(real));
+  };
+  $$('#src button', root).forEach((b) => b.addEventListener('click', () => { mode = b.dataset.m as 'gercek' | 'sentetik'; results.length = 0; cached.length = 0; renderResults(); syncSrc(); }));
+  $$<HTMLSelectElement>('select[data-r]', root).forEach((el) => el.addEventListener('change', () => {
+    const k = el.dataset.r as keyof RealConfig, v = Number(el.value);
+    real = { ...real, [k]: v, ...(k === 'gnssSigma' ? { imuSigmaDeg: v ? 1.5 : 0 } : {}) };
+    syncSrc();
+  }));
 
   // ---- ayarlar ----
   const sync = () => {
@@ -153,7 +184,13 @@ export function renderLab(root: HTMLElement) {
     if (!algos.length) { alert('En az bir yöntem seçin.'); return; }
     results.length = 0; cached.length = 0;
     $('#results', root).innerHTML = '';
-    if (mode === 'sentetik') {
+    if (mode === 'gercek') {
+      const hash = 'real-' + hashConfig(real);
+      const todo: AlgoId[] = [];
+      for (const a of algos) { const c = await findCached(hash, a); if (c) cached.push(c); else todo.push(a); }
+      if (!todo.length) { renderResults(); return; }
+      start(); send({ type: 'runReal', config: real, algos: todo, baseUrl: new URL(`data/${real.dataset}/`, document.baseURI).href });
+    } else if (mode === 'sentetik') {
       const hash = hashConfig(cfg);
       const todo: AlgoId[] = [];
       for (const a of algos) { const c = await findCached(hash, a); if (c) cached.push(c); else todo.push(a); }
@@ -172,8 +209,8 @@ export function renderLab(root: HTMLElement) {
     results.push(r);
     await saveExp({
       id: newId(), createdAt: new Date().toISOString(), appVersion: APP_VERSION, engine,
-      source: r.config ? 'sentetik' : 'video', sourceLabel: r.config ? describe(r.config) : videoLabel,
-      configHash: r.config ? hashConfig(r.config) : 'video', config: r.config, algo: r.algo, metrics: r.metrics, perFrame: r.perFrame,
+      source: r.real ? 'gercek' : r.config ? 'sentetik' : 'video', sourceLabel: r.real ? describeReal(r.real) : r.config ? describe(r.config) : videoLabel,
+      configHash: r.real ? 'real-' + hashConfig(r.real) : r.config ? hashConfig(r.config) : 'video', config: r.config, real: r.real, algo: r.algo, metrics: r.metrics, perFrame: r.perFrame,
       hardware: null, device: deviceInfo(), thumb: thumbOf(r.mosaic),
     });
     renderResults();
@@ -186,25 +223,31 @@ export function renderLab(root: HTMLElement) {
     ];
     const host = $('#results', root);
     if (!rows.length) { host.innerHTML = ''; return; }
-    const synth = mode === 'sentetik';
+    const synth = mode === 'sentetik', isReal = mode === 'gercek', hasErr = synth || isReal;
+    const head = isReal ? '<th>Kontrol noktalarında hata<small>m, düşük iyi</small></th><th>100 m\'de sapma<small>m, yalnız görüntü</small></th><th>Eşleşen<small>%</small></th>'
+      : synth ? '<th>Konum hatası<small>m, düşük iyi</small></th><th>Son karedeki sapma<small>m</small></th><th>Kapsama<small>%, yüksek iyi</small></th><th>Kayıp kare<small>adet</small></th>'
+      : '<th>Ort. doğru eşleşme<small>adet</small></th><th>Kayıp kare<small>adet</small></th>';
+    const cells = (m: RunResult['metrics']) => isReal
+      ? `<td class="num">${fmt(m.gcpErr ?? NaN, 2)}</td><td class="num">${fmt(m.driftPer100 ?? NaN, 0)}</td><td class="num">${fmt((m.matchRate ?? NaN) * 100, 0)}</td>`
+      : synth ? `<td class="num">${fmt(m.rmseH, 1)}</td><td class="num">${fmt(m.finalDrift, 1)}</td><td class="num">${fmt(m.iou, 0, 100)}</td><td class="num">${m.failures}</td>`
+      : `<td class="num">${fmt(m.meanInliers, 0)}</td><td class="num">${m.failures}</td>`;
+    const expl = isReal ? 'Kontrol noktalarında hata: arazide ölçülmüş 5 noktanın haritada ne kadar kaydığı. 100 m\'de sapma: GNSS düzeltmesi olmadan ardışık fotoğrafları ekleyerek ilerlerken biriken hata. Eşleşen: ardışık fotoğraflardan eşleştirilebilenlerin oranı; eşleşmeyende konum GNSS\'ten alınır. '
+      : synth ? 'Konum hatası: haritadaki kare konumlarının gerçek konumdan ortalama sapması. Kapsama: gerçekte görüntülenen alanla haritanın örtüşmesi. Kayıp kare: eşleştirmenin başarısız olduğu kareler. ' : 'Kayıp kare: eşleştirmenin başarısız olduğu kareler. ';
     host.innerHTML = `
     <section class="card"><h2>3. Sonuç</h2>
-      <div class="tablewrap"><table class="metrics"><thead><tr><th>Yöntem</th>
-        ${synth ? '<th>Konum hatası<small>m, düşük iyi</small></th><th>Son karedeki sapma<small>m</small></th><th>Kapsama<small>%, yüksek iyi</small></th>' : '<th>Ort. doğru eşleşme<small>adet</small></th>'}
-        <th>Kayıp kare<small>adet</small></th><th>Süre<small>ms/kare</small></th></tr></thead>
+      <div class="tablewrap"><table class="metrics"><thead><tr><th>Yöntem</th>${head}<th>Süre<small>ms/kare</small></th></tr></thead>
       <tbody>${rows.map((r) => `<tr><td><i class="sw" style="background:${ALGO_COLOR[r.algo]}"></i>${esc(algoName(r.algo))}${r.live ? '' : ' <small class="muted">(kayıtlı)</small>'}</td>
-        ${synth ? `<td class="num">${fmt(r.m.rmseH, 1)}</td><td class="num">${fmt(r.m.finalDrift, 1)}</td><td class="num">${fmt(r.m.iou, 0, 100)}</td>` : `<td class="num">${fmt(r.m.meanInliers, 0)}</td>`}
-        <td class="num">${r.m.failures}</td><td class="num">${r.algo === 'gnss_imu' ? '—' : fmt(r.m.msPerFrame, 0)}</td></tr>`).join('')}</tbody></table></div>
-      <p class="small muted">${synth ? 'Konum hatası: haritadaki kare konumlarının gerçek konumdan ortalama sapması. Kapsama: gerçekte görüntülenen alanla haritanın örtüşmesi. ' : ''}Kayıp kare: eşleştirmenin başarısız olduğu kareler. Süre bu bilgisayarın tarayıcısında ölçüldü; Jetson'da farklı olur.</p>
+        ${cells(r.m)}<td class="num">${r.algo === 'gnss_imu' ? '—' : fmt(r.m.msPerFrame, 0)}</td></tr>`).join('')}</tbody></table></div>
+      <p class="small muted">${expl}Süre bu bilgisayarın tarayıcısında ölçüldü; Jetson'da farklı olur.</p>
       <div id="errLine"></div>
     </section>
     <section class="card"><h2>Haritalar</h2>
-      <p class="small muted">${synth ? 'Beyaz çizgi gerçek uçuş yolu, renkli çizgi yöntemin bulduğu yol.' : ''}</p>
+      <p class="small muted">${synth ? 'Beyaz çizgi gerçek uçuş yolu, renkli çizgi yöntemin bulduğu yol.' : isReal ? 'Beyaz çizgi RTK ile kaydedilen yol, renkli çizgi yöntemin bulduğu yol.' : ''}</p>
       <div class="mosaics" id="mosaics"></div>
       <details id="mv"><summary>Eşleşmeleri göster</summary><div id="matchViz"></div></details>
     </section>`;
-    lineChart($('#errLine', host), synth ? 'Hata uçuş boyunca nasıl birikiyor?' : 'Kare başına doğru eşleşme', synth ? 'm' : 'adet',
-      rows.map((r) => ({ name: algoName(r.algo), color: ALGO_COLOR[r.algo], values: r.per.map((p) => (synth ? p.err : p.inliers)) })));
+    lineChart($('#errLine', host), isReal ? 'RTK kaydına göre sapma, fotoğraf fotoğraf' : synth ? 'Hata uçuş boyunca nasıl birikiyor?' : 'Kare başına doğru eşleşme', hasErr ? 'm' : 'adet',
+      rows.map((r) => ({ name: algoName(r.algo), color: ALGO_COLOR[r.algo], values: r.per.map((p) => (hasErr ? p.err : p.inliers)) })));
     const mh = $('#mosaics', host);
     for (const r of rows) {
       const f = document.createElement('figure');
@@ -223,7 +266,7 @@ export function renderLab(root: HTMLElement) {
     if (!withViz.length) { $('#mv', host).hidden = true; return; }
     const mv = $('#matchViz', host);
     mv.innerHTML = `<div class="seg">${withViz.map((r, i) => `<button data-i="${i}" class="${i ? '' : 'on'}">${esc(algoName(r.algo))}</button>`).join('')}</div><div id="vc"></div>
-      <div class="legend"><span><i style="background:#34c759"></i>Doğru</span><span><i style="background:#ff9f0a"></i>Yanlış ama kabul edildi</span><span><i style="background:#ff3b30"></i>Yanlış, elendi</span></div>`;
+      <div class="legend">${synth ? '<span><i style="background:#34c759"></i>Doğru</span><span><i style="background:#ff9f0a"></i>Yanlış ama kabul edildi</span><span><i style="background:#ff3b30"></i>Yanlış, elendi</span>' : '<span><i style="background:#34c759"></i>Kabul edildi</span><span><i style="background:#ff3b30"></i>Elendi</span>'}</div>`;
     const draw = (i: number) => {
       const v = withViz[i].live!.matchViz!;
       const c = document.createElement('canvas'); c.width = v.w * 2 + 10; c.height = v.h; c.className = 'vizc';
@@ -274,15 +317,24 @@ export function renderLab(root: HTMLElement) {
       $('#progress', root).innerHTML = `Kareler alınıyor ${i + 1}/${n}<progress max="${n}" value="${i + 1}"></progress>`;
     }
     URL.revokeObjectURL(v.src);
-    mode = 'video'; $('#vclear', root).hidden = false;
+    mode = 'video'; $('#vclear', root).hidden = false; syncSrc();
     $('#progress', root).textContent = `${videoFrames.length} kare hazır. "Çalıştır"a basın.`;
   });
   $('#vclear', root).addEventListener('click', () => { mode = 'sentetik'; videoFrames = []; $('#vclear', root).hidden = true; ($('#vfile', root) as HTMLInputElement).value = ''; $('#progress', root).textContent = ''; });
 
   sync();
+  syncSrc();
   history();
   getEngine().then((v) => { engine = v; $('#engine', root).textContent = ''; schedulePreview(); })
     .catch((e) => { $('#engine', root).innerHTML = `<span class="err">Hesaplama motoru yüklenemedi: ${esc(e.message)}</span>`; });
+}
+
+function loadReal(): RealConfig {
+  try { return { ...defaultReal, ...JSON.parse(localStorage.getItem(REAL_KEY) || '{}') }; } catch { return { ...defaultReal }; }
+}
+
+function describeReal(r: RealConfig): string {
+  return `Gerçek uçuş, ${r.width} px${r.step > 1 ? `, her ${r.step}. fotoğraf` : ''}, ${r.gnssSigma ? 'standart GNSS' : 'RTK'}`;
 }
 
 function describe(c: SimConfig): string {
