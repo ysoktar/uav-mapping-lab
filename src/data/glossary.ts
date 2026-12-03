@@ -26,7 +26,7 @@ export function term(key: keyof typeof GLOSSARY, label?: string): string {
   return `<span class="term" tabindex="0" data-tip="${esc(`<b>${g.name}</b><br>${g.short}`)}">${esc(label ?? g.name)}</span>`;
 }
 
-/** Kısa terimler kutusu (Bulgular sayfasının başı). */
+/** Kısa terimler kutusu (Karşılaştırma sayfasının başı). */
 export function glossaryBox(keys: (keyof typeof GLOSSARY)[]): string {
   return `<section class="card glossary"><h2>Önce birkaç terim</h2><dl>${keys.map((k) => `<div><dt>${esc(GLOSSARY[k].name)}</dt><dd>${esc(GLOSSARY[k].short)}</dd></div>`).join('')}</dl></section>`;
 }

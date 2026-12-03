@@ -1,6 +1,6 @@
 // Yarışma kurallarının haritalama donanımını ilgilendiren kısmı. Kaynaklar sayfada bağlantılı.
 // Aralık 2026 itibarıyla: SUAS 2027 için yalnızca "Primer & Task Ideas" yayımlandı (ayrıntılı el kitabı yok);
-// TEKNOFEST 2027 şartnameleri henüz yayımlanmadı, 2026 şartnameleri esas alındı.
+// TEKNOFEST İHA ve Sürü İHA'da haritalama görevi yok; bu site onları kapsamıyor.
 import { esc } from '../ui/dom';
 
 export interface Competition {
@@ -29,36 +29,12 @@ export const COMPETITIONS: Competition[] = [
     meaning: 'Hakem haritanın kendisine bakıyor: dikişsiz, eksiksiz, düzgün. Haritanın dünyada 2–3 m kayık olması büyük ihtimalle görünmez; fotoğraflar arası dikiş hatası ise hemen görünür. Asıl ölçüt "dikiş hatası". Harita görev süresi içinde bitmeli; işleme süresi önemli.',
     sources: [['SUAS 2027 Primer & Task Ideas (6 Kasım 2026)', 'https://suas-competition.org/competitions'], ['SUAS 2026 el kitabı: Risk Mapping', 'https://robonation.gitbook.io/suas-resources/section-3-mission-demonstration/3.5-risk-mapping.md'], ['SUAS 2026 el kitabı: İHA gereksinimleri', 'https://robonation.gitbook.io/suas-resources/section-5-rules-and-requirements/5.3-uas-requirements.md']],
   },
-  {
-    id: 'teknofest', name: 'TEKNOFEST Uluslararası İHA', when: '2027 şartnamesi henüz yok; 2026 şartnamesi (V1, 9 Ocak 2026) esas alındı',
-    task: [
-      'Haritalama görevi yok. İkinci görevde 30 × 100 m\'lik alanda yeri bilinmeyen iki hedef görüntü işlemeyle bulunup her birine yük bırakılıyor.',
-      'Görüntü işleme için yardımcı bilgisayara bağlı tek bir kamera kullanılabilir; ikinci kamera yasak.',
-      'Kurulum en fazla 8 dakika, uçuşa hazırlık (GPS bağlantısı dahil) en fazla 8 dakika. Üst irtifa 120 m.',
-    ],
-    scored: [
-      'Yükün hedef merkezine uzaklığı: döner kanatta 10 m, sabit kanatta 20 m\'ye kadar ölçülüyor, dışı sıfır puan.',
-      'Görüntü işlemeyle hedefin bulunduğunu yer istasyonunda hakeme göstermek şart; göstermeden isabet puan almaz.',
-    ],
-    rtk: 'Okunabilen şartnamelerde (İHA 2025/2026, Savaşan İHA 2026) RTK hakkında yazılı kural yok; yasaklandığına dair bir madde bulamadık. Telemetri uçtan uca şifreli olmalı ve frekanslar bildirilmeli; RTK düzeltmesi bu bağlantıdan geçmek zorunda. Başka takımın GPS\'ini bozmak (jamming/spoofing) eleme sebebi. Sabit ve döner kanatta İHA\'nın tasarımı takıma ait olmalı (hazır İHA yasak); Serbest Görev\'de hazır parçalar beyan edilerek kullanılabilir.',
-    meaning: 'Haritalama gerekmiyor: hedef görüldüğü tek fotoğraftan ve o anki GPS ile konumlanıyor. Hedef ve bırakma aynı GPS ile dakikalar içinde yapıldığı için GPS\'in toptan kayması büyük ölçüde birbirini götürür. Yüksüz ağırlık puanı etkilediği için haritalamaya özel parçalar (LiDAR, RTK baz istasyonu) bu yarışma için uçaktan çıkarılabilir; kamera ve yardımcı bilgisayar kalır.',
-    sources: [['TEKNOFEST 2026 İHA Yarışmaları Şartnamesi', 'https://teknofest.org/tr/competitions/competition/45']],
-  },
-  {
-    id: 'suru', name: 'TEKNOFEST Sürü İHA', when: '2025 şartnamesi (en son okunabilen)',
-    task: [
-      'Keşif dronları alanı tarayıp bir ArUco işaretini buluyor; arkadan gelen dron(lar) işaretin ortasına iniyor. Alanın GPS koordinatı önceden verilmiyor, yalnızca yerel x–y boyutu.',
-    ],
-    scored: ['İnişin işaret merkezine yakınlığı ve tarama süresi.'],
-    rtk: 'Şartname açıkça "GPS bağlantısının güvenilir olmama ihtimali" diyor ve takımlardan alternatif yöntem düşünmelerini istiyor. Yasaklı yazılım yok.',
-    meaning: 'GPS kesilirse ne olur sorusu burada doğrudan önemli: aşağıdaki "GPS olmadan" sonuçları bu yarışma için.',
-    sources: [['TEKNOFEST 2025 Sürü İHA Şartnamesi', 'https://cdn.teknofest.org/media/upload/userFormUpload/2025_S%C3%BCr%C3%BC_%C4%B0HA_Sartname_3Ag3A.pdf']],
-  },
 ];
 
 export function competitionCard(): string {
-  return `<section class="card comps"><h2>Yarışmalar ne istiyor?</h2>
-    <p class="muted">Bu deneyleri SUAS 2027 ve TEKNOFEST 2027'de kullanılacak donanımı seçmek için yapıyoruz. Kurallar Aralık 2026'da okunabilen belgelerden özetlendi; ayrıntılı 2027 kuralları çıkınca güncellenmeli.</p>
+  return `<section class="card comps"><h2>SUAS 2027 ne istiyor?</h2>
+    <p class="muted">Bu sitenin amacı SUAS 2027'deki alan haritası için donanım ve yöntem seçmek. Kurallar Aralık 2026'da okunabilen belgelerden özetlendi; 2027 el kitabı çıkınca güncellenmeli.
+    TEKNOFEST'te (İHA ve Sürü İHA) haritalama görevi olmadığı için burada yer almıyor.</p>
     <p class="note">Yarışma alanında önceden yeri ölçülmüş işaret (yer kontrol noktası) olmayacak. Bu yüzden buradaki yöntemlerin hiçbiri kontrol noktası kullanmıyor: yalnızca drone'daki GPS, IMU ve kamera. Sayfadaki 5 kontrol noktası sadece bizim ölçüm cetvelimiz; haritayı kurarken değil, kurulduktan sonra notu vermek için kullanılıyor.</p>
     <div class="compgrid">${COMPETITIONS.map((c) => `<article>
       <h3>${esc(c.name)}</h3><p class="small muted">${esc(c.when)}</p>

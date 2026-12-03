@@ -6,9 +6,9 @@ import { renderNotes } from './pages/notes';
 import { hideTip, showTip } from './ui/charts';
 
 const ROUTES: Record<string, { title: string; render: (el: HTMLElement) => void | Promise<void> }> = {
-  '': { title: 'Bulgular', render: renderFindings },
+  '': { title: 'Donanım seç', render: renderHardware },
+  karsilastirma: { title: 'Karşılaştırma', render: renderFindings },
   deney: { title: 'Deney', render: renderLab },
-  donanim: { title: 'Donanım', render: renderHardware },
   notlar: { title: 'Notlar', render: renderNotes },
 };
 
@@ -16,7 +16,8 @@ const nav = document.getElementById('nav')!;
 nav.innerHTML = Object.entries(ROUTES).map(([k, r]) => `<a href="#/${k}" data-r="${k}">${r.title}</a>`).join('');
 
 function route() {
-  const key = location.hash.replace(/^#\/?/, '').split('?')[0];
+  let key = location.hash.replace(/^#\/?/, '').split('?')[0];
+  if (key === 'donanim') key = '';
   const r = ROUTES[key] ?? ROUTES[''];
   nav.querySelectorAll('a').forEach((a) => a.classList.toggle('on', a.dataset.r === (ROUTES[key] ? key : '')));
   const main = document.getElementById('app')!;

@@ -12,14 +12,16 @@ export function renderHardware(root: HTMLElement) {
 
   root.innerHTML = `
   <section class="intro">
-    <h1>Donanım</h1>
-    <p>Hazır bir paketle başlayın, istediğiniz parçayı değiştirin. Toplam maliyet, ağırlık ve güç anında güncellenir.</p>
+    <h1>SUAS 2027 alan haritası için hangi donanım?</h1>
+    <p>Amaç: SUAS 2027'de yaklaşık 4 hektarlık alanın fotoğraf haritasını 45 dakikalık görev süresi içinde teslim etmek. Hakem haritanın dikişsiz ve eksiksiz olmasına bakıyor; sahada yeri ölçülmüş işaret yok, RTK kurmak da ayrı iş. Bu sayfa donanımı seçtirir ve o donanımla hangi yöntemin ne kadar iyi harita çıkardığını gerçek uçuş verisiyle gösterir.</p>
+    <ol class="steps"><li>Paket seçin veya parçaları değiştirin</li><li>Bu donanımla yöntemleri karşılaştırın</li><li>Paketleri yan yana görün</li></ol>
+    <p class="small muted">Bütün GPS × yöntem kombinasyonları, haritaların kendisi ve ölçüm ayrıntıları <a href="#/karsilastirma">Karşılaştırma</a> sayfasında.</p>
   </section>
   <div class="chips" id="pk">${PACKAGES.map((p) => `<button data-p="${p.id}" title="${esc(p.desc)}">${esc(p.name)}</button>`).join('')}</div>
   <p class="small muted" id="pkdesc"></p>
   <div class="hwgrid">
     <section class="card">
-      <h2>Parçalar</h2>
+      <h2>1. Parçalar</h2>
       ${SLOTS.map((s) => `<label class="row slot"><span>${SLOT_TERM[s.id] ? term(SLOT_TERM[s.id]!, s.name) : s.name}</span><select data-slot="${s.id}">${PARTS.filter((p) => p.slot === s.id).map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label><div class="slotinfo small muted" data-info="${s.id}"></div>`).join('')}
     </section>
     <div>
@@ -42,7 +44,7 @@ export function renderHardware(root: HTMLElement) {
   </section>`;
 
   const kur = $<HTMLInputElement>('#kur', root);
-  const refreshAdvisor = bindAdvisor(root, () => st);
+  const refreshAdvisor = bindAdvisor(root, () => st, (id) => { Object.assign(st.parts, PACKAGES.find((p) => p.id === id)!.parts); update(); });
   const update = () => {
     saveHw(st);
     for (const s of SLOTS) {
