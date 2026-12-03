@@ -4,6 +4,7 @@ import { getEngine, listen, send } from '../lab/client';
 import { APP_VERSION, clearAll, deviceInfo, download, Experiment, findCached, hashConfig, listExp, newId, saveExp, toCsv } from '../lab/archive';
 import { $, $$, esc, fmt, imageDataToCanvas } from '../ui/dom';
 import { ALGO_COLOR, lineChart } from '../ui/charts';
+import { badge, judge } from '../data/verdict';
 import scenarios from '../../bench/scenarios.json';
 
 type Opt = [string, string];
@@ -228,8 +229,8 @@ export function renderLab(root: HTMLElement) {
       : synth ? '<th>Konum hatası<small>m, düşük iyi</small></th><th>Son karedeki sapma<small>m</small></th><th>Kapsama<small>%, yüksek iyi</small></th><th>Kayıp kare<small>adet</small></th>'
       : '<th>Ort. doğru eşleşme<small>adet</small></th><th>Kayıp kare<small>adet</small></th>';
     const cells = (m: RunResult['metrics']) => isReal
-      ? `<td class="num">${fmt(m.gcpErr ?? NaN, 2)}</td><td class="num">${fmt(m.driftPer100 ?? NaN, 0)}</td><td class="num">${fmt((m.matchRate ?? NaN) * 100, 0)}</td>`
-      : synth ? `<td class="num">${fmt(m.rmseH, 1)}</td><td class="num">${fmt(m.finalDrift, 1)}</td><td class="num">${fmt(m.iou, 0, 100)}</td><td class="num">${m.failures}</td>`
+      ? `<td class="num">${fmt(m.gcpErr ?? NaN, 2)} ${badge(judge('mapErr', m.gcpErr ?? NaN))}</td><td class="num">${fmt(m.driftPer100 ?? NaN, 0)} ${badge(judge('drift', m.driftPer100 ?? NaN))}</td><td class="num">${fmt((m.matchRate ?? NaN) * 100, 0)} ${badge(judge('match', m.matchRate ?? NaN))}</td>`
+      : synth ? `<td class="num">${fmt(m.rmseH, 1)} ${badge(judge('mapErr', m.rmseH))}</td><td class="num">${fmt(m.finalDrift, 1)}</td><td class="num">${fmt(m.iou, 0, 100)}</td><td class="num">${m.failures}</td>`
       : `<td class="num">${fmt(m.meanInliers, 0)}</td><td class="num">${m.failures}</td>`;
     const expl = isReal ? 'Kontrol noktalarında hata: arazide ölçülmüş 5 noktanın haritada ne kadar kaydığı. 100 m\'de sapma: GPS düzeltmesi olmadan ardışık fotoğrafları ekleyerek ilerlerken biriken hata. Eşleşen: ardışık fotoğraflardan eşleştirilebilenlerin oranı; eşleşmeyende konum GPS\'ten alınır. '
       : synth ? 'Konum hatası: haritadaki kare konumlarının gerçek konumdan ortalama sapması. Kapsama: gerçekte görüntülenen alanla haritanın örtüşmesi. Kayıp kare: eşleştirmenin başarısız olduğu kareler. ' : 'Kayıp kare: eşleştirmenin başarısız olduğu kareler. ';
@@ -237,7 +238,7 @@ export function renderLab(root: HTMLElement) {
     <section class="card"><h2>3. Sonuç</h2>
       <div class="tablewrap"><table class="metrics"><thead><tr><th>Yöntem</th>${head}<th>Süre<small>ms/kare</small></th></tr></thead>
       <tbody>${rows.map((r) => `<tr><td><i class="sw" style="background:${ALGO_COLOR[r.algo]}"></i>${esc(algoName(r.algo))}${r.live ? '' : ' <small class="muted">(kayıtlı)</small>'}</td>
-        ${cells(r.m)}<td class="num">${r.algo === 'gnss_imu' ? '—' : fmt(r.m.msPerFrame, 0)}</td></tr>`).join('')}</tbody></table></div>
+        ${cells(r.m)}<td class="num">${r.algo === 'gnss_imu' ? '—' : `${fmt(r.m.msPerFrame, 0)} ${badge(judge('speed', r.m.msPerFrame))}`}</td></tr>`).join('')}</tbody></table></div>
       <p class="small muted">${expl}Süre bu bilgisayarın tarayıcısında ölçüldü; Jetson'da farklı olur.</p>
       <div id="errLine"></div>
     </section>
