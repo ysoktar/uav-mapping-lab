@@ -31,6 +31,12 @@ yalnızca deney kodu veya senaryosu değişen deneyler yeniden çalışır, geri
 176 fotoğraf 960 px'e küçültüldü; RTK konumu, gimbal açıları ve yer kontrol noktaları `meta.json` içinde.
 Yeniden üretmek için: `python3 scripts/prepare_helenenschacht.py <veri seti klasörü>`
 
+## Derin öğrenme eşleştiricileri
+
+SuperPoint + LightGlue ve DISK + LightGlue, [LightGlue-ONNX](https://github.com/fabio-sim/LightGlue-ONNX) (v0.1.0) modelleriyle
+tarayıcıda ONNX Runtime Web (WASM) ile çalışır. Modeller (~100 MB) depoda tutulmaz; `npm run build` sırasında `public/models/` altına indirilir.
+SuperPoint ağırlıkları yalnızca ticari olmayan kullanıma açıktır; DISK ve LightGlue Apache-2.0'dır.
+
 ## Sınırlar
 
 Simülasyondaki arazi düzdür; gerçek veride eşleştirme yalnızca ardışık fotoğraf çiftleriyle yapılır (tam fotogrametri değil); tarayıcı süreleri Jetson sürelerini göstermez, satıcı dışı fiyatlar tahmindir (`src/data/hardware.ts`).

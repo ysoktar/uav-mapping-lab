@@ -40,7 +40,7 @@ function loadCfg(): SimConfig {
 
 export function renderLab(root: HTMLElement) {
   let cfg = loadCfg();
-  let algos: AlgoId[] = ALGOS.map((a) => a.id);
+  let algos: AlgoId[] = ALGOS.filter((a) => a.kind !== 'derin').map((a) => a.id);
   let real: RealConfig = loadReal();
   let mode: 'gercek' | 'sentetik' | 'video' = (localStorage.getItem('uml.lab.mode') as 'sentetik' | null) ?? 'gercek';
   let engine = '';
@@ -74,7 +74,7 @@ export function renderLab(root: HTMLElement) {
   </section>
   <section class="card">
     <h2>2. Yöntemler</h2>
-    <div class="algos">${ALGOS.map((a) => `<label class="chk"><input type="checkbox" value="${a.id}" checked><i class="sw" style="background:${ALGO_COLOR[a.id]}"></i><span><b>${a.name}</b><small>${a.desc}</small></span></label>`).join('')}</div>
+    <div class="algos">${ALGOS.map((a) => `<label class="chk"><input type="checkbox" value="${a.id}"${a.kind === 'derin' ? '' : ' checked'}><i class="sw" style="background:${ALGO_COLOR[a.id]}"></i><span><b>${a.name}</b><small>${a.desc}</small></span></label>`).join('')}</div>
     <div class="actions"><button id="run" class="primary">Çalıştır</button><span class="small muted" id="engine">Hesaplama motoru yükleniyor…</span></div>
     <details id="videoBox"><summary>Kendi videonla dene</summary>
       <p class="small muted">Video bilgisayarınızdan çıkmaz. Gerçek konum bilinmediği için yalnızca eşleştirme başarısı ve süre ölçülür. Kare sıklığı yukarıdaki "İşlenen kare" ayarından alınır.</p>

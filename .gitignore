@@ -4,3 +4,4 @@ public/vendor/
 *.log
 bench/results/
 bench/results.json
+public/models/

@@ -1,13 +1,15 @@
 import type { SimConfig } from '../sim/flight';
 
-export type AlgoId = 'orb' | 'akaze' | 'lk' | 'gnss_imu' | 'fusion';
+export type AlgoId = 'orb' | 'akaze' | 'lk' | 'sp_lg' | 'disk_lg' | 'gnss_imu' | 'fusion';
 
-export interface AlgoInfo { id: AlgoId; name: string; kind: 'görsel' | 'sensör' | 'füzyon'; desc: string; }
+export interface AlgoInfo { id: AlgoId; name: string; kind: 'görsel' | 'derin' | 'sensör' | 'füzyon'; desc: string; }
 
 export const ALGOS: AlgoInfo[] = [
   { id: 'orb', name: 'ORB', kind: 'görsel', desc: 'Hızlı öznitelik eşleştirme. Jetson/Pi üzerinde canlı çalışabilecek en hafif seçenek.' },
   { id: 'akaze', name: 'AKAZE', kind: 'görsel', desc: 'ORB ile aynı iş, daha doğru ama yaklaşık 2 kat yavaş.' },
   { id: 'lk', name: 'Optik akış', kind: 'görsel', desc: 'Lucas–Kanade nokta takibi. Kareler arası dönüş büyükse zorlanır.' },
+  { id: 'sp_lg', name: 'SuperPoint + LightGlue', kind: 'derin', desc: 'Derin öğrenme ile nokta bulma ve eşleştirme. Tarayıcıda yavaş (kare başına saniyeler); GPU ister. SuperPoint ağırlıkları ticari kullanıma kapalı.' },
+  { id: 'disk_lg', name: 'DISK + LightGlue', kind: 'derin', desc: 'Aynı yaklaşım, ticari kullanıma açık (Apache-2.0) ağırlıklarla. Tarayıcıda yavaş.' },
   { id: 'gnss_imu', name: 'Sadece GNSS + IMU', kind: 'sensör', desc: 'Görüntü eşleştirme yok; kare, ölçülen konum ve yönelimle zemine yansıtılır.' },
   { id: 'fusion', name: 'ORB + GNSS', kind: 'füzyon', desc: 'ORB zinciri, GNSS konumuyla düzeltilir (basit Kalman).' },
 ];
@@ -68,6 +70,8 @@ export interface RunResult {
   truthPath: [number, number][]; // mozaik px
   estPath: [number, number][];
   matchViz?: MatchViz;
+  /** Gerçek veri: yer kontrol noktası gözlemleri (mozaik px) ve hata (m). */
+  gcp?: { id: string; err: number; est: [number, number]; truth: [number, number] }[];
 }
 
 export type ToWorker =
