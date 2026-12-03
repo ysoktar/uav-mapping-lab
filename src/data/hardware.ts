@@ -149,10 +149,10 @@ export const PACKAGES: Package[] = [
     parts: { kamera: 'rpi_hq', gimbal: 'g2', imu: 'fc_imu', gnss: 'f9p', bilgisayar: 'pi5', fc: 'px6c', lidar: 'lidar_yok', mesafe: 'tf_luna', depolama: 'nvme' } },
   { id: 'C', name: 'C · Gerçek zamanlı görsel haritalama', desc: 'Global shutter + kameraya bağlı IMU + Jetson Orin NX 16 GB.',
     parts: { kamera: 'rpi_gs', gimbal: 'sabit', imu: 'bmi088', gnss: 'm10', bilgisayar: 'orin_nx16', fc: 'px6c', lidar: 'lidar_yok', mesafe: 'tf_luna', depolama: 'nvme' } },
-  { id: 'E', name: 'E · Yarışma (RTK\'sız)', desc: 'Sahada baz istasyonu kurmadan: çift frekanslı GPS + 12 MP kamera gimbalde + Jetson Orin Nano. Harita uçuştan sonra toplu hizalamayla.',
-    parts: { kamera: 'rpi_hq', gimbal: 'g2', imu: 'fc_imu', gnss: 'f9p_solo', bilgisayar: 'orin_nano_s', fc: 'px6c', lidar: 'lidar_yok', mesafe: 'tf_luna', depolama: 'nvme' } },
   { id: 'D', name: 'D · Çok sensörlü', desc: '3B LiDAR + RGB + IMU + RTK + Jetson.',
     parts: { kamera: 'rpi_hq', gimbal: 'sabit', imu: 'adis16470', gnss: 'f9p', bilgisayar: 'orin_nx16', fc: 'px6x', lidar: 'mid360', mesafe: 'sf11c', depolama: 'nvme' } },
+  { id: 'E', name: 'E · Yarışma (RTK\'sız)', desc: 'Sahada baz istasyonu kurmadan: çift frekanslı GPS + 12 MP kamera gimbalde + Jetson Orin Nano. Harita uçuştan sonra toplu hizalamayla.',
+    parts: { kamera: 'rpi_hq', gimbal: 'g2', imu: 'fc_imu', gnss: 'f9p_solo', bilgisayar: 'orin_nano_s', fc: 'px6c', lidar: 'lidar_yok', mesafe: 'tf_luna', depolama: 'nvme' } },
 ];
 
 export const partById = (id: string) => PARTS.find((p) => p.id === id);

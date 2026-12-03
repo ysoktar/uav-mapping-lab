@@ -39,7 +39,7 @@ const DEVICE: Record<string, { name: string; onboard: boolean; cpu: number; dl: 
 type Goal = 'suas' | 'teknofest' | 'suru';
 const GOALS: { id: Goal; name: string; metric: string; why: string }[] = [
   { id: 'suas', name: 'SUAS 2027: alan haritası', metric: 'Dikiş hatası', why: 'Hakem haritanın dikişsiz ve eksiksiz olmasına bakıyor. Harita 45 dakikalık görev süresi içinde teslim edildiği için uçuştan sonra işlemek serbest.' },
-  { id: 'teknofest', name: 'TEKNOFEST: hedef bulma + yük', metric: 'Şekil hatası', why: 'Hedefin yeri uçuş sırasında bulunup aynı uçuşta yük bırakılıyor; yöntem uçakta, canlı çalışmalı. GPS\'in toptan kayması hedefte ve bırakmada aynı olduğu için şekil hatası önemli.' },
+  { id: 'teknofest', name: 'TEKNOFEST: hedef bulma + yük', metric: 'Şekil hatası', why: 'Hedefin yeri uçuş sırasında bulunup aynı uçuşta yük bırakılıyor; yöntem canlı çalışmalı. (Şartname görüntü işlemenin "havadan veya karadan" yapılabileceğini söylüyor; görüntü yere aktarılıp yer istasyonunda canlı işlemek de mümkün olabilir, düzenleyiciden teyit edin. Burada uçakta işleme varsayıldı.) GPS\'in toptan kayması hedefte ve bırakmada aynı olduğu için şekil hatası önemli.' },
   { id: 'suru', name: 'Sürü İHA: GPS kesilirse', metric: '100 m\'de sapma (GPS\'siz)', why: 'Şartname GPS\'in güvenilmez olabileceğini söylüyor. GPS yokken konumu fotoğraflardan canlı takip etmek gerekir.' },
 ];
 
@@ -87,12 +87,21 @@ export function bindAdvisor(root: HTMLElement, getState: () => HwState): () => v
       else if (!dev.onboard) { where = 'Uçakta bilgisayar yok; yalnız uçuştan sonra'; ok = goal === 'suas'; }
       else { where = `Uçakta yetişmez (~${fmt(ms / 1000, 1)} sn/foto)${m.kind === 'dl' && dev.dlNote ? `; ${dev.dlNote}` : ''}`; ok = goal === 'suas'; }
       if (goal === 'suas' && !m.post && !live && m.kind !== 'yok') where += `; uçuştan sonra ~${fmt(met ? met.msPerFrame * (m.kind === 'dl' ? DEVICE.yer.dl : DEVICE.yer.cpu) * met.frames / 60000 : NaN, 1)} dk`;
-      return { m, value, v, ok, where, total };
+      return { m, value, v, ok, where, total: m.kind === 'yok' ? 0 : total };
     });
     const feasible = list.filter((x) => x.ok && Number.isFinite(x.value)).sort((a, b) => a.value - b.value);
-    const best = feasible[0];
+    // neredeyse aynı sonuç verenlerden (%5 içinde) en hafif olanı öner
+    const best = feasible.length ? feasible.filter((x) => x.value <= feasible[0].value * 1.05).sort((a, b) => a.total - b.total)[0] : undefined;
     const fmtV = (x: number) => (goal === 'suru' ? `${fmt(x, 0)} m` : `${fmt(x, 2)} m`);
     const warn: string[] = [];
+    // daha iyi GPS ile ne olurdu?
+    if (goal !== 'suru' && best) {
+      const better = (['cift', 'rtk'] as Grade[]).filter((g) => g !== grade && (grade === 'siradan' || g === 'rtk')).map((g) => {
+        const vals = methods.filter((m) => m.post ? goal === 'suas' : m.kind === 'yok' || dev.onboard).map((m) => { const met = M(SC[g][m.from === 'base' ? 0 : 1], m.algo); return met ? (goal === 'suas' ? met.seamErr : met.relErr) ?? NaN : NaN; }).filter(Number.isFinite);
+        return { g, v: Math.min(...vals) };
+      }).filter((x) => Number.isFinite(x.v) && x.v < best.value * 0.85);
+      if (better.length) warn.push(`Daha iyisi için GPS'i değiştirin: ${better.map((x) => `${GRADE_NAME[x.g]} ile en iyi ${fmtV(x.v)}`).join(', ')}.`);
+    }
     if (grade === 'rtk') warn.push('RTK için sahada baz istasyonu (veya internetten düzeltme) gerekir. TEKNOFEST\'te kurulum + hazırlık 8\'er dakika; SUAS\'ta her şey 45 dakikanın içinde. Baz kurulmazsa alıcı "çift frekanslı GPS" gibi davranır; o satıra bakın.');
     if (goal !== 'suas' && !dev.onboard) warn.push('Bu hedef için uçakta işlem bilgisayarı gerekir (canlı çalışmalı). İşlem bilgisayarı olarak Pi 5 veya Jetson seçin.');
     if (goal === 'suru') warn.push('GPS\'siz sonuçlar GPS türünden bağımsız. Sapma kısa kesintiler içindir; uzun kesintide hiçbir yöntem GPS\'in yerini tutmuyor.');

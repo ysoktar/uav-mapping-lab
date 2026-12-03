@@ -29,7 +29,7 @@ const COLS: [string, string, AlgoId, 'base' | 'fuse'][] = [
   ['GPS + AKAZE', 'canlı, orta', 'akaze', 'fuse'],
   ['GPS + optik akış', 'canlı, hafif', 'lk', 'fuse'],
   ['GPS + SuperPoint', 'yapay zekâ, GPU ister', 'sp_lg', 'fuse'],
-  ['Toplu hizalama', 'uçuştan sonra, ORB', 'toplu', 'base'],
+  ['Toplu hizalama', 'uçuştan sonra, AKAZE', 'toplu', 'base'],
 ];
 const cell = (g: [string, string, string, string], c: (typeof COLS)[number]) => [c[3] === 'base' ? g[2] : g[3], c[2]] as [string, AlgoId];
 
@@ -103,7 +103,7 @@ export async function renderFindings(root: HTMLElement) {
       <li><b>Sıradan / çift frekanslı GPS:</b> uçuşun RTK konumlarına, zamanla yavaş değişen ~2,5 m (çift frekansta ~1 m) hata ve yön açısına ~1,5° (~1°) hata eklendi. Bütün senaryolar aynı hata dizisini kullanır.</li>
       <li><b>Dikiş hatası:</b> örtüşen 868 fotoğraf çiftinde (730'u yan şeritlerden) SIFT ile bulunmuş güvenilir ortak noktalar, yöntemin haritasında iki fotoğraftan iki ayrı yere düşüyor mu? Bu noktaları hiçbir yöntem kullanmıyor; yalnızca ölçüm için. Çift başına medyan, bütün çiftlerin ortalaması.</li>
       <li><b>Şekil hatası:</b> kontrol noktası hatası, bütün haritanın ortak kayması çıkarıldıktan sonra. Harita kendi içinde ne kadar doğru, onu gösterir.</li>
-      <li><b>Toplu hizalama:</b> uçuş bittikten sonra, sensörün söylediği konuma göre birbirine 40 m'den yakın bütün fotoğraf çiftleri ORB ile eşleştirilir; her fotoğrafa bir kayma, dönüş ve ölçek düzeltmesi bulunur (en küçük kareler). GPS yalnızca genel konumu sabitler. OpenDroneMap gibi tam fotogrametri bunun daha kapsamlı halidir (3B arazi, kamera kalibrasyonu).</li>
+      <li><b>Toplu hizalama:</b> uçuş bittikten sonra, sensörün söylediği konuma göre her fotoğraf 30 m içindeki en yakın 8 komşusuyla (yan şeritler dahil) AKAZE ile eşleştirilir. GPS hatasıyla açıklanamayacak kadar tutarsız eşleşmeler (çoğu ağaç tepeleri) atılır; her fotoğrafa bir kayma, dönüş ve ölçek düzeltmesi bulunur (aykırı değerlere dayanıklı en küçük kareler). GPS yalnızca genel konumu sabitler. OpenDroneMap gibi tam fotogrametri bunun daha kapsamlı halidir (3B arazi, kamera kalibrasyonu).</li>
       <li><b>Derin öğrenme:</b> SuperPoint/DISK + LightGlue, <a href="https://github.com/fabio-sim/LightGlue-ONNX" target="_blank" rel="noopener">LightGlue-ONNX</a> modelleriyle tarayıcıda (ONNX Runtime, WebAssembly, 4 iş parçacığı) çalıştı. SuperPoint ağırlıkları yalnızca ticari olmayan kullanıma açık; ürün için DISK (Apache-2.0) veya kendi eğitilmiş modeliniz gerekir. GPU'da (ör. Jetson, TensorRT) çok daha hızlı çalışır; bunu ölçmedik.</li>
       <li>Görüntü eşleştirme ardışık iki fotoğraf arasında yapılır (canlı sistemin yapacağı gibi). Uçuş sonrası tam fotogrametri (ör. OpenDroneMap) bütün fotoğrafları birlikte çözdüğü için daha doğrudur.</li>
       <li>${stamp}</li>
@@ -198,7 +198,7 @@ function matrix(root: HTMLElement, M: MF) {
       : `Sıradan GPS'te dikiş hatası yalnız GPS ile ${m1(s0.v, 2)}, ardışık eşleştirmenin en iyisiyle (${esc(seqBest.c[0])}) ${m1(seqBest.v, 2)}, toplu hizalamayla ${m1(top.v, 2)}; en iyisi ${esc(sb.c[0])}.`);
   }
   const absAll = GRADES.map((g, gi) => ({ g, r: row(gi, (m) => m.gcpErr ?? NaN) }));
-  const spread = absAll.map(({ g, r }) => r.length ? `${g[0].toLowerCase()} ${m1(Math.min(...r.map((x) => x.v)), 1)}–${m1(Math.max(...r.map((x) => x.v)), 1)}` : '').filter(Boolean);
+  const spread = absAll.map(({ g, r }) => { if (!r.length) return ''; const lo = Math.min(...r.map((x) => x.v)), hi = Math.max(...r.map((x) => x.v)); return `${g[0]} ${fmt(lo, 1) === fmt(hi, 1) ? m1(lo, 1) : `${fmt(lo, 1)}–${m1(hi, 1)}`}`; }).filter(Boolean);
   if (spread.length) notes.push(`<b>Konum hatasını yöntem değil GPS belirliyor:</b> ${spread.join(', ')}. Hangi eşleştirici kullanılırsa kullanılsın satır içinde fark küçük.`);
   $('#mxNotes', root).innerHTML = notes.map((x) => `<li>${x}</li>`).join('');
 }

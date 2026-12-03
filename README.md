@@ -30,6 +30,17 @@ yalnızca deney kodu veya senaryosu değişen deneyler yeniden çalışır, geri
 `public/data/helenenschacht/`: [OpenDroneMap helenenschacht](https://github.com/OpenDroneMap/odm_data_helenenschacht) (GPL-3.0, Daniel Dobosi).
 176 fotoğraf 960 px'e küçültüldü; RTK konumu, gimbal açıları ve yer kontrol noktaları `meta.json` içinde.
 Yeniden üretmek için: `python3 scripts/prepare_helenenschacht.py <veri seti klasörü>`
+Sondaki 10 eğik (45°) fotoğraf haritalamada kullanılmaz (166 fotoğraf).
+
+`seams.json`: dikiş hatasını ölçmek için örtüşen çiftlerde SIFT ile bulunmuş bağımsız ortak noktalar
+(`python3 scripts/seams_helenenschacht.py`, OpenCV gerekir). Hiçbir yöntem bu noktaları kullanmaz.
+
+## Kombinasyonlar ve yarışmalar
+
+3 GPS türü (RTK, çift frekanslı ~1 m, sıradan ~2,5 m) × 6 yöntem (yalnız GPS, GPS + ORB/AKAZE/optik akış/SuperPoint,
+uçuş sonrası toplu hizalama) ve GPS'siz 4 yöntem. Her haritada dikiş hatası (SUAS haritası için), şekil hatası
+(toptan kayma çıkarılınca; TEKNOFEST hedef/yük için) ve konum hatası ölçülür. Yer kontrol noktaları yalnızca ölçüm içindir.
+Donanım sayfası, seçilen GPS ve işlem bilgisayarına göre yarışma hedefi için uygun yöntemi önerir (cihaz süreleri tahmindir).
 
 ## Derin öğrenme eşleştiricileri
 
@@ -39,4 +50,4 @@ SuperPoint ağırlıkları yalnızca ticari olmayan kullanıma açıktır; DISK 
 
 ## Sınırlar
 
-Simülasyondaki arazi düzdür; gerçek veride eşleştirme yalnızca ardışık fotoğraf çiftleriyle yapılır (tam fotogrametri değil); tarayıcı süreleri Jetson sürelerini göstermez, satıcı dışı fiyatlar tahmindir (`src/data/hardware.ts`).
+Simülasyondaki arazi düzdür; gerçek veride haritalar düz zemin varsayar; toplu hizalama 2B'dir (3B arazi ve kamera kalibrasyonu çözen tam fotogrametri değil); tarayıcı süreleri Jetson sürelerini göstermez, satıcı dışı fiyatlar tahmindir (`src/data/hardware.ts`).
