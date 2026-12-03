@@ -2,7 +2,7 @@ import { ALGOS, AlgoId, Metrics } from '../lab/types';
 import { ALGO_COLOR, lineChart } from '../ui/charts';
 import { $, $$, esc, fmt } from '../ui/dom';
 import { bindMapTips, dotStrip, mapView, MapVisual, scatter, Stat, statTiles, Zone } from '../ui/viz';
-import { badge, judge, legendCard, type Verdict } from '../data/verdict';
+import { badge, judge, legendCard } from '../data/verdict';
 import { glossaryBox, term } from '../data/glossary';
 import { competitionCard } from '../data/competitions';
 
@@ -36,9 +36,9 @@ const cell = (g: [string, string, string, string], c: (typeof COLS)[number]) => 
 export async function renderFindings(root: HTMLElement) {
   root.innerHTML = `
   <section class="intro">
-    <h1>Haritalama için hangi donanım gerekli?</h1>
-    <p>SUAS 2027 ve TEKNOFEST 2027 için: bir drone'un dik açıyla çektiği 166 gerçek fotoğrafı 3 GPS türü × 6 yöntemle (ve GPS'siz 4 yöntemle) birleştirip harita yapıyoruz.
-    Her haritada üç şeyi ölçüyoruz: fotoğraflar arasındaki dikişler görünüyor mu, harita dünyada doğru yerde mi, haritanın şekli doğru mu. Böylece hangi parçanın (GPS türü, kamera, bilgisayar) neye yaradığını görüyoruz.
+    <h1>Karşılaştırma: donanım × yöntem</h1>
+    <p>SUAS 2027 alan haritası için: bir drone'un dik açıyla çektiği 166 gerçek fotoğrafı 3 GPS türü × 6 yöntemle birleştirip harita yapıyoruz. Kendi donanımınız için kısa cevap <a href="#/">Donanım seç</a> sayfasında; burada bütün kombinasyonlar ve ayrıntılar var.
+    Her haritada üç şeyi ölçüyoruz: fotoğraflar arasındaki dikişler görünüyor mu (hakemin gördüğü), harita dünyada doğru yerde mi, haritanın şekli doğru mu.
     Elimizde gerçek fotoğrafı olmayan durumlar (kamera gövdeye sabit, titreşim, kum zemin) en altta bilgisayar simülasyonuyla deneniyor.
     Altı çizili terimlerin üzerine gelin veya dokunun, açıklaması çıkar.</p>
   </section>
@@ -148,12 +148,8 @@ function summary(M: MF): string {
     li.push(`${badge(judge('seam', bs.v))} <b>SUAS haritası (dikişler):</b> RTK GPS ${m1(rtk.seamErr, 2)}, RTK'sız en iyisi ${esc(bs.label)} ${m1(bs.v, 2)}${stdT ? `, sıradan GPS + toplu hizalama ${m1(stdT.seamErr, 2)}` : ''}${std ? `, yalnız sıradan GPS ${m1(std.seamErr, 2)}` : ''}. `
       + (close ? 'RTK\'sız da RTK\'ya yakın dikiş kalitesi mümkün.' : 'RTK dikişte hâlâ açık ara önde; RTK\'sız gidilecekse en azından çift frekanslı GPS ve uçuş sonrası toplu hizalama gerekiyor.'));
   }
-  if (std) {
-    const v: Verdict = std.gcpErr! < 10 / 3 ? { level: 'iyi', text: '10 m puan yarıçapının üçte birinden küçük' } : { level: 'orta', text: '10 m yarıçapın içinde ama payı az' };
-    li.push(`${badge(v)} <b>TEKNOFEST (haritalama yok):</b> hedef, görüldüğü tek fotoğraftan GPS ve kamera açısıyla konumlanır. Sıradan GPS ile bu hata ${m1(std.gcpErr, 1)}${cift ? `, çift frekanslı ile ${m1(cift.gcpErr, 1)}` : ''}; yük 10 m (döner kanat) / 20 m (sabit kanat) içinde ölçülüyor ve hedef ile bırakma aynı GPS ile yapıldığından ortak kayma büyük ölçüde birbirini götürür. RTK ve fotoğraf eşleştirme şart değil; yüksüz ağırlık puanı için haritalama parçaları (LiDAR, RTK) çıkarılabilir.`);
-  }
   if (rtk && std) li.push(`${badge(judge('mapErr', std.gcpErr!))} <b>Haritanın dünyadaki yeri</b> yalnızca GPS'e bağlı: sıradan GPS ${m1(std.gcpErr, 1)}${cift ? `, çift frekanslı ${m1(cift.gcpErr, 1)}` : ''}, RTK ${m1(rtk.gcpErr, 1)}. Fotoğraf eşleştirme bunu düzeltemez${stdT ? ` (sıradan GPS + toplu hizalama ${m1(stdT.gcpErr, 1)})` : ''}. Yalnızca haritadan dünya koordinatı okunacaksa (ör. SUAS'ta yürüyüşçünün konumu) önemli.`);
-  if (orb) li.push(`${badge(judge('drift', (sp ?? orb).driftPer100!))} <b>GPS kesilirse</b> (Sürü İHA şartnamesi bunu açıkça söylüyor), yalnız fotoğraflarla ilerlemek en iyi yöntemle 100 m'de ~${fmt((sp ?? orb).driftPer100!, 0)} m kayma. Kısa kesintiyi idare eder, GPS'in yerini tutmaz.`);
+  if (orb) li.push(`${badge(judge('drift', (sp ?? orb).driftPer100!))} <b>GPS uçuşta kesilirse</b> yalnız fotoğraflarla ilerlemek en iyi yöntemle 100 m'de ~${fmt((sp ?? orb).driftPer100!, 0)} m kayma. Kısa kesintiyi idare eder, GPS'in yerini tutmaz.`);
   const T = ciftT ?? stdT;
   if (T) { const tot = T.msPerFrame * T.frames / 1000; li.push(`${badge({ level: tot < 900 ? 'iyi' : 'orta', text: 'SUAS görev süresi 45 dakika' })} <b>Toplu hizalama</b> ${T.frames} fotoğraf için tarayıcıda toplam ~${fmt(tot / 60, 1)} dk sürüyor. SUAS'ın 45 dakikasına sığar; inişten hemen sonra yer istasyonu bilgisayarında çalıştırılabilir.`); }
   return `<section class="card"><h2>Kısaca</h2><ul class="verdicts">${li.map((x) => { const i = x.indexOf('</span>') + 7; return `<li>${x.slice(0, i)}<span>${x.slice(i).trim()}</span></li>`; }).join('')}</ul>

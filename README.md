@@ -1,15 +1,15 @@
 # UAV Mapping Lab
 
-İHA'da haritalama için hangi donanımın gerektiğini ölçerek bulmaya çalışan küçük bir site.
+SUAS 2027 alan haritası için donanım ve yöntem seçtiren küçük bir site: önce donanımı seçersiniz, sonra o donanımla hangi yöntemin ne kadar iyi harita çıkardığını gerçek uçuş verisiyle görürsünüz.
 Gerçek bir RTK'lı drone uçuşunun fotoğraflarını farklı yöntem ve GNSS varsayımlarıyla haritaya çevirip arazide ölçülmüş kontrol noktalarıyla karşılaştırır. Gerçek verisi olmayan durumlar (gimbal, titreşim, zemin) simülasyonla denenir.
 
 Site: https://ysoktar.github.io/uav-mapping-lab/
 
 | Sayfa | Ne var |
 |---|---|
-| Bulgular | Gerçek uçuş ve simülasyon sonuç tabloları, kısa yorumlar |
+| Donanım seç | 1) Paket / parça seçimi, maliyet, ağırlık, güç, kamera yeterliliği; 2) bu donanımla yöntemlerin dikiş hatası (GPS türleri yan yana); 3) paketlerin karşılaştırması |
+| Karşılaştırma | Bütün GPS × yöntem kombinasyonları, haritalar, kontrol noktası hataları, simülasyon |
 | Deney | Gerçek uçuş verisi veya simülasyonla, kendi ayarlarınızla tarayıcıda çalıştırma (OpenCV.js) veya kendi videonuzla deneme |
-| Donanım | Paketler, parça seçimi, maliyet / ağırlık / güç, seçili kameranın yeterliliği |
 | Notlar | Ölçütler, yöntem aileleri, sınırlar, açık sorular |
 
 ## Geliştirme
@@ -17,7 +17,7 @@ Site: https://ysoktar.github.io/uav-mapping-lab/
 ```bash
 npm install
 npm run dev
-npm run build && npm run bench   # Bulgular sayfasındaki sonuçları üretir
+npm run build && npm run bench   # Karşılaştırma sayfasındaki sonuçları üretir
 ```
 
 ## CI
@@ -35,12 +35,12 @@ Sondaki 10 eğik (45°) fotoğraf haritalamada kullanılmaz (166 fotoğraf).
 `seams.json`: dikiş hatasını ölçmek için örtüşen çiftlerde SIFT ile bulunmuş bağımsız ortak noktalar
 (`python3 scripts/seams_helenenschacht.py`, OpenCV gerekir). Hiçbir yöntem bu noktaları kullanmaz.
 
-## Kombinasyonlar ve yarışmalar
+## Kombinasyonlar
 
 3 GPS türü (RTK, çift frekanslı ~1 m, sıradan ~2,5 m) × 6 yöntem (yalnız GPS, GPS + ORB/AKAZE/optik akış/SuperPoint,
-uçuş sonrası toplu hizalama) ve GPS'siz 4 yöntem. Her haritada dikiş hatası (SUAS haritası için), şekil hatası
-(toptan kayma çıkarılınca) ve konum hatası ölçülür. TEKNOFEST'te haritalama yok: hedef tek fotoğraftan GPS ile konumlanır; Donanım sayfası bu hedef için gereken ve çıkarılabilecek parçaları gösterir. Yer kontrol noktaları yalnızca ölçüm içindir.
-Donanım sayfası, seçilen GPS ve işlem bilgisayarına göre yarışma hedefi için uygun yöntemi önerir (cihaz süreleri tahmindir).
+uçuş sonrası toplu hizalama) ve GPS'siz 4 yöntem. Her haritada dikiş hatası (SUAS hakeminin gördüğü), şekil hatası
+(toptan kayma çıkarılınca) ve konum hatası ölçülür. Yer kontrol noktaları yalnızca ölçüm içindir; yarışmada yoktur.
+TEKNOFEST'te (İHA, Sürü İHA) haritalama görevi olmadığı için site onu kapsamaz.
 
 ## Derin öğrenme eşleştiricileri
 
