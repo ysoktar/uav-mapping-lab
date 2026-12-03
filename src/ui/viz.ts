@@ -3,10 +3,15 @@
 import { esc, fmt } from './dom';
 import { hideTip, niceMax, showTip } from './charts';
 
-export interface Stat { value: string; label: string; note?: string }
+/** İyi / idare eder / kötü bölgeleri: [başlangıç, bitiş, seviye]. */
+export type Zone = [number, number, 'iyi' | 'orta' | 'kotu'];
+const ZONE_LABEL = { iyi: '✓ İyi', orta: '~ İdare eder', kotu: '✕ Kötü' };
+const zoneFill = (lv: Zone[2]) => `var(--${lv === 'iyi' ? 'good' : lv === 'orta' ? 'warn' : 'bad'})`;
+
+export interface Stat { value: string; label: string; note?: string; badge?: string }
 
 export function statTiles(items: Stat[]): string {
-  return `<div class="stats">${items.map((s) => `<div class="stat"><b>${s.value}</b><span>${s.label}</span>${s.note ? `<small>${s.note}</small>` : ''}</div>`).join('')}</div>`;
+  return `<div class="stats">${items.map((s) => `<div class="stat"><b>${s.value}</b><span>${s.label}</span>${s.note ? `<small>${s.note}</small>` : ''}${s.badge ?? ''}</div>`).join('')}</div>`;
 }
 
 function bindTips(root: Element) {
@@ -20,12 +25,17 @@ function bindTips(root: Element) {
 
 export interface StripRow { label: string; sub?: string; color: string; points: { v: number; tip: string }[]; summary: number; emphasis?: boolean }
 
-export function dotStrip(host: HTMLElement, rows: StripRow[], unit: string, summaryName: string) {
+export function dotStrip(host: HTMLElement, rows: StripRow[], unit: string, summaryName: string, zones: Zone[] = []) {
   const all = rows.flatMap((r) => r.points.map((p) => p.v));
   const max = niceMax(Math.max(...all, ...rows.map((r) => r.summary)));
-  const W = 1000, l = 200, r = 60, rowH = 50, t = 8, b = 30, H = t + rows.length * rowH + b;
-  const x = (v: number) => l + (v / max) * (W - l - r);
+  const W = 1000, l = 200, r = 60, rowH = 50, t = zones.length ? 30 : 8, b = 30, H = t + rows.length * rowH + b;
+  const x = (v: number) => l + (Math.min(v, max) / max) * (W - l - r);
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(summaryName)}">`;
+  for (const [a, z, lv] of zones) {
+    if (a >= max) continue;
+    s += `<rect x="${x(a)}" y="${t - 4}" width="${x(z) - x(a)}" height="${H - b - t + 4}" fill="${zoneFill(lv)}" fill-opacity="0.10"/>`;
+    s += `<text x="${x(a) + 6}" y="${t - 10}" class="zone ${lv}">${ZONE_LABEL[lv]}</text>`;
+  }
   for (let k = 0; k <= 5; k++) {
     const v = (k / 5) * max;
     s += `<line x1="${x(v)}" x2="${x(v)}" y1="${t}" y2="${H - b}" class="grid"/><text x="${x(v)}" y="${H - b + 16}" class="axis" text-anchor="middle">${fmt(v, max < 5 ? 1 : 0)}</text>`;
@@ -53,7 +63,7 @@ export function dotStrip(host: HTMLElement, rows: StripRow[], unit: string, summ
 
 export interface ScatterSeries { name: string; color: string; points: { x: number; y: number; label: string; tip: string }[] }
 
-export function scatter(host: HTMLElement, title: string, series: ScatterSeries[], xLabel: string, yLabel: string) {
+export function scatter(host: HTMLElement, title: string, series: ScatterSeries[], xLabel: string, yLabel: string, opts: { yZones?: Zone[]; xLine?: { at: number; left: string; right: string } } = {}) {
   const pts = series.flatMap((s) => s.points);
   if (!pts.length) { host.innerHTML = ''; return; }
   const lx0 = Math.floor(Math.log10(Math.min(...pts.map((p) => p.x)))), lx1 = Math.ceil(Math.log10(Math.max(...pts.map((p) => p.x))));
@@ -62,6 +72,16 @@ export function scatter(host: HTMLElement, title: string, series: ScatterSeries[
   const x = (v: number) => l + ((Math.log10(v) - lx0) / (lx1 - lx0)) * (W - l - r);
   const y = (v: number) => t + (1 - v / ymax) * (H - t - b);
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">`;
+  for (const [a, z, lv] of opts.yZones ?? []) {
+    if (a >= ymax) continue;
+    const y0 = y(Math.min(z, ymax)), y1 = y(a);
+    s += `<rect x="${l}" y="${y0}" width="${W - r - l}" height="${y1 - y0}" fill="${zoneFill(lv)}" fill-opacity="0.10"/><text x="${l + 6}" y="${y1 - 6}" class="zone ${lv}">${ZONE_LABEL[lv]}</text>`;
+  }
+  if (opts.xLine) {
+    const xl = x(opts.xLine.at);
+    s += `<line x1="${xl}" x2="${xl}" y1="${t}" y2="${H - b}" stroke="var(--text-2)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+    s += `<text x="${xl - 6}" y="${t + 14}" class="axis" text-anchor="end">← ${esc(opts.xLine.left)}</text><text x="${xl + 6}" y="${t + 14}" class="axis">${esc(opts.xLine.right)} →</text>`;
+  }
   for (let k = 0; k <= 4; k++) { const v = (k / 4) * ymax; s += `<line x1="${l}" x2="${W - r}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="${l - 8}" y="${y(v) + 4}" class="axis" text-anchor="end">${fmt(v, 0)}</text>`; }
   for (let e = lx0; e <= lx1; e++) for (const m of [1, 2, 5]) {
     const v = m * 10 ** e; if (v < 10 ** lx0 || v > 10 ** lx1) continue;
@@ -69,7 +89,6 @@ export function scatter(host: HTMLElement, title: string, series: ScatterSeries[
   }
   s += `<text x="${(l + W - r) / 2}" y="${H - 6}" class="axis" text-anchor="middle">${esc(xLabel)}</text>`;
   s += `<text transform="translate(14 ${(t + H - b) / 2}) rotate(-90)" class="axis" text-anchor="middle">${esc(yLabel)}</text>`;
-  s += `<text x="${W - r - 4}" y="${y(ymax) + 14}" class="axis" text-anchor="end">← daha hızlı · aşağısı daha doğru ↓</text>`;
   const labels: { x: number; y: number; name: string; color: string }[] = [];
   for (const se of series) {
     const ps = [...se.points].sort((a, c) => a.x - c.x);
@@ -127,14 +146,3 @@ export function mapView(v: MapVisual, color: string, showEst: boolean): string {
 }
 
 export function bindMapTips(root: Element) { bindTips(root); }
-
-// ---------------- ısı tablosu hücresi: tek renk tonu, log ölçek ----------------
-
-const SEQ = ['#cce3fd', '#b6d5f8', '#9dc8f7', '#84b9f3', '#6aabf1', '#519ced', '#338ced', '#257de0', '#2370cd', '#1b64be', '#1757ac'];
-/** v'yi [lo, hi] log aralığında tek tonlu (mavi) rampaya yerleştirir; koyu hücrelerde yazı beyaz. */
-export function heatStyle(v: number, lo: number, hi: number): string {
-  if (!Number.isFinite(v)) return '';
-  const f = Math.max(0, Math.min(1, (Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo))));
-  const i = Math.round(f * (SEQ.length - 1));
-  return `background:${SEQ[i]};color:${i >= 6 ? '#fff' : '#0b1220'}`;
-}

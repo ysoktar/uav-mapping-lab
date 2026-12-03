@@ -199,3 +199,26 @@ table.heat td.hatch { background: repeating-linear-gradient(45deg, var(--surface
 .glossary dt { font-weight: 600; }
 .glossary dd { margin: 2px 0 0; color: var(--text-2); font-size: .9rem; }
 .glossary dl > div { break-inside: avoid; }
+
+/* İyi / idare eder / kötü etiketleri (renk + simge + kelime) */
+:root { --good: #0aac23; --warn: #e09a00; --bad: #dc3c3d; }
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px 1px 6px; border-radius: 999px; font-size: .75rem; font-weight: 600; white-space: nowrap; vertical-align: 1px; border: 1px solid; line-height: 1.5; }
+.badge i { font-style: normal; font-weight: 700; }
+.badge.iyi { color: var(--good-ink, #006c10); border-color: color-mix(in srgb, var(--good) 45%, transparent); background: color-mix(in srgb, var(--good) 12%, transparent); }
+.badge.orta { color: var(--warn-ink, #7a5200); border-color: color-mix(in srgb, var(--warn) 55%, transparent); background: color-mix(in srgb, var(--warn) 14%, transparent); }
+.badge.kotu { color: var(--bad-ink, #a8191a); border-color: color-mix(in srgb, var(--bad) 45%, transparent); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+:root[data-theme="dark"] { --good-ink: #53c556; --warn-ink: #fbb315; --bad-ink: #ff7a7a; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) { --good-ink: #53c556; --warn-ink: #fbb315; --bad-ink: #ff7a7a; } }
+.chart .zone { font-size: 12px; font-weight: 600; }
+.chart .zone.iyi { fill: var(--good-ink, #006c10); } .chart .zone.orta { fill: var(--warn-ink, #7a5200); } .chart .zone.kotu { fill: var(--bad-ink, #a8191a); }
+.howgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 28px; }
+.howto h3 { font-size: .95rem; margin: 10px 0 6px; }
+.scale { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: .88rem; }
+.scale .badge { min-width: 96px; justify-content: flex-start; }
+.stat .badge { align-self: flex-start; margin-top: 6px; }
+td.v-iyi { background: color-mix(in srgb, var(--good) 10%, transparent); }
+td.v-orta { background: color-mix(in srgb, var(--warn) 12%, transparent); }
+td.v-kotu { background: color-mix(in srgb, var(--bad) 9%, transparent); }
+.verdicts { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.verdicts li { display: grid; grid-template-columns: 112px 1fr; gap: 10px; align-items: baseline; }
+.verdicts .badge { justify-self: start; }

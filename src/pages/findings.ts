@@ -1,7 +1,8 @@
 import { ALGOS, AlgoId, Metrics } from '../lab/types';
 import { ALGO_COLOR, lineChart } from '../ui/charts';
 import { $, $$, esc, fmt } from '../ui/dom';
-import { bindMapTips, dotStrip, heatStyle, mapView, MapVisual, scatter, statTiles } from '../ui/viz';
+import { bindMapTips, dotStrip, mapView, MapVisual, scatter, Stat, statTiles, Zone } from '../ui/viz';
+import { badge, judge, legendCard } from '../data/verdict';
 import { glossaryBox, term } from '../data/glossary';
 
 interface Row { scenario: string; algo: AlgoId; metrics: Metrics; errPerFrame?: (number | null)[]; visual?: MapVisual | null }
@@ -11,6 +12,8 @@ type Get = (sc: string, a: AlgoId) => Row | undefined;
 const name = (a: string) => ALGOS.find((x) => x.id === a)?.name ?? a;
 const m1 = (v: number | undefined, d = 1) => `${fmt(v ?? NaN, d)} m`;
 const VIS: AlgoId[] = ['orb', 'akaze', 'lk', 'sp_lg', 'disk_lg'];
+const MAP_ZONES: Zone[] = [[0, 1, 'iyi'], [1, 3, 'orta'], [3, 1e9, 'kotu']];
+const DRIFT_ZONES: Zone[] = [[0, 5, 'iyi'], [5, 20, 'orta'], [20, 1e9, 'kotu']];
 
 export async function renderFindings(root: HTMLElement) {
   root.innerHTML = `
@@ -39,7 +42,9 @@ export async function renderFindings(root: HTMLElement) {
   const stamp = `GitHub Actions ile üretildi · ${new Date(b.generatedAt).toLocaleDateString('tr-TR')}${b.commit ? ` · ${esc(b.commit.slice(0, 7))}` : ''}`;
 
   body.innerHTML = (real.length ? `
+  ${summary(M)}
   ${kpis(M)}
+  ${legendCard(['mapErr', 'drift', 'match', 'speed'])}
   ${glossaryBox(['gnss', 'rtk', 'imu', 'gcp', 'eslestirme', 'derin', 'ortusme'])}
   <section class="card">
     <h2>Harita ne kadar doğru?</h2>
@@ -80,13 +85,26 @@ export async function renderFindings(root: HTMLElement) {
 function kpis(M: (sc: string, a: AlgoId) => Metrics | undefined): string {
   const rtk = M('gercek-960', 'gnss_imu'), std = M('gercek-960-gnss', 'gnss_imu');
   const orb = M('gercek-960', 'orb'), sp = M('gercek-960', 'sp_lg');
-  const items = [
-    { value: m1(rtk?.gcpErr, 2), label: `Harita hatası, ${term('rtk', 'RTK GPS')} ile`, note: 'fotoğraf eşleştirmeden, yalnız GPS konumu ve kamera açısıyla' },
-    { value: m1(std?.gcpErr), label: `Harita hatası, sıradan ${term('gnss', 'GPS')} ile`, note: rtk && std ? `RTK GPS'ten ${fmt(std.gcpErr! / rtk.gcpErr!, 0)} kat kötü` : '' },
-  ];
-  if (orb && sp) items.push({ value: `${fmt(orb.stepErr! / sp.stepErr!, 1)}×`, label: `${term('derin', 'Yapay zekâlı eşleştirme')} klasik yöntemden (ORB) daha doğru`, note: `adım hatası ${m1(sp.stepErr, 2)} / ${m1(orb.stepErr, 2)}, ama ${fmt(sp.msPerFrame / orb.msPerFrame, 0)} kat yavaş` });
-  items.push({ value: '%85', label: `Gereken ${term('ortusme', 'örtüşme')}`, note: '50 m irtifada ~5–6 m\'de bir fotoğraf' });
+  const items: Stat[] = [];
+  if (rtk) items.push({ value: m1(rtk.gcpErr, 2), label: `Harita hatası, ${term('rtk', 'RTK GPS')} ile`, note: judge('mapErr', rtk.gcpErr!)!.text, badge: badge(judge('mapErr', rtk.gcpErr!)) });
+  if (std) items.push({ value: m1(std.gcpErr), label: `Harita hatası, sıradan ${term('gnss', 'GPS')} ile`, note: judge('mapErr', std.gcpErr!)!.text, badge: badge(judge('mapErr', std.gcpErr!)) });
+  const best = sp && Number.isFinite(sp.driftPer100) ? sp : orb;
+  if (best) items.push({ value: m1(best.driftPer100, 0), label: `GPS olmadan 100 m'de ${term('sapma', 'sapma')}, en iyi yöntemle (${esc(name(best === sp ? 'sp_lg' : 'orb'))})`,
+    note: orb && best !== orb ? `Klasik yöntemle (ORB) ${m1(orb.driftPer100, 0)}` : '', badge: badge(judge('drift', best.driftPer100!)) });
+  items.push({ value: '%85', label: `Gereken ${term('ortusme', 'örtüşme')}`, note: 'Bu irtifada 5–6 m\'de bir fotoğraf. Daha seyrek çekilirse fotoğraflar birleştirilemiyor.' });
   return statTiles(items);
+}
+
+/** En üstteki kısa cevap: verilerden üretilir, her madde iyi/kötü etiketli. */
+function summary(M: (sc: string, a: AlgoId) => Metrics | undefined): string {
+  const rtk = M('gercek-960', 'gnss_imu'), std = M('gercek-960-gnss', 'gnss_imu'), stdF = M('gercek-960-gnss', 'fusion');
+  const orb = M('gercek-960', 'orb'), sp = M('gercek-960', 'sp_lg');
+  const li: string[] = [];
+  if (rtk) li.push(`${badge(judge('mapErr', rtk.gcpErr!))} <b>RTK GPS'li drone</b> ile harita ortalama ${m1(rtk.gcpErr, 1)} kayıyor. Haritalama için asıl gereken parça bu.`);
+  if (std) li.push(`${badge(judge('mapErr', std.gcpErr!))} <b>Sıradan GPS</b> ile ${m1(std.gcpErr, 1)} kayıyor${stdF ? `; fotoğrafları eşleştirmek bunu pek düzeltmiyor (${m1(stdF.gcpErr, 1)})` : ''}.`);
+  if (orb) li.push(`${badge(judge('drift', (sp ?? orb).driftPer100!))} <b>GPS olmadan</b>, sadece fotoğrafları birleştirerek ilerlemek: en iyi yöntemle 100 m'de ~${fmt((sp ?? orb).driftPer100!, 0)} m kayma. GPS kısa süre kesilirse idare eder, GPS'in yerini tutmaz.`);
+  if (sp) li.push(`${badge(judge('speed', sp.msPerFrame))} <b>Yapay zekâlı eşleştirme</b> en doğrusu ama fotoğraf başına ${fmt(sp.msPerFrame / 1000, 1)} sn sürüyor; uçuş sırasında kullanmak için ekran kartlı bilgisayar (Jetson gibi) gerekir.`);
+  return `<section class="card"><h2>Kısaca</h2><ul class="verdicts">${li.map((x) => { const i = x.indexOf('</span>') + 7; return `<li>${x.slice(0, i)}<span>${x.slice(i).trim()}</span></li>`; }).join('')}</ul></section>`;
 }
 
 function accuracy(root: HTMLElement, get: Get) {
@@ -102,7 +120,7 @@ function accuracy(root: HTMLElement, get: Get) {
     return { label, sub, color, emphasis: label === 'RTK GPS', summary: r.metrics.gcpErr ?? NaN,
       points: r.visual.gcp.map((g) => ({ v: g.err, tip: `<b>${esc(label)}</b><br>Kontrol noktası ${esc(g.id)}: ${fmt(g.err, 2)} m` })) };
   }).filter((x): x is NonNullable<typeof x> => !!x);
-  if (rows.length) dotStrip($('#strip', root), rows, 'kontrol noktasında kayma (m)', 'RMSE');
+  if (rows.length) dotStrip($('#strip', root), rows, 'kontrol noktasında kayma (m)', 'Ortalama', MAP_ZONES);
   const rtk = get('gercek-960', 'gnss_imu')?.metrics, std = get('gercek-960-gnss', 'gnss_imu')?.metrics, stdF = get('gercek-960-gnss', 'fusion')?.metrics;
   const notes: string[] = [];
   const errs = (sc: string) => get(sc, 'gnss_imu')?.visual?.gcp.map((g) => g.err) ?? [];
@@ -132,7 +150,7 @@ function maps(root: HTMLElement, get: Get) {
     ($('#mapCol', root) as HTMLElement).style.background = col;
     ($('#mapCol', root).parentElement as HTMLElement).style.display = vision ? '' : 'none';
     const m = r.metrics;
-    $('#mapMeta', root).innerHTML = `<span>${esc(t)}</span><span>Kontrol noktalarında hata <b>${m1(m.gcpErr, 2)}</b></span>${vision && a !== 'fusion' ? `<span>Eşleşen fotoğraf <b>%${fmt((m.matchRate ?? NaN) * 100, 0)}</b></span><span>Eşleşmeyende GPS'ten yeniden başlandı</span>` : ''}`;
+    $('#mapMeta', root).innerHTML = `<span>${esc(t)}</span><span>Kontrol noktalarında hata <b>${m1(m.gcpErr, 2)}</b> ${badge(judge('mapErr', m.gcpErr ?? NaN))}</span>${vision && a !== 'fusion' ? `<span>Eşleşen fotoğraf <b>%${fmt((m.matchRate ?? NaN) * 100, 0)}</b></span><span>Eşleşmeyende GPS'ten yeniden başlandı</span>` : ''}`;
     $$('#mapSeg button', root).forEach((x) => x.classList.toggle('on', Number(x.dataset.i) === i));
   };
   $$('#mapSeg button', root).forEach((x) => x.addEventListener('click', () => show(Number(x.dataset.i))));
@@ -151,7 +169,8 @@ function matching(root: HTMLElement, get: Get, M: (sc: string, a: AlgoId) => Met
       tip: `<b>${esc(name(a))}, ${s.config.width} px</b><br>100 m'de sapma: ${fmt(m!.driftPer100!, 1)} m<br>Adım hatası (medyan): ${fmt(m!.stepErr ?? NaN, 2)} m<br>Eşleşen: %${fmt(m!.matchRate! * 100, 0)}<br>Süre: ${fmt(m!.msPerFrame, 0)} ms/kare`,
     })),
   })).filter((s) => s.points.length);
-  scatter($('#scatter', root), 'Hız mı doğruluk mu? Nokta yanındaki sayı fotoğrafın genişliği (piksel; büyük = daha net)', series, 'Kare başına süre (tarayıcı, log ölçek)', '100 m sonra kaç metre yanlış yerdeyiz');
+  scatter($('#scatter', root), 'Hız mı doğruluk mu? Sol alt köşe en iyisi. Nokta yanındaki sayı fotoğrafın genişliği (piksel; büyük = daha net)', series, 'Fotoğraf başına işlem süresi (tarayıcıda, log ölçek)', '100 m sonra kaç metre yanlış yerdeyiz',
+    { yZones: DRIFT_ZONES, xLine: { at: 2000, left: 'uçuş sırasında yetişir', right: 'uçuştan sonra' } });
   // hata birikimi, 960 px
   const lines = VIS.map((a) => ({ a, r: get('gercek-960', a) })).filter((x) => x.r?.errPerFrame);
   const dh = $('#drift', root);
@@ -164,8 +183,8 @@ function matching(root: HTMLElement, get: Get, M: (sc: string, a: AlgoId) => Met
   $('#visTable', root).innerHTML = `<div class="tablewrap"><table class="metrics results"><thead><tr><th>Koşul</th>${algos.map((a) => `<th><i class="sw" style="background:${ALGO_COLOR[a]}"></i>${esc(name(a))}</th>`).join('')}</tr></thead><tbody>
     ${imgSc.map((s) => `<tr><td>${esc(width(s))}</td>${algos.map((a) => { const m = M(s.id, a); return !m ? '<td></td>' : !ok(m)
       ? `<td class="num muted">eşleşmiyor<small> · %${fmt((m.matchRate ?? 0) * 100, 0)}</small></td>`
-      : `<td class="num">${fmt(m.driftPer100!, 0)} m<small class="muted"> · %${fmt(m.matchRate! * 100, 0)} · ${fmt(m.msPerFrame, 0)} ms</small></td>`; }).join('')}</tr>`).join('')}
-    </tbody></table></div><p class="small muted">Hücre: 100 m'de sapma · eşleşen fotoğraf oranı · kare başına süre.</p>`;
+      : `<td class="num">${fmt(m.driftPer100!, 0)} m ${badge(judge('drift', m.driftPer100!), true)}<small class="muted"> · %${fmt(m.matchRate! * 100, 0)} eşleşti · ${fmt(m.msPerFrame / 1000, 1)} sn</small></td>`; }).join('')}</tr>`).join('')}
+    </tbody></table></div><p class="small muted">Hücre: GPS'siz 100 m'de sapma (düşük iyi) · eşleşen fotoğraf oranı (yüksek iyi) · fotoğraf başına süre (düşük iyi).</p>`;
   // notlar
   const o = M('gercek-960', 'orb'), l = M('gercek-960', 'lk'), sp = M('gercek-960', 'sp_lg'), o2 = M('gercek-240', 'orb');
   const notes: string[] = [];
@@ -182,8 +201,6 @@ function simSection(M: (sc: string, a: AlgoId) => Metrics | undefined, sim: Bund
   const algos = ALGOS.map((a) => a.id).filter((a) => b.results.some((r) => r.algo === a && sim.some((s) => s.id === r.scenario)));
   const frames = b.results.find((r) => sim.some((s) => s.id === r.scenario))?.metrics.frames ?? '—';
   const failed = (m?: Metrics) => !!m && m.failures > m.frames / 2;
-  const vals = sim.flatMap((s) => algos.map((a) => M(s.id, a))).filter((m) => m && !failed(m)).map((m) => m!.rmseH).filter((v) => v > 0);
-  const lo = Math.min(...vals), hi = Math.max(...vals);
   return `
   <section class="card">
     <h2>Simülasyon: gimbal, titreşim, zemin</h2>
@@ -195,10 +212,11 @@ function simSection(M: (sc: string, a: AlgoId) => Metrics | undefined, sim: Bund
         const m = M(s.id, a);
         if (!m) return '<td></td>';
         if (failed(m)) return `<td class="num hatch" title="Karelerin yarısından çoğunda eşleşme yok; konum GPS'ten geldi">eşleşme yok</td>`;
-        return `<td class="num" style="${heatStyle(m.rmseH, lo, hi)}" title="${m.failures} kayıp kare">${fmt(m.rmseH, 1)}</td>`;
+        const v = judge('mapErr', m.rmseH);
+        return `<td class="num v-${v?.level}" title="${esc(v?.text ?? '')} · ${m.failures} kayıp kare">${fmt(m.rmseH, 1)} ${badge(v, true)}</td>`;
       }).join('')}</tr>`).join('')}</tbody>
     </table></div>
-    <p class="small muted">Konum hatası (m, RMSE). Renk koyulaştıkça hata büyür (log ölçek). Taralı: karelerin çoğunda eşleşme bulunamadı.</p>
+    <p class="small muted">Haritadaki ortalama konum hatası (m, düşük iyi). Etiketler yukarıdaki "Sayılar nasıl okunur?" sınırlarıyla aynı. Taralı: karelerin çoğunda fotoğraf eşleşmedi, konum GPS'ten geldi.</p>
   </section>`;
 }
 
