@@ -1,7 +1,7 @@
 // Donanım sayfası: seçilen GPS ve bilgisayarla hangi yöntemler çalışır, yarışmaya göre hangisi önerilir?
 // Doğruluk sayıları gerçek uçuş kıyaslamasından (bench/results.json) gelir; cihaz süreleri kaba tahmindir.
 import type { AlgoId, Metrics } from '../lab/types';
-import { partById } from '../data/hardware';
+import { partById, SLOTS } from '../data/hardware';
 import { badge, judge, PHOTO_INTERVAL_MS, Verdict } from '../data/verdict';
 import { esc, fmt } from '../ui/dom';
 import type { HwState } from '../state';
@@ -39,7 +39,7 @@ const DEVICE: Record<string, { name: string; onboard: boolean; cpu: number; dl: 
 type Goal = 'suas' | 'teknofest' | 'suru';
 const GOALS: { id: Goal; name: string; metric: string; why: string }[] = [
   { id: 'suas', name: 'SUAS 2027: alan haritası', metric: 'Dikiş hatası', why: 'Hakem haritanın dikişsiz ve eksiksiz olmasına bakıyor. Harita 45 dakikalık görev süresi içinde teslim edildiği için uçuştan sonra işlemek serbest.' },
-  { id: 'teknofest', name: 'TEKNOFEST: hedef bulma + yük', metric: 'Şekil hatası', why: 'Hedefin yeri uçuş sırasında bulunup aynı uçuşta yük bırakılıyor; yöntem canlı çalışmalı. (Şartname görüntü işlemenin "havadan veya karadan" yapılabileceğini söylüyor; görüntü yere aktarılıp yer istasyonunda canlı işlemek de mümkün olabilir, düzenleyiciden teyit edin. Burada uçakta işleme varsayıldı.) GPS\'in toptan kayması hedefte ve bırakmada aynı olduğu için şekil hatası önemli.' },
+  { id: 'teknofest', name: 'TEKNOFEST: hedef bulma + yük', metric: 'Hedef konum hatası', why: 'TEKNOFEST\'te haritalama görevi yok. Hedef, görüldüğü tek fotoğraftan ve o anki GPS ile kamera açısından konumlanıyor; aynı uçuşta yük bırakılıyor. Yüksüz ağırlık puanı etkilediği için haritalamaya özel parçalar uçaktan çıkarılabilir.' },
   { id: 'suru', name: 'Sürü İHA: GPS kesilirse', metric: '100 m\'de sapma (GPS\'siz)', why: 'Şartname GPS\'in güvenilmez olabileceğini söylüyor. GPS yokken konumu fotoğraflardan canlı takip etmek gerekir.' },
 ];
 
@@ -69,6 +69,7 @@ export function bindAdvisor(root: HTMLElement, getState: () => HwState): () => v
     const grade: Grade = gnss.grade ?? 'siradan';
     const dev = DEVICE[pc.id] ?? DEVICE.yer;
     const M = (sc: string, a: AlgoId) => rows.find((r: Row) => r.scenario === sc && r.algo === a)?.metrics;
+    if (goal === 'teknofest') { host.innerHTML = teknofest(st, grade, M); return; }
     const methods = goal === 'suru' ? NO_GPS : WITH_GPS;
     const list = methods.map((m) => {
       const sc = m.from === 'nogps' ? 'gercek-960' : SC[grade][m.from === 'base' ? 0 : 1];
@@ -119,4 +120,37 @@ export function bindAdvisor(root: HTMLElement, getState: () => HwState): () => v
   };
   root.querySelectorAll<HTMLButtonElement>('#advGoal button').forEach((b) => b.addEventListener('click', () => { goal = b.dataset.g as Goal; render(); }));
   return () => { render(); };
+}
+
+/** TEKNOFEST: haritalama yok; tek fotoğraftan hedef konumu ve uçaktan çıkarılabilecek haritalama parçaları. */
+function teknofest(st: HwState, grade: Grade, M: (sc: string, a: AlgoId) => Metrics | undefined): string {
+  const one = M(SC[grade][0], 'gnss_imu');
+  const rel = one?.relErr ?? NaN, abs = one?.gcpErr ?? NaN;
+  // TEKNOFEST puanı 10 m (döner kanat) yarıçapta: hata bunun üçte birinden küçükse rahat, yarıçaptan küçükse sınırda
+  const v: Verdict | null = !Number.isFinite(abs) ? null : abs < 10 / 3 ? { level: 'iyi', text: '10 m puan yarıçapının üçte birinden küçük' } : abs < 10 ? { level: 'orta', text: '10 m yarıçapın içinde ama payı az' } : { level: 'kotu', text: '10 m puan yarıçapından büyük' };
+  const part = (sl: string) => partById(st.parts[sl as keyof HwState['parts']])!;
+  // haritalama için olup bu görevde gerekmeyen parçalar
+  const removable: [string, string, number][] = [];
+  const lidar = part('lidar'); if (lidar && lidar.weightG > 0) removable.push([lidar.name, '3B LiDAR yalnızca haritalama/3B için', lidar.weightG]);
+  const gnss = part('gnss'); if (grade === 'rtk') removable.push([gnss.name, 'RTK bu görevde fark yaratmıyor; yerine düzeltmesiz çift frekanslı veya sıradan GPS yeter (ağırlık farkı küçük, asıl kazanç: baz istasyonu kurulumu yok)', 0]);
+  const gim = part('gimbal');
+  const optional: [string, string, number][] = gim && gim.weightG > 30 ? [[gim.name, 'Kamera hep aşağı bakarsa hedefin konumu daha kolay hesaplanır; çıkarılırsa kamera açısı IMU\'dan alınmalı', gim.weightG]] : [];
+  const saved = removable.reduce((a, r) => a + r[2], 0);
+  const needed = ['kamera', 'bilgisayar', 'gnss', 'fc'].map((sl) => `${esc(SLOTS.find((x) => x.id === sl)!.name)}: ${esc(part(sl).name)}`);
+  const pc = part('bilgisayar');
+  const warn: string[] = [];
+  if (pc.id === 'yer') warn.push('Şartname "yardımcı bilgisayara entegre edilmiş tek bir kamera" diyor: uçakta bir yardımcı bilgisayar (Pi 5 / Jetson) gerekiyor gibi görünüyor.');
+  warn.push('RTK hakkında okunabilen şartnamelerde (İHA 2025/2026, Savaşan İHA 2026, Sürü İHA 2025) yazılı bir kural yok. Kullanılacaksa düzeltme verisi şifreli telemetriden geçmeli ve frekanslar bildirilmeli. 2027 şartnamesi çıkınca kontrol edin.');
+  return `
+    <p><b>Haritalama gerekmiyor.</b> Hedefin konumu tek fotoğraftan: ${esc(GRADE_NAME[grade])} ile ~${fmt(abs, 1)} m ${badge(v)} (toptan kayma çıkarılınca ~${fmt(rel, 1)} m).
+      Yük, hedef merkezine döner kanatta 10 m, sabit kanatta 20 m içinde ölçülüyor; hedef ve bırakma aynı GPS ile dakikalar içinde yapıldığı için kaymanın büyük kısmı birbirini götürür.</p>
+    <div class="two">
+      <div><h3>Uçakta kalmalı</h3><ul class="small">${needed.map((x) => `<li>${x}</li>`).join('')}</ul>
+        <p class="small muted">Hedef tespiti (renk/şekil) ORB veya derin öğrenme eşleştirmesi gerektirmez; Pi 5 bile yetişir.</p></div>
+      <div><h3>Çıkarılabilir (haritalama için)</h3>${removable.length ? `<ul class="small">${removable.map(([n, why, g]) => `<li><b>${esc(n)}</b>${g ? ` (−${fmt(g, 0)} g)` : ''}: ${esc(why)}</li>`).join('')}</ul>` : '<p class="small muted">Seçili yapılandırmada haritalamaya özel parça yok.</p>'}
+        ${optional.length ? `<p class="small"><b>İsteğe bağlı:</b> ${optional.map(([n, why, g]) => `${esc(n)} (−${fmt(g, 0)} g): ${esc(why)}`).join('; ')}</p>` : ''}
+        ${saved ? `<p class="small"><b>Kazanç:</b> ~${fmt(saved, 0)} g daha hafif (yüksüz ağırlık puanı).</p>` : ''}</div>
+    </div>
+    <ul class="warns">${warn.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>
+    <p class="small muted">Hata: gerçek uçuş verisinde fotoğraf eşleştirmesi olmadan, yalnız GPS ve kamera açısıyla (166 fotoğraf). Açık sahada ve düşük irtifada daha küçük olur.</p>`;
 }

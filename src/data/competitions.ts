@@ -40,8 +40,8 @@ export const COMPETITIONS: Competition[] = [
       'Yükün hedef merkezine uzaklığı: döner kanatta 10 m, sabit kanatta 20 m\'ye kadar ölçülüyor, dışı sıfır puan.',
       'Görüntü işlemeyle hedefin bulunduğunu yer istasyonunda hakeme göstermek şart; göstermeden isabet puan almaz.',
     ],
-    rtk: 'RTK hakkında kural yok. Başka takımın GPS\'ini bozmak (jamming/spoofing) eleme sebebi. Sabit ve döner kanatta İHA\'nın tasarımı takıma ait olmalı (hazır İHA yasak); Serbest Görev\'de hazır parçalar beyan edilerek kullanılabilir.',
-    meaning: 'Hedefin konumu ve yük bırakma aynı GPS ile birkaç dakika içinde yapılıyor. GPS\'in hatası bu kısa sürede pek değişmediği için iki ölçümde de aynı yöne kayıyor ve büyük ölçüde birbirini götürüyor. Önemli olan haritanın "kendi içinde" doğru olması (şekil hatası), dünyadaki mutlak yeri değil. 8 dakikada RTK baz istasyonu kurmak da zor.',
+    rtk: 'Okunabilen şartnamelerde (İHA 2025/2026, Savaşan İHA 2026) RTK hakkında yazılı kural yok; yasaklandığına dair bir madde bulamadık. Telemetri uçtan uca şifreli olmalı ve frekanslar bildirilmeli; RTK düzeltmesi bu bağlantıdan geçmek zorunda. Başka takımın GPS\'ini bozmak (jamming/spoofing) eleme sebebi. Sabit ve döner kanatta İHA\'nın tasarımı takıma ait olmalı (hazır İHA yasak); Serbest Görev\'de hazır parçalar beyan edilerek kullanılabilir.',
+    meaning: 'Haritalama gerekmiyor: hedef görüldüğü tek fotoğraftan ve o anki GPS ile konumlanıyor. Hedef ve bırakma aynı GPS ile dakikalar içinde yapıldığı için GPS\'in toptan kayması büyük ölçüde birbirini götürür. Yüksüz ağırlık puanı etkilediği için haritalamaya özel parçalar (LiDAR, RTK baz istasyonu) bu yarışma için uçaktan çıkarılabilir; kamera ve yardımcı bilgisayar kalır.',
     sources: [['TEKNOFEST 2026 İHA Yarışmaları Şartnamesi', 'https://teknofest.org/tr/competitions/competition/45']],
   },
   {

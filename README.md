@@ -39,7 +39,7 @@ Sondaki 10 eğik (45°) fotoğraf haritalamada kullanılmaz (166 fotoğraf).
 
 3 GPS türü (RTK, çift frekanslı ~1 m, sıradan ~2,5 m) × 6 yöntem (yalnız GPS, GPS + ORB/AKAZE/optik akış/SuperPoint,
 uçuş sonrası toplu hizalama) ve GPS'siz 4 yöntem. Her haritada dikiş hatası (SUAS haritası için), şekil hatası
-(toptan kayma çıkarılınca; TEKNOFEST hedef/yük için) ve konum hatası ölçülür. Yer kontrol noktaları yalnızca ölçüm içindir.
+(toptan kayma çıkarılınca) ve konum hatası ölçülür. TEKNOFEST'te haritalama yok: hedef tek fotoğraftan GPS ile konumlanır; Donanım sayfası bu hedef için gereken ve çıkarılabilecek parçaları gösterir. Yer kontrol noktaları yalnızca ölçüm içindir.
 Donanım sayfası, seçilen GPS ve işlem bilgisayarına göre yarışma hedefi için uygun yöntemi önerir (cihaz süreleri tahmindir).
 
 ## Derin öğrenme eşleştiricileri
