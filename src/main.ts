@@ -3,7 +3,7 @@ import { renderFindings } from './pages/findings';
 import { renderLab } from './pages/lab';
 import { renderHardware } from './pages/hardware';
 import { renderNotes } from './pages/notes';
-import { hideTip } from './ui/charts';
+import { hideTip, showTip } from './ui/charts';
 
 const ROUTES: Record<string, { title: string; render: (el: HTMLElement) => void | Promise<void> }> = {
   '': { title: 'Bulgular', render: renderFindings },
@@ -30,6 +30,12 @@ function route() {
 }
 
 window.addEventListener('hashchange', route);
+
+// Terim açıklamaları: altı çizili terimin üzerine gelince veya dokununca
+const termOf = (e: Event) => (e.target as Element | null)?.closest?.('.term') as HTMLElement | null;
+document.addEventListener('mouseover', (e) => { const t = termOf(e); if (t) showTip(e as MouseEvent, t.dataset.tip!); });
+document.addEventListener('mouseout', (e) => { if (termOf(e)) hideTip(); });
+document.addEventListener('click', (e) => { const t = termOf(e); if (t) { e.preventDefault(); showTip(e as MouseEvent, t.dataset.tip!); } });
 route();
 
 const themeBtn = document.getElementById('theme')!;

@@ -1,7 +1,12 @@
-// Kısa referans: ne ölçüyoruz, hangi yöntem aileleri var, sınırlar, açık sorular.
+// Kısa referans: sözlük, ne ölçüyoruz, hangi yöntem aileleri var, sınırlar, açık sorular.
+import { GLOSSARY } from '../data/glossary';
+import { esc } from '../ui/dom';
+
 export function renderNotes(root: HTMLElement) {
   root.innerHTML = `
   <section class="intro"><h1>Notlar</h1></section>
+
+  <section class="card glossary"><h2>Sözlük</h2><dl>${Object.values(GLOSSARY).map((g) => `<div><dt>${esc(g.name)}</dt><dd>${esc(g.short)}</dd></div>`).join('')}</dl></section>
 
   <section class="card"><h2>Ne ölçüyoruz?</h2>
     <dl class="defs">

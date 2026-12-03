@@ -12,7 +12,7 @@ const CFG_KEY = 'uml.lab.cfg.v2', REAL_KEY = 'uml.lab.real.v1';
 const REAL_SELECTS: { key: keyof RealConfig; label: string; opts: Opt[] }[] = [
   { key: 'width', label: 'Çözünürlük', opts: [['960', '960 px'], ['480', '480 px'], ['240', '240 px']] },
   { key: 'step', label: 'Fotoğraflar', opts: [['1', 'Hepsi (~%86 örtüşme)'], ['2', 'Her 2. (~%73)'], ['3', 'Her 3. (~%59)']] },
-  { key: 'gnssSigma', label: 'GNSS', opts: [['0', 'RTK (uçuştaki kayıt)'], ['2.5', 'Standart (~2,5 m hata eklenir)']] },
+  { key: 'gnssSigma', label: 'GPS', opts: [['0', 'RTK GPS (cm hassas, uçuştaki kayıt)'], ['2.5', 'Sıradan GPS (~2,5 m hata eklenir)']] },
 ];
 
 // Seçenekler insan diliyle; arkada simülasyon parametrelerine karşılık gelir.
@@ -21,7 +21,7 @@ const SELECTS: { key: keyof SimConfig; label: string; opts: Opt[]; num?: boolean
   { key: 'mount', label: 'Kamera montajı', opts: [['gimbal', 'Gimbal'], ['sabit', 'Gövdeye sabit'], ['sabit_titresim', 'Gövdeye sabit, sönümleyicisiz']] },
   { key: 'rollingShutter', label: 'Shutter', opts: [['false', 'Global'], ['true', 'Rolling']] },
   { key: 'width', label: 'Çözünürlük', num: true, opts: [['480', '480 px'], ['640', '640 px'], ['960', '960 px'], ['1280', '1280 px']] },
-  { key: 'gnssSigma', label: 'GNSS', num: true, opts: [['2.5', 'Standart (~2,5 m)'], ['0.05', 'RTK (~5 cm)']] },
+  { key: 'gnssSigma', label: 'GPS', num: true, opts: [['2.5', 'Sıradan GPS (~2,5 m)'], ['0.05', 'RTK GPS (~5 cm)']] },
   { key: 'imuSigmaDeg', label: 'IMU', num: true, opts: [['1.5', 'Uçuş kontrolcüsü içindeki'], ['1', 'Ayrı MEMS'], ['0.25', 'Endüstriyel / AHRS']] },
 ];
 const SLIDERS: { key: keyof SimConfig; label: string; min: number; max: number; step: number; unit: string }[] = [
@@ -231,7 +231,7 @@ export function renderLab(root: HTMLElement) {
       ? `<td class="num">${fmt(m.gcpErr ?? NaN, 2)}</td><td class="num">${fmt(m.driftPer100 ?? NaN, 0)}</td><td class="num">${fmt((m.matchRate ?? NaN) * 100, 0)}</td>`
       : synth ? `<td class="num">${fmt(m.rmseH, 1)}</td><td class="num">${fmt(m.finalDrift, 1)}</td><td class="num">${fmt(m.iou, 0, 100)}</td><td class="num">${m.failures}</td>`
       : `<td class="num">${fmt(m.meanInliers, 0)}</td><td class="num">${m.failures}</td>`;
-    const expl = isReal ? 'Kontrol noktalarında hata: arazide ölçülmüş 5 noktanın haritada ne kadar kaydığı. 100 m\'de sapma: GNSS düzeltmesi olmadan ardışık fotoğrafları ekleyerek ilerlerken biriken hata. Eşleşen: ardışık fotoğraflardan eşleştirilebilenlerin oranı; eşleşmeyende konum GNSS\'ten alınır. '
+    const expl = isReal ? 'Kontrol noktalarında hata: arazide ölçülmüş 5 noktanın haritada ne kadar kaydığı. 100 m\'de sapma: GPS düzeltmesi olmadan ardışık fotoğrafları ekleyerek ilerlerken biriken hata. Eşleşen: ardışık fotoğraflardan eşleştirilebilenlerin oranı; eşleşmeyende konum GPS\'ten alınır. '
       : synth ? 'Konum hatası: haritadaki kare konumlarının gerçek konumdan ortalama sapması. Kapsama: gerçekte görüntülenen alanla haritanın örtüşmesi. Kayıp kare: eşleştirmenin başarısız olduğu kareler. ' : 'Kayıp kare: eşleştirmenin başarısız olduğu kareler. ';
     host.innerHTML = `
     <section class="card"><h2>3. Sonuç</h2>
@@ -334,7 +334,7 @@ function loadReal(): RealConfig {
 }
 
 function describeReal(r: RealConfig): string {
-  return `Gerçek uçuş, ${r.width} px${r.step > 1 ? `, her ${r.step}. fotoğraf` : ''}, ${r.gnssSigma ? 'standart GNSS' : 'RTK'}`;
+  return `Gerçek uçuş, ${r.width} px${r.step > 1 ? `, her ${r.step}. fotoğraf` : ''}, ${r.gnssSigma ? 'sıradan GPS' : 'RTK GPS'}`;
 }
 
 function describe(c: SimConfig): string {
