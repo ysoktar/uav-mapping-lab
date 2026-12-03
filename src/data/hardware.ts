@@ -45,6 +45,8 @@ export interface Part {
   sim?: SimProfile;
   px?: number;            // kameralar: gerçek yatay çözünürlük
   needs?: string[];       // uyumluluk notları
+  /** GPS parçaları: deneylerdeki hangi GPS türüne karşılık geldiği */
+  grade?: 'rtk' | 'cift' | 'siradan';
 }
 
 const T = (usd: [number, number], note?: string): Price => ({ kind: 'tahmin', usd, note });
@@ -93,13 +95,15 @@ export const PARTS: Part[] = [
 
   // ---- GNSS ----
   { id: 'm10', slot: 'gnss', name: 'u-blox M10 tabanlı GNSS + pusula', specs: 'Standart GNSS, tipik yatay hata birkaç metre', weightG: 30, powerW: 0.3,
-    prices: [T([25, 60])], sim: { gnssSigma: 2.5 } },
+    prices: [T([25, 60])], sim: { gnssSigma: 2.5 }, grade: 'siradan' },
+  { id: 'f9p_solo', slot: 'gnss', name: 'Çift frekanslı GNSS, düzeltmesiz (ör. ZED-F9P / UM980 tek başına)', specs: 'L1+L5/L2 alıcı, baz istasyonu yok; tipik yatay hata ~1 m. Sahada kurulum gerektirmez', weightG: 50, powerW: 0.7,
+    prices: [T([150, 300], 'Yalnızca rover')], sim: { gnssSigma: 1.0 }, grade: 'cift' },
   { id: 'f9p', slot: 'gnss', name: 'u-blox ZED-F9P RTK (rover + baz)', specs: 'RTK fix ile santimetre düzeyi konum (açık gökyüzü, düzeltme bağlantısı gerekli)', weightG: 60, powerW: 0.7,
-    prices: [T([400, 700], 'Rover + baz istasyonu çifti')], sim: { gnssSigma: 0.05 }, needs: ['Baz istasyonu veya NTRIP', 'Telemetri bağlantısı'] },
+    prices: [T([400, 700], 'Rover + baz istasyonu çifti')], sim: { gnssSigma: 0.05 }, grade: 'rtk', needs: ['Baz istasyonu veya NTRIP', 'Telemetri bağlantısı'] },
   { id: 'um980', slot: 'gnss', name: 'Unicore UM980 RTK', specs: 'Çok bantlı RTK, F9P alternatifi', weightG: 50, powerW: 0.8,
-    prices: [T([300, 600], 'Rover + baz')], sim: { gnssSigma: 0.05 }, needs: ['Baz istasyonu veya NTRIP'] },
+    prices: [T([300, 600], 'Rover + baz')], sim: { gnssSigma: 0.05 }, grade: 'rtk', needs: ['Baz istasyonu veya NTRIP'] },
   { id: 'here4', slot: 'gnss', name: 'CubePilot Here4 (RTK destekli)', specs: 'F9P tabanlı, DroneCAN', weightG: 50, powerW: 0.7,
-    prices: [T([250, 350], 'Yalnızca rover')], sim: { gnssSigma: 0.05 }, needs: ['RTK için baz/NTRIP'] },
+    prices: [T([250, 350], 'Yalnızca rover')], sim: { gnssSigma: 0.05 }, grade: 'rtk', needs: ['RTK için baz/NTRIP'] },
 
   // ---- bilgisayar ----
   { id: 'yer', slot: 'bilgisayar', name: 'Yer istasyonunda / uçuş sonrası işleme', specs: 'İHA üzerinde işleme yok; görüntüler kaydedilir', weightG: 0, powerW: 0,
@@ -147,6 +151,8 @@ export const PACKAGES: Package[] = [
     parts: { kamera: 'rpi_gs', gimbal: 'sabit', imu: 'bmi088', gnss: 'm10', bilgisayar: 'orin_nx16', fc: 'px6c', lidar: 'lidar_yok', mesafe: 'tf_luna', depolama: 'nvme' } },
   { id: 'D', name: 'D · Çok sensörlü', desc: '3B LiDAR + RGB + IMU + RTK + Jetson.',
     parts: { kamera: 'rpi_hq', gimbal: 'sabit', imu: 'adis16470', gnss: 'f9p', bilgisayar: 'orin_nx16', fc: 'px6x', lidar: 'mid360', mesafe: 'sf11c', depolama: 'nvme' } },
+  { id: 'E', name: 'E · Yarışma (RTK\'sız)', desc: 'Sahada baz istasyonu kurmadan: çift frekanslı GPS + 12 MP kamera gimbalde + Jetson Orin Nano. Harita uçuştan sonra toplu hizalamayla.',
+    parts: { kamera: 'rpi_hq', gimbal: 'g2', imu: 'fc_imu', gnss: 'f9p_solo', bilgisayar: 'orin_nano_s', fc: 'px6c', lidar: 'lidar_yok', mesafe: 'tf_luna', depolama: 'nvme' } },
 ];
 
 export const partById = (id: string) => PARTS.find((p) => p.id === id);

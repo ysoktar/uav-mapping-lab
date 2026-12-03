@@ -4,7 +4,7 @@ import type { AlgoId } from '../lab/types';
 
 // Kategorik renkler sabit sırayla ve varlığa bağlı atanır (algoritma -> renk asla değişmez).
 export const ALGO_COLOR: Record<AlgoId, string> = {
-  orb: 'var(--s1)', akaze: 'var(--s2)', lk: 'var(--s3)', sp_lg: 'var(--s5)', disk_lg: 'var(--s8)', gnss_imu: 'var(--s6)', fusion: 'var(--s7)',
+  orb: 'var(--s1)', akaze: 'var(--s2)', lk: 'var(--s3)', sp_lg: 'var(--s5)', disk_lg: 'var(--s8)', gnss_imu: 'var(--s6)', fusion: 'var(--s7)', toplu: 'var(--s4)',
 };
 
 let tip: HTMLDivElement | null = null;

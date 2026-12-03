@@ -12,6 +12,8 @@ export const GLOSSARY: Record<string, { name: string; short: string }> = {
   derin: { name: 'Yapay zekâlı (derin öğrenme) eşleştirme', short: "Görüntü eşleştirmeyi yapay zekâ modeliyle yapar (SuperPoint/DISK + LightGlue). Daha doğru ama çok daha yavaş; ekran kartı (GPU) ister." },
   ortusme: { name: 'Örtüşme', short: "Art arda iki fotoğrafın yüzde kaçının aynı yeri gösterdiği. Yüksek örtüşme = fotoğraflar sık çekilmiş." },
   sapma: { name: '100 m\'de sapma', short: "GPS'e hiç bakmadan, sadece fotoğrafları birbirine ekleyerek 100 m ilerlesek haritada kaç metre yanlış yerde olurduk." },
+  dikis: { name: 'Dikiş hatası', short: "İki fotoğrafın birleştiği yerde aynı şeyin (yol kenarı, ağaç) haritada iki ayrı yere düşmesi. Büyükse yollar kırık, nesneler çift görünür. SUAS hakemi haritaya bakınca ilk bunu görür." },
+  toplu: { name: 'Toplu hizalama', short: "Uçuş bittikten sonra bütün fotoğrafları aynı anda hizalamak: yan yana şeritlerdeki örtüşmeler de kullanılır, böylece dikişler kapanır. Uçuş sırasında değil, inişten sonra yapılır." },
   fuzyon: { name: 'Füzyon', short: "GPS ve görüntü eşleştirmeyi birlikte kullanmak: görüntü kısa vadede düzgün, GPS uzun vadede doğru." },
   mozaik: { name: 'Mozaik', short: "Bütün fotoğrafları yan yana yapıştırarak elde edilen tek büyük harita görüntüsü." },
   shutter: { name: 'Rolling / global shutter', short: "Rolling shutter kameralar görüntüyü satır satır çeker; drone titrerken görüntü bükülür. Global shutter tek seferde çeker, bükülme olmaz." },

@@ -14,7 +14,12 @@ export const PHOTO_INTERVAL_MS = 2000;
 export interface Scale { key: string; title: string; unit: string; better: string; bands: [number, Level, string][] }
 
 /** Eşik tablosu: [üst sınır, seviye, anlamı]. Değer sınırın altındaysa o seviyededir. */
-export const SCALES: Record<'mapErr' | 'drift' | 'match' | 'speed', Scale> = {
+export const SCALES: Record<'mapErr' | 'seam' | 'drift' | 'match' | 'speed', Scale> = {
+  seam: { key: 'seam', title: 'Dikiş hatası', unit: 'm', better: 'düşük olan iyi', bands: [
+    [0.5, 'iyi', 'Dikişler zor fark edilir; harita tek parça gibi görünür'],
+    [1.5, 'orta', 'Yakından bakınca yol kenarları kırık, nesneler çift görünür'],
+    [Infinity, 'kotu', 'Dikişler uzaktan bile görünür; harita parça parça durur'],
+  ] },
   mapErr: { key: 'mapErr', title: 'Harita hatası', unit: 'm', better: 'düşük olan iyi', bands: [
     [1, 'iyi', 'Arazide bir şeyi haritaya bakarak bulmaya yeter'],
     [3, 'orta', 'Kabaca doğru yeri gösterir; küçük nesneler kayar'],
