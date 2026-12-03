@@ -16,8 +16,8 @@ export interface Scale { key: string; title: string; unit: string; better: strin
 /** Eşik tablosu: [üst sınır, seviye, anlamı]. Değer sınırın altındaysa o seviyededir. */
 export const SCALES: Record<'mapErr' | 'seam' | 'drift' | 'match' | 'speed', Scale> = {
   seam: { key: 'seam', title: 'Dikiş hatası', unit: 'm', better: 'düşük olan iyi', bands: [
-    [0.15, 'iyi', 'Dikişler fark edilmez; harita tek parça fotoğraf gibi görünür'],
-    [0.5, 'orta', 'Yakından bakınca yol kenarları kırık, nesneler çift görünür'],
+    [0.5, 'iyi', 'Dikişler zor fark edilir; harita tek parça gibi görünür'],
+    [1.5, 'orta', 'Yakından bakınca yol kenarları kırık, nesneler çift görünür'],
     [Infinity, 'kotu', 'Dikişler uzaktan bile görünür; harita parça parça durur'],
   ] },
   mapErr: { key: 'mapErr', title: 'Harita hatası', unit: 'm', better: 'düşük olan iyi', bands: [

@@ -61,7 +61,7 @@ export function renderLab(root: HTMLElement) {
     <h2>1. Veri</h2>
     <div class="seg" id="src"><button data-m="gercek">Gerçek uçuş</button><button data-m="sentetik">Simülasyon</button></div>
     <div id="realBox">
-      <p class="small muted">Autel EVO II Pro RTK ile 50 m'den çekilmiş 176 fotoğraf (OpenDroneMap helenenschacht, GPL-3.0). İlk çalıştırmada ~33 MB indirilir; yöntem başına yaklaşık bir dakika sürer.</p>
+      <p class="small muted">Autel EVO II Pro RTK ile 50 m'den çekilmiş 176 fotoğraf (sondaki 10 eğik fotoğraf harita için kullanılmaz) (OpenDroneMap helenenschacht, GPL-3.0). İlk çalıştırmada ~33 MB indirilir; yöntem başına yaklaşık bir dakika sürer.</p>
       <div class="settings">${REAL_SELECTS.map((s) => `<label class="row"><span>${s.label}</span><select data-r="${s.key}">${s.opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>`).join('')}</div>
     </div>
     <div id="simBox">

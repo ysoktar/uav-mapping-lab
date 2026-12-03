@@ -150,7 +150,7 @@ interface PairOut { H: M3 | null; kp: number; matches: number; inliers: number; 
 function makeDetector(algo: AlgoId, nFeatures: number): { det: any; norm: number } | null {
   switch (algo) {
     case 'orb': case 'fusion': return { det: new cv.ORB(nFeatures), norm: cv.NORM_HAMMING };
-    case 'toplu': return { det: new cv.ORB(Math.min(nFeatures, 1500)), norm: cv.NORM_HAMMING }; // çok çift eşleştirildiği için daha az nokta
+    case 'toplu': return { det: new cv.AKAZE(), norm: cv.NORM_HAMMING }; // yan şerit çiftlerinde ORB'den çok daha iyi eşleşiyor
     case 'akaze': { const d = new cv.AKAZE(); return { det: d, norm: cv.NORM_HAMMING }; }
     default: return null;
   }
@@ -636,7 +636,8 @@ function realGroundToImage(fr: RealFrame, w: number, h: number, focal: number): 
 
 async function runReal(rc: RealConfig, algos: AlgoId[], base: string) {
   const { meta, blobs, seams } = await loadRealBlobs(base);
-  const idx = meta.frames.map((_, i) => i).filter((i) => i % rc.step === 0);
+  // 45° eğik çekilmiş fotoğraflar (uçuş sonundaki 10 kare) düz haritaya oturmaz; haritalamada kullanılmaz
+  const idx = meta.frames.map((_, i) => i).filter((i) => meta.frames[i].gimbalPitch < -60).filter((i) => i % rc.step === 0);
   const n = idx.length;
   const first = await decode(blobs[0], rc.width);
   const w = first.width, h = first.height;
@@ -842,7 +843,8 @@ async function bundle(feats: (Feat | null)[], sens: M3[], norm: number, matcher:
   }
   const cand = [...set].sort((p, q) => p - q).map((k) => [Math.floor(k / n), k % n] as [number, number]);
   // gözlemler: i, j, di, dj, r (gj - gi)
-  const obs: { i: number; j: number; di: number[]; dj: number[]; r: number[] }[] = [];
+  const obs: { i: number; j: number; di: number[]; dj: number[]; r: number[]; wt: number }[] = [];
+  const tau = 1 + 3 * Math.SQRT2 * Math.hypot(0.6 * rc.gnssSigma, 30 * rc.imuSigmaDeg * deg);
   for (let t = 0; t < cand.length; t++) {
     const [i, j] = cand[t];
     const Fa = feats[i], Fb = feats[j];
@@ -853,17 +855,25 @@ async function bundle(feats: (Feat | null)[], sens: M3[], norm: number, matcher:
       hh.mask.forEach((m, q) => { if (m) inl.push(q); });
       if (hh.H && inl.length >= 20 && inl.length >= 0.3 * hh.mask.length && sane(hh.H, w, h)) {
         const stepQ = Math.max(1, Math.floor(inl.length / 30));
+        const first = obs.length;
         for (let u = 0; u < inl.length; u += stepQ) {
           const q = inl[u];
           const gi = apply(sens[i], src[2 * q], src[2 * q + 1]), gj = apply(sens[j], dst[2 * q], dst[2 * q + 1]);
-          obs.push({ i, j, di: [gi[0] - c[i][0], gi[1] - c[i][1]], dj: [gj[0] - c[j][0], gj[1] - c[j][1]], r: [gj[0] - gi[0], gj[1] - gi[1]] });
+          // zemindeki bir nokta iki fotoğraftan, sensörün hatası kadar farkla aynı yere düşer; ağaç tepesi gibi
+          // yüksek noktalar bakış açısı değişince metrelerce kayar. Sensör hatasıyla açıklanamayan eşleşme atılır.
+          if (Math.hypot(gj[0] - gi[0], gj[1] - gi[1]) > tau) continue;
+          obs.push({ i, j, di: [gi[0] - c[i][0], gi[1] - c[i][1]], dj: [gj[0] - c[j][0], gj[1] - c[j][1]], r: [gj[0] - gi[0], gj[1] - gi[1]], wt: 0 });
         }
+        // bir çiftin toplam ağırlığı nokta sayısından bağımsız: çift başına göreli belirsizlik ~0,7 m
+        // (ölçülen ardışık adım hatası ~1 m; çoğu ağaç tepelerinin farklı açıdan kaymasından)
+        const k = obs.length - first;
+        for (let u = first; u < obs.length; u++) obs[u].wt = 1 / (0.7 ** 2 * k);
       }
     }
     if (t % 40 === 0) { post({ type: 'progress', algo, done: t + 1, total: cand.length, note: 'Örtüşen çiftler eşleştiriliyor' }); await new Promise((r) => setTimeout(r, 0)); }
   }
   const sigT = Math.max(rc.gnssSigma, 0.05), sigR = Math.max(rc.imuSigmaDeg, 0.5) * deg, sigS = 0.03;
-  const scale = 0.5; // m, Cauchy ölçeği: bundan çok tutarsız eşleşmenin etkisi hızla düşer
+  const scale = 1.5; // m, Cauchy ölçeği: bundan çok tutarsız eşleşmenin etkisi hızla düşer
   let x: Float64Array<ArrayBufferLike> = new Float64Array(N);
   let wts = obs.map(() => 1);
   for (let it = 0; it < 5; it++) {
@@ -875,7 +885,7 @@ async function bundle(feats: (Feat | null)[], sens: M3[], norm: number, matcher:
       }
     };
     obs.forEach((o, k) => {
-      const wt = wts[k] / 0.15 ** 2;
+      const wt = wts[k] * o.wt;
       // x = [tx, ty, a, b]; düzeltilmiş nokta = g + t + a*d + b*J*d, J*d = [-dy, dx]
       add([[o.i, [1, 0, o.di[0], -o.di[1]]], [o.j, [-1, 0, -o.dj[0], o.dj[1]]]], o.r[0], wt);
       add([[o.i, [0, 1, o.di[1], o.di[0]]], [o.j, [0, -1, -o.dj[1], -o.dj[0]]]], o.r[1], wt);

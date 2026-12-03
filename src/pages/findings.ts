@@ -37,7 +37,7 @@ export async function renderFindings(root: HTMLElement) {
   root.innerHTML = `
   <section class="intro">
     <h1>Haritalama için hangi donanım gerekli?</h1>
-    <p>SUAS 2027 ve TEKNOFEST 2027 için: bir drone'un çektiği 176 gerçek fotoğrafı 3 GPS türü × 6 yöntemle (ve GPS'siz 4 yöntemle) birleştirip harita yapıyoruz.
+    <p>SUAS 2027 ve TEKNOFEST 2027 için: bir drone'un dik açıyla çektiği 166 gerçek fotoğrafı 3 GPS türü × 6 yöntemle (ve GPS'siz 4 yöntemle) birleştirip harita yapıyoruz.
     Her haritada üç şeyi ölçüyoruz: fotoğraflar arasındaki dikişler görünüyor mu, harita dünyada doğru yerde mi, haritanın şekli doğru mu. Böylece hangi parçanın (GPS türü, kamera, bilgisayar) neye yaradığını görüyoruz.
     Elimizde gerçek fotoğrafı olmayan durumlar (kamera gövdeye sabit, titreşim, kum zemin) en altta bilgisayar simülasyonuyla deneniyor.
     Altı çizili terimlerin üzerine gelin veya dokunun, açıklaması çıkar.</p>
@@ -67,7 +67,7 @@ export async function renderFindings(root: HTMLElement) {
   ${glossaryBox(['gnss', 'rtk', 'imu', 'gcp', 'eslestirme', 'dikis', 'toplu', 'derin', 'ortusme'])}
   <section class="card">
     <h2>Bütün kombinasyonlar</h2>
-    <p class="muted">Satır: drone'daki GPS. Sütun: fotoğrafların nasıl birleştirildiği. Üstteki düğmeyle hangi ölçütün gösterileceğini seçin. Her hücre aynı 176 fotoğraftan kurulmuş ayrı bir harita.</p>
+    <p class="muted">Satır: drone'daki GPS. Sütun: fotoğrafların nasıl birleştirildiği. Üstteki düğmeyle hangi ölçütün gösterileceğini seçin. Her hücre aynı 166 fotoğraftan kurulmuş ayrı bir harita.</p>
     <div class="seg" id="mxSeg"></div>
     <p class="small" id="mxHelp"></p>
     <div id="matrix"></div>
@@ -98,10 +98,10 @@ export async function renderFindings(root: HTMLElement) {
   <section class="card">
     <h2>Veri ve yöntem</h2>
     <ul class="small">
-      <li><b>Gerçek uçuş:</b> <a href="https://github.com/OpenDroneMap/odm_data_helenenschacht" target="_blank" rel="noopener">OpenDroneMap helenenschacht</a> veri seti (GPL-3.0). Autel EVO II Pro RTK, 50 m irtifa, 20 MP fotoğraf, yaklaşık 5,6 m'de bir çekim; çim, ağaç ve yol. Fotoğraflar 960 px'e küçültüldü.</li>
+      <li><b>Gerçek uçuş:</b> <a href="https://github.com/OpenDroneMap/odm_data_helenenschacht" target="_blank" rel="noopener">OpenDroneMap helenenschacht</a> veri seti (GPL-3.0). Autel EVO II Pro RTK, 50 m irtifa, 20 MP fotoğraf, yaklaşık 5,6 m'de bir çekim; çim, ağaç ve yol. Fotoğraflar 960 px'e küçültüldü. Uçuşun sonundaki 10 eğik (45°) fotoğraf düz haritaya oturmadığı için kullanılmadı; geriye 166 fotoğraf kalıyor.</li>
       <li><b>Kontrol noktası hatası:</b> arazide ölçülmüş 5 noktanın 35 fotoğraftaki konumu, yöntemin ürettiği haritada nereye düşüyor? Kamera modelinden bağımsız, en güvenilir ölçüt.</li>
       <li><b>Sıradan / çift frekanslı GPS:</b> uçuşun RTK konumlarına, zamanla yavaş değişen ~2,5 m (çift frekansta ~1 m) hata ve yön açısına ~1,5° (~1°) hata eklendi. Bütün senaryolar aynı hata dizisini kullanır.</li>
-      <li><b>Dikiş hatası:</b> örtüşen 891 fotoğraf çiftinde (744'ü yan şeritlerden) SIFT ile bulunmuş güvenilir ortak noktalar, yöntemin haritasında iki fotoğraftan iki ayrı yere düşüyor mu? Bu noktaları hiçbir yöntem kullanmıyor; yalnızca ölçüm için. Çift başına medyan, bütün çiftlerin ortalaması.</li>
+      <li><b>Dikiş hatası:</b> örtüşen 868 fotoğraf çiftinde (730'u yan şeritlerden) SIFT ile bulunmuş güvenilir ortak noktalar, yöntemin haritasında iki fotoğraftan iki ayrı yere düşüyor mu? Bu noktaları hiçbir yöntem kullanmıyor; yalnızca ölçüm için. Çift başına medyan, bütün çiftlerin ortalaması.</li>
       <li><b>Şekil hatası:</b> kontrol noktası hatası, bütün haritanın ortak kayması çıkarıldıktan sonra. Harita kendi içinde ne kadar doğru, onu gösterir.</li>
       <li><b>Toplu hizalama:</b> uçuş bittikten sonra, sensörün söylediği konuma göre birbirine 40 m'den yakın bütün fotoğraf çiftleri ORB ile eşleştirilir; her fotoğrafa bir kayma, dönüş ve ölçek düzeltmesi bulunur (en küçük kareler). GPS yalnızca genel konumu sabitler. OpenDroneMap gibi tam fotogrametri bunun daha kapsamlı halidir (3B arazi, kamera kalibrasyonu).</li>
       <li><b>Derin öğrenme:</b> SuperPoint/DISK + LightGlue, <a href="https://github.com/fabio-sim/LightGlue-ONNX" target="_blank" rel="noopener">LightGlue-ONNX</a> modelleriyle tarayıcıda (ONNX Runtime, WebAssembly, 4 iş parçacığı) çalıştı. SuperPoint ağırlıkları yalnızca ticari olmayan kullanıma açık; ürün için DISK (Apache-2.0) veya kendi eğitilmiş modeliniz gerekir. GPU'da (ör. Jetson, TensorRT) çok daha hızlı çalışır; bunu ölçmedik.</li>
@@ -112,23 +112,24 @@ export async function renderFindings(root: HTMLElement) {
   if (real.length) { matrix(root, M); accuracy(root, get); maps(root, get); matching(root, get, M, real); }
 }
 
-/** Yarışma bakışıyla en iyi RTK'sız seçenek: dikiş hatası en düşük olan (sıradan GPS satırından). */
-function bestNoRtk(M: MF): { label: string; m: Metrics } | null {
-  let best: { label: string; m: Metrics } | null = null;
-  for (const c of COLS) {
-    const m = M(...cell(GRADES[2], c));
-    if (m && Number.isFinite(m.seamErr) && (!best || m.seamErr! < best.m.seamErr!)) best = { label: `${GRADES[2][0]} + ${c[0].replace('GPS + ', '')}`.replace('Sıradan GPS + Yalnız GPS', 'Sıradan GPS'), m };
+/** RTK'sız satırlardaki (çift frekanslı, sıradan GPS) en iyi kombinasyon: f en düşük olan. */
+function bestNoRtk(M: MF, f: (m: Metrics) => number | undefined): { label: string; m: Metrics; v: number } | null {
+  let best: { label: string; m: Metrics; v: number } | null = null;
+  for (const g of GRADES.slice(1)) for (const c of COLS) {
+    const m = M(...cell(g, c)); const v = m ? f(m) ?? NaN : NaN;
+    if (Number.isFinite(v) && (!best || v < best.v)) best = { label: c[2] === 'gnss_imu' ? g[0] : `${g[0]} + ${c[0].replace('GPS + ', '')}`, m: m!, v };
   }
   return best;
 }
 
 function kpis(M: MF): string {
-  const rtk = M('gercek-960', 'gnss_imu'), std = M('gercek-960-gnss', 'gnss_imu'), stdT = M('gercek-960-gnss', 'toplu');
+  const rtk = M('gercek-960', 'gnss_imu'), std = M('gercek-960-gnss', 'gnss_imu');
   const orb = M('gercek-960', 'orb'), sp = M('gercek-960', 'sp_lg');
   const items: Stat[] = [];
-  if (stdT && Number.isFinite(stdT.seamErr)) items.push({ value: m1(stdT.seamErr, 2), label: `${term('dikis', 'Dikiş hatası')}, sıradan GPS + ${term('toplu', 'toplu hizalama')}`, note: `Yalnız sıradan GPS: ${m1(std?.seamErr, 2)}. RTK GPS: ${m1(rtk?.seamErr, 2)}.`, badge: badge(judge('seam', stdT.seamErr!)) });
+  const bs = bestNoRtk(M, (m) => m.seamErr), br = bestNoRtk(M, (m) => m.relErr);
+  if (bs) items.push({ value: m1(bs.v, 2), label: `${term('dikis', 'Dikiş hatası')}, RTK'sız en iyi: ${esc(bs.label)}`, note: `RTK GPS: ${m1(rtk?.seamErr, 2)}. Yalnız sıradan GPS: ${m1(std?.seamErr, 2)}.`, badge: badge(judge('seam', bs.v)) });
+  if (br) items.push({ value: m1(br.v, 2), label: `Şekil hatası (kayma çıkarılınca), RTK'sız en iyi: ${esc(br.label)}`, note: 'TEKNOFEST hedef bulma ve yük bırakma için önemli olan bu.', badge: badge(judge('mapErr', br.v)) });
   if (std) items.push({ value: m1(std.gcpErr), label: `Konum hatası, sıradan ${term('gnss', 'GPS')} ile`, note: `${term('rtk', 'RTK GPS')} ile ${m1(rtk?.gcpErr, 2)}. Harita bütünüyle bu kadar kayık; yarışmalarda doğrudan puanlanmıyor.`, badge: badge(judge('mapErr', std.gcpErr!)) });
-  if (stdT && Number.isFinite(stdT.relErr)) items.push({ value: m1(stdT.relErr, 2), label: 'Şekil hatası (kayma çıkarılınca), sıradan GPS + toplu hizalama', note: 'TEKNOFEST hedef bulma ve yük bırakma için önemli olan bu.', badge: badge(judge('mapErr', stdT.relErr!)) });
   const best = sp && Number.isFinite(sp.driftPer100) ? sp : orb;
   if (best) items.push({ value: m1(best.driftPer100, 0), label: `GPS olmadan 100 m'de ${term('sapma', 'sapma')}, en iyi yöntemle (${esc(name(best === sp ? 'sp_lg' : 'orb'))})`,
     note: orb && best !== orb ? `Klasik yöntemle (ORB) ${m1(orb.driftPer100, 0)}` : '', badge: badge(judge('drift', best.driftPer100!)) });
@@ -138,16 +139,22 @@ function kpis(M: MF): string {
 /** En üstteki kısa cevap: verilerden üretilir, her madde iyi/kötü etiketli. */
 function summary(M: MF): string {
   const rtk = M('gercek-960', 'gnss_imu'), std = M('gercek-960-gnss', 'gnss_imu'), cift = M('gercek-960-cift', 'gnss_imu');
-  const stdT = M('gercek-960-gnss', 'toplu');
+  const stdT = M('gercek-960-gnss', 'toplu'), ciftT = M('gercek-960-cift', 'toplu');
   const orb = M('gercek-960', 'orb'), sp = M('gercek-960', 'sp_lg');
   const li: string[] = [];
-  const best = bestNoRtk(M);
-  if (best && rtk) li.push(`${badge(judge('seam', best.m.seamErr!))} <b>SUAS haritası için RTK şart değil.</b> Hakem dikişlere ve eksiksizliğe bakıyor. ${esc(best.label)} ile dikiş hatası ${m1(best.m.seamErr, 2)}; RTK GPS'in tek başına verdiği ${m1(rtk.seamErr, 2)}${best.m.seamErr! <= rtk.seamErr! ? "'den bile iyi" : ''}.`);
-  if (stdT && std) li.push(`${badge(judge('mapErr', stdT.relErr!))} <b>TEKNOFEST hedef bulma için de RTK şart değil.</b> Sıradan GPS'le harita bütünüyle ${m1(std.gcpErr, 1)} kayık, ama kayma çıkarılınca şekil hatası ${m1(stdT.relErr, 2)}. Hedef ve yük bırakma aynı GPS ile birkaç dakika içinde yapıldığı için kayma büyük ölçüde birbirini götürür.`);
-  if (rtk && std) li.push(`${badge(judge('mapErr', std.gcpErr!))} <b>Haritanın dünyadaki yeri</b> GPS'e bağlı: sıradan GPS ${m1(std.gcpErr, 1)}${cift ? `, çift frekanslı ${m1(cift.gcpErr, 1)}` : ''}, RTK ${m1(rtk.gcpErr, 1)}. Fotoğraf eşleştirme bunu düzeltemez. Yalnızca haritadan dünya koordinatı okunacaksa (ör. yürüyüşçünün konumu) önemli.`);
+  const bs = bestNoRtk(M, (m) => m.seamErr), br = bestNoRtk(M, (m) => m.relErr);
+  if (bs && rtk && Number.isFinite(rtk.seamErr)) {
+    const close = bs.v <= rtk.seamErr! * 1.3;
+    li.push(`${badge(judge('seam', bs.v))} <b>SUAS haritası (dikişler):</b> RTK GPS ${m1(rtk.seamErr, 2)}, RTK'sız en iyisi ${esc(bs.label)} ${m1(bs.v, 2)}${stdT ? `, sıradan GPS + toplu hizalama ${m1(stdT.seamErr, 2)}` : ''}${std ? `, yalnız sıradan GPS ${m1(std.seamErr, 2)}` : ''}. `
+      + (close ? 'RTK\'sız da RTK\'ya yakın dikiş kalitesi mümkün.' : 'RTK dikişte hâlâ açık ara önde; RTK\'sız gidilecekse en azından çift frekanslı GPS ve uçuş sonrası toplu hizalama gerekiyor.'));
+  }
+  if (br && std) li.push(`${badge(judge('mapErr', br.v))} <b>TEKNOFEST hedef bulma (şekil):</b> haritanın toptan kayması çıkarılınca RTK'sız en iyi hata ${m1(br.v, 2)} (${esc(br.label)}). Yük, hedef merkezine 10 m (döner kanat) / 20 m (sabit kanat) içinde ölçülüyor; hedef ve bırakma aynı GPS ile birkaç dakika arayla yapıldığı için GPS'in toptan kayması büyük ölçüde birbirini götürür. Bu görev için RTK şart görünmüyor.`);
+  if (rtk && std) li.push(`${badge(judge('mapErr', std.gcpErr!))} <b>Haritanın dünyadaki yeri</b> yalnızca GPS'e bağlı: sıradan GPS ${m1(std.gcpErr, 1)}${cift ? `, çift frekanslı ${m1(cift.gcpErr, 1)}` : ''}, RTK ${m1(rtk.gcpErr, 1)}. Fotoğraf eşleştirme bunu düzeltemez${stdT ? ` (sıradan GPS + toplu hizalama ${m1(stdT.gcpErr, 1)})` : ''}. Yalnızca haritadan dünya koordinatı okunacaksa (ör. SUAS'ta yürüyüşçünün konumu) önemli.`);
   if (orb) li.push(`${badge(judge('drift', (sp ?? orb).driftPer100!))} <b>GPS kesilirse</b> (Sürü İHA şartnamesi bunu açıkça söylüyor), yalnız fotoğraflarla ilerlemek en iyi yöntemle 100 m'de ~${fmt((sp ?? orb).driftPer100!, 0)} m kayma. Kısa kesintiyi idare eder, GPS'in yerini tutmaz.`);
-  if (stdT) { const tot = stdT.msPerFrame * stdT.frames / 1000; li.push(`${badge({ level: tot < 900 ? 'iyi' : 'orta', text: 'SUAS görev süresi 45 dakika' })} <b>Toplu hizalama</b> 176 fotoğraf için tarayıcıda toplam ~${fmt(tot / 60, 1)} dk sürüyor (dizüstü bilgisayarda benzer). SUAS'ın 45 dakikasına sığar; uçuştan hemen sonra yer istasyonunda çalıştırılabilir.`); }
-  return `<section class="card"><h2>Kısaca</h2><ul class="verdicts">${li.map((x) => { const i = x.indexOf('</span>') + 7; return `<li>${x.slice(0, i)}<span>${x.slice(i).trim()}</span></li>`; }).join('')}</ul></section>`;
+  const T = ciftT ?? stdT;
+  if (T) { const tot = T.msPerFrame * T.frames / 1000; li.push(`${badge({ level: tot < 900 ? 'iyi' : 'orta', text: 'SUAS görev süresi 45 dakika' })} <b>Toplu hizalama</b> ${T.frames} fotoğraf için tarayıcıda toplam ~${fmt(tot / 60, 1)} dk sürüyor. SUAS'ın 45 dakikasına sığar; inişten hemen sonra yer istasyonu bilgisayarında çalıştırılabilir.`); }
+  return `<section class="card"><h2>Kısaca</h2><ul class="verdicts">${li.map((x) => { const i = x.indexOf('</span>') + 7; return `<li>${x.slice(0, i)}<span>${x.slice(i).trim()}</span></li>`; }).join('')}</ul>
+    <p class="small muted">Bu veri ağaçlık, hafif engebeli bir orman yolu: ağaç tepeleri farklı açılardan farklı yere düştüğü için RTK bile ~${m1(rtk?.seamErr, 1)} dikiş hatası veriyor. Açık, düz bir yarışma sahasında bütün sayılar küçülür; yöntemlerin sıralaması büyük ihtimalle aynı kalır.</p></section>`;
 }
 
 /** Bütün kombinasyonlar tablosu: GPS türü × yöntem, seçilebilir ölçüt. */
@@ -156,7 +163,7 @@ function matrix(root: HTMLElement, M: MF) {
     ['Dikiş hatası', "Fotoğrafların birleştiği yerlerde aynı nokta kaç metre ayrı düşüyor. SUAS hakeminin gördüğü bu. Düşük olan iyi.", (m) => m.seamErr ?? NaN, (v) => judge('seam', v), (v) => m1(v, 2)],
     ['Konum hatası', 'Harita dünyada kaç metre kayık (kontrol noktalarında). Düşük olan iyi.', (m) => m.gcpErr ?? NaN, (v) => judge('mapErr', v), (v) => m1(v, 2)],
     ['Şekil hatası', 'Haritanın ortak kayması çıkarılınca kalan hata: harita kendi içinde ne kadar doğru. TEKNOFEST hedef/yük için önemli olan. Düşük olan iyi.', (m) => m.relErr ?? NaN, (v) => judge('mapErr', v), (v) => m1(v, 2)],
-    ['Süre', "Fotoğraf başına işlem süresi (tarayıcıda). Drone 2 sn'de bir fotoğraf çekiyor; altındaysa uçuş sırasında yetişir. Toplu hizalamada toplam süre 176'ya bölündü.", (m) => m.msPerFrame, (v) => judge('speed', v), (v) => (v < 1000 ? `${fmt(v, 0)} ms` : `${fmt(v / 1000, 1)} sn`)],
+    ['Süre', "Fotoğraf başına işlem süresi (tarayıcıda). Drone 2 sn'de bir fotoğraf çekiyor; altındaysa uçuş sırasında yetişir. Toplu hizalamada toplam süre fotoğraf sayısına bölündü.", (m) => m.msPerFrame, (v) => judge('speed', v), (v) => (v < 1000 ? `${fmt(v, 0)} ms` : `${fmt(v / 1000, 1)} sn`)],
   ];
   const host = $('#matrix', root);
   const render = (k: number) => {
@@ -185,7 +192,10 @@ function matrix(root: HTMLElement, M: MF) {
     const s0 = seamStd.find((x) => x.c[2] === 'gnss_imu'), sb = [...seamStd].sort((a, b) => a.v - b.v)[0];
     const seq = seamStd.filter((x) => x.c[3] === 'fuse' || x.c[2] === 'fusion');
     const seqBest = [...seq].sort((a, b) => a.v - b.v)[0];
-    if (s0 && sb) notes.push(`<b>Dikişleri kapatan şey yan şeritleri de eşleştirmek.</b> Sıradan GPS'te dikiş hatası yalnız GPS ile ${m1(s0.v, 2)}${seqBest ? `, ardışık eşleştirmenin en iyisiyle (${esc(seqBest.c[0])}) ${m1(seqBest.v, 2)}` : ''}, ${esc(sb.c[0].toLowerCase())} ile ${m1(sb.v, 2)}. Ardışık eşleştirme yalnızca bir önceki fotoğrafa bakıyor; yan şeritteki komşusuyla arasındaki kayma kalıyor.`);
+    const top = seamStd.find((x) => x.c[2] === 'toplu');
+    if (s0 && top && seqBest) notes.push(top.v < seqBest.v * 0.9
+      ? `<b>Dikişleri kapatan şey yan şeritleri de eşleştirmek.</b> Sıradan GPS'te dikiş hatası yalnız GPS ile ${m1(s0.v, 2)}, ardışık eşleştirmenin en iyisiyle (${esc(seqBest.c[0])}) ${m1(seqBest.v, 2)}, toplu hizalamayla ${m1(top.v, 2)}. Ardışık eşleştirme yalnızca bir önceki fotoğrafa bakıyor; yan şeritteki komşusuyla arasındaki kayma kalıyor.`
+      : `Sıradan GPS'te dikiş hatası yalnız GPS ile ${m1(s0.v, 2)}, ardışık eşleştirmenin en iyisiyle (${esc(seqBest.c[0])}) ${m1(seqBest.v, 2)}, toplu hizalamayla ${m1(top.v, 2)}; en iyisi ${esc(sb.c[0])}.`);
   }
   const absAll = GRADES.map((g, gi) => ({ g, r: row(gi, (m) => m.gcpErr ?? NaN) }));
   const spread = absAll.map(({ g, r }) => r.length ? `${g[0].toLowerCase()} ${m1(Math.min(...r.map((x) => x.v)), 1)}–${m1(Math.max(...r.map((x) => x.v)), 1)}` : '').filter(Boolean);
