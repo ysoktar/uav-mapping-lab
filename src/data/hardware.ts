@@ -9,7 +9,7 @@ export const SLOTS: { id: Slot; name: string; optional: boolean }[] = [
   { id: 'kamera', name: 'Kamera', optional: false },
   { id: 'gimbal', name: 'Gimbal / montaj', optional: false },
   { id: 'imu', name: 'IMU', optional: false },
-  { id: 'gnss', name: 'GNSS', optional: false },
+  { id: 'gnss', name: 'GPS (GNSS)', optional: false },
   { id: 'bilgisayar', name: 'İşlem bilgisayarı', optional: false },
   { id: 'fc', name: 'Uçuş kontrolcüsü', optional: false },
   { id: 'lidar', name: '3B LiDAR', optional: true },

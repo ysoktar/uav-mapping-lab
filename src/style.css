@@ -194,3 +194,8 @@ table.heat td.num { font-variant-numeric: tabular-nums; border-bottom: 2px solid
 table.heat td.hatch { background: repeating-linear-gradient(45deg, var(--surface-2), var(--surface-2) 4px, var(--surface) 4px, var(--surface) 8px); color: var(--text-2); }
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 18px 28px; }
 @media (max-width: 640px) { .two { grid-template-columns: 1fr; } .stat b { font-size: 1.6rem; } }
+.term { text-decoration: underline dotted var(--text-2); text-underline-offset: 3px; cursor: help; }
+.glossary dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px 24px; margin: 0; }
+.glossary dt { font-weight: 600; }
+.glossary dd { margin: 2px 0 0; color: var(--text-2); font-size: .9rem; }
+.glossary dl > div { break-inside: avoid; }

@@ -1,6 +1,9 @@
 import { PACKAGES, PARTS, partById, priceKind, priceRange, Slot, SLOTS } from '../data/hardware';
 import { fmtRange, fmtTl, hwTotals, loadHw, saveHw, warnings } from '../state';
 import { $, $$, esc, fmt } from '../ui/dom';
+import { term } from '../data/glossary';
+
+const SLOT_TERM: Partial<Record<Slot, 'imu' | 'gnss' | 'gimbal'>> = { imu: 'imu', gnss: 'gnss', gimbal: 'gimbal' };
 
 export function renderHardware(root: HTMLElement) {
   const st = loadHw();
@@ -16,7 +19,7 @@ export function renderHardware(root: HTMLElement) {
   <div class="hwgrid">
     <section class="card">
       <h2>Parçalar</h2>
-      ${SLOTS.map((s) => `<label class="row slot"><span>${s.name}</span><select data-slot="${s.id}">${PARTS.filter((p) => p.slot === s.id).map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label><div class="slotinfo small muted" data-info="${s.id}"></div>`).join('')}
+      ${SLOTS.map((s) => `<label class="row slot"><span>${SLOT_TERM[s.id] ? term(SLOT_TERM[s.id]!, s.name) : s.name}</span><select data-slot="${s.id}">${PARTS.filter((p) => p.slot === s.id).map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label><div class="slotinfo small muted" data-info="${s.id}"></div>`).join('')}
     </section>
     <div>
       <section class="card"><h2>Toplam</h2><div class="totals" id="totals"></div><div id="warns"></div></section>

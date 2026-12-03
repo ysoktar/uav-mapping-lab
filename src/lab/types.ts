@@ -10,8 +10,8 @@ export const ALGOS: AlgoInfo[] = [
   { id: 'lk', name: 'Optik akış', kind: 'görsel', desc: 'Lucas–Kanade nokta takibi. Kareler arası dönüş büyükse zorlanır.' },
   { id: 'sp_lg', name: 'SuperPoint + LightGlue', kind: 'derin', desc: 'Derin öğrenme ile nokta bulma ve eşleştirme. Tarayıcıda yavaş (kare başına saniyeler); GPU ister. SuperPoint ağırlıkları ticari kullanıma kapalı.' },
   { id: 'disk_lg', name: 'DISK + LightGlue', kind: 'derin', desc: 'Aynı yaklaşım, ticari kullanıma açık (Apache-2.0) ağırlıklarla. Tarayıcıda yavaş.' },
-  { id: 'gnss_imu', name: 'Sadece GNSS + IMU', kind: 'sensör', desc: 'Görüntü eşleştirme yok; kare, ölçülen konum ve yönelimle zemine yansıtılır.' },
-  { id: 'fusion', name: 'ORB + GNSS', kind: 'füzyon', desc: 'ORB zinciri, GNSS konumuyla düzeltilir (basit Kalman).' },
+  { id: 'gnss_imu', name: 'Sadece GPS + IMU', kind: 'sensör', desc: 'Fotoğraflar eşleştirilmez; her fotoğraf GPS konumu ve eğim sensörünün (IMU) açısıyla haritaya yerleştirilir.' },
+  { id: 'fusion', name: 'ORB + GPS', kind: 'füzyon', desc: 'Fotoğraflar ORB ile birbirine eklenir, kayma GPS konumuyla düzeltilir.' },
 ];
 
 export interface PerFrame { err: number; kp: number; matches: number; inliers: number; precision: number; ms: number; ok: boolean; }
