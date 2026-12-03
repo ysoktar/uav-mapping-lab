@@ -233,3 +233,4 @@ table.matrix td .big { font-size: 1.05rem; font-weight: 600; }
 table.matrix td small { display: block; color: var(--text-2); }
 table.matrix th.rowh { text-align: left; white-space: nowrap; }
 table.matrix th.rowh small { display: block; font-weight: 400; color: var(--text-2); }
+table.results tr.best td { background: color-mix(in srgb, var(--good) 10%, transparent); font-weight: 600; }

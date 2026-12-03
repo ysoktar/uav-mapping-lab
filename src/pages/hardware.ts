@@ -2,6 +2,7 @@ import { PACKAGES, PARTS, partById, priceKind, priceRange, Slot, SLOTS } from '.
 import { fmtRange, fmtTl, hwTotals, loadHw, saveHw, warnings } from '../state';
 import { $, $$, esc, fmt } from '../ui/dom';
 import { term } from '../data/glossary';
+import { advisorCard, bindAdvisor } from './advisor';
 
 const SLOT_TERM: Partial<Record<Slot, 'imu' | 'gnss' | 'gimbal'>> = { imu: 'imu', gnss: 'gnss', gimbal: 'gimbal' };
 
@@ -31,6 +32,7 @@ export function renderHardware(root: HTMLElement) {
       </section>
     </div>
   </div>
+  ${advisorCard()}
   <section class="card">
     <details><summary>Fiyatlar nereden geliyor?</summary>
       <p class="small">Yeşil etiketli fiyatlar satıcı sayfalarından alındı (KDV dahil, 2 Aralık 2026; stok ve fiyat değişebilir). Sarı etiketliler kaba tahmindir ve dolar kuruyla çevrilir, almadan önce kontrol edin. Ağırlık ve güç yaklaşıktır.</p>
@@ -40,6 +42,7 @@ export function renderHardware(root: HTMLElement) {
   </section>`;
 
   const kur = $<HTMLInputElement>('#kur', root);
+  const refreshAdvisor = bindAdvisor(root, () => st);
   const update = () => {
     saveHw(st);
     for (const s of SLOTS) {
@@ -61,6 +64,7 @@ export function renderHardware(root: HTMLElement) {
     const w = warnings(st);
     $('#warns', root).innerHTML = w.length ? `<ul class="warns">${w.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
     camera();
+    refreshAdvisor();
   };
 
   function camera() {
