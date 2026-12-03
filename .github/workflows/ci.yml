@@ -31,7 +31,7 @@ permissions:
 jobs:
   build-bench:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -41,6 +41,13 @@ jobs:
           cache: npm
 
       - run: npm ci
+
+      # Derin öğrenme modelleri (~100 MB) her seferinde indirilmesin
+      - name: ONNX model önbelleği
+        uses: actions/cache@v4
+        with:
+          path: public/models
+          key: onnx-models-${{ hashFiles('scripts/copy-opencv.mjs') }}
 
       - name: Tip denetimi ve derleme
         run: npm run build
@@ -52,7 +59,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: bench/results
-          key: bench-${{ hashFiles('src/sim/**', 'src/lab/worker.ts', 'src/lab/types.ts', 'scripts/bench.mjs', 'public/data/helenenschacht/meta.json', 'bench/scenarios.json', 'package-lock.json') }}
+          key: bench-${{ hashFiles('src/sim/**', 'src/lab/worker.ts', 'src/lab/types.ts', 'src/lab/bench.ts', 'scripts/bench.mjs', 'public/data/helenenschacht/meta.json', 'bench/scenarios.json', 'package-lock.json') }}
           restore-keys: bench-
 
       - name: Playwright tarayıcı önbelleği

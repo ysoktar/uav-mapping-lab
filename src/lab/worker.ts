@@ -29,7 +29,9 @@ self.onmessage = async (ev: MessageEvent<ToWorker>) => {
   }
 };
 
+let rootUrl = '';
 async function init(url: string) {
+  rootUrl = url.replace(/vendor\/opencv\.js.*$/, '');
   importScripts(url);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let g: any = (self as any).cv;
@@ -154,7 +156,7 @@ function makeDetector(algo: AlgoId, nFeatures: number): { det: any; norm: number
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-interface Feat { kp: any; desc: any; pts: Float32Array }
+interface Feat { kp: any; desc: any; pts: Float32Array; dl?: Float32Array }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function detect(det: any, gray: any): Feat {
@@ -244,6 +246,78 @@ function blendTo(E: M3, S: M3, K: number, w: number, h: number): M3 {
   return out;
 }
 
+// ---------------- derin öğrenme eşleştiricileri (ONNX Runtime Web, WASM) ----------------
+// SuperPoint/DISK öznitelik çıkarıcı + LightGlue eşleştirici. Modeller: fabio-sim/LightGlue-ONNX v0.1.0.
+
+const DL: Partial<Record<AlgoId, { model: string; rgb: boolean; dim: number }>> = {
+  sp_lg: { model: 'superpoint', rgb: false, dim: 256 },
+  disk_lg: { model: 'disk', rgb: true, dim: 128 },
+};
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+let ort: any = null;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const dlSessions: Record<string, Promise<{ ext: any; lg: any }>> = {};
+
+function dlSession(model: string) {
+  if (!ort) {
+    importScripts(rootUrl + 'vendor/ort/ort.wasm.min.js');
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ort = (self as any).ort;
+    ort.env.wasm.wasmPaths = rootUrl + 'vendor/ort/';
+    ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
+  }
+  return (dlSessions[model] ??= (async () => {
+    post({ type: 'progress', algo: 'hazırlık', done: 0, total: 1, note: 'Derin öğrenme modeli indiriliyor (~50 MB)' });
+    const load = async (f: string) => ort.InferenceSession.create(new Uint8Array(await (await fetch(rootUrl + 'models/' + f)).arrayBuffer()), { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+    return { ext: await load(model + '.onnx'), lg: await load(model + '_lightglue.onnx') };
+  })());
+}
+
+const toNum = (v: number | bigint) => Number(v);
+
+/** Klasik (OpenCV) veya derin öğrenme öznitelikleri. DL özniteliklerinde kp/desc boş nesnelerdir, veri `dl` alanındadır. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function features(algo: AlgoId, det: { det: any } | null, gray: any, image: () => ImageData): Promise<Feat | null> {
+  const spec = DL[algo];
+  if (!spec) return det ? detect(det.det, gray) : null;
+  const { ext } = await dlSession(spec.model);
+  const img = image(), W = img.width, H = img.height, d = img.data, N = W * H;
+  const x = new Float32Array((spec.rgb ? 3 : 1) * N);
+  for (let i = 0; i < N; i++) {
+    const r = d[4 * i] / 255, g = d[4 * i + 1] / 255, b = d[4 * i + 2] / 255;
+    if (spec.rgb) { x[i] = r; x[N + i] = g; x[2 * N + i] = b; } else x[i] = 0.299 * r + 0.587 * g + 0.114 * b;
+  }
+  const out = await ext.run({ image: new ort.Tensor('float32', x, [1, spec.rgb ? 3 : 1, H, W]) });
+  const kp = out.keypoints.data as ArrayLike<number | bigint>, sc = out.scores.data as Float32Array, ds = out.descriptors.data as Float32Array;
+  const n = sc.length;
+  // en güçlü maxKp nokta (W=960 için 1024; çözünürlükle orantılı)
+  const maxKp = Math.max(256, Math.round(1024 * W / 960));
+  const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => sc[b] - sc[a]).slice(0, maxKp);
+  const pts = new Float32Array(order.length * 2), desc = new Float32Array(order.length * spec.dim);
+  order.forEach((j, k) => { pts[2 * k] = toNum(kp[2 * j]); pts[2 * k + 1] = toNum(kp[2 * j + 1]); desc.set(ds.subarray(j * spec.dim, (j + 1) * spec.dim), k * spec.dim); });
+  const noop = { delete() { /* DL: serbest bırakılacak OpenCV nesnesi yok */ } };
+  return { kp: noop, desc: noop, pts, dl: desc };
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function pairMatch(algo: AlgoId, det: { norm: number } | null, A: Feat, B: Feat, matcher: any, w: number, h: number): Promise<{ src: number[]; dst: number[] }> {
+  const spec = DL[algo];
+  if (!spec) return matchPair(det!.norm, A, B, matcher);
+  const { lg } = await dlSession(spec.model);
+  const s = Math.max(w, h) / 2;
+  const norm = (p: Float32Array) => { const o = new Float32Array(p.length); for (let i = 0; i < p.length; i += 2) { o[i] = (p[i] - w / 2) / s; o[i + 1] = (p[i + 1] - h / 2) / s; } return o; };
+  const na = A.pts.length / 2, nb = B.pts.length / 2;
+  const src: number[] = [], dst: number[] = [];
+  if (na < 8 || nb < 8) return { src, dst };
+  const out = await lg.run({
+    kpts0: new ort.Tensor('float32', norm(A.pts), [1, na, 2]), kpts1: new ort.Tensor('float32', norm(B.pts), [1, nb, 2]),
+    desc0: new ort.Tensor('float32', A.dl!, [1, na, spec.dim]), desc1: new ort.Tensor('float32', B.dl!, [1, nb, spec.dim]),
+  });
+  const m = out.matches0.data as ArrayLike<number | bigint>;
+  for (let i = 0; i < na; i++) { const j = toNum(m[i]); if (j > -1) { src.push(A.pts[2 * i], A.pts[2 * i + 1]); dst.push(B.pts[2 * j], B.pts[2 * j + 1]); } }
+  return { src, dst };
+}
+
 // ---------------- deney koşucuları ----------------
 
 const MOSAIC_SCALE = 0.25;
@@ -283,11 +357,11 @@ async function runSim(c: SimConfig, algos: AlgoId[], vizPair: number) {
         const t0 = performance.now();
         let po: PairOut | null = null;
         let feat: Feat | null = null;
-        if (det) feat = detect(det.det, gray);
+        feat = await features(algo, det, gray, () => matToImageData(rgba));
         if (i > 0) {
           let src: number[], dst: number[], kp: number;
           if (algo === 'lk') { const r = lkPair(prevGray, gray, c.nFeatures); src = r.src; dst = r.dst; kp = r.kp; }
-          else { const r = matchPair(det!.norm, prevFeat!, feat!, matcher); src = r.src; dst = r.dst; kp = feat!.pts.length / 2; }
+          else { const r = await pairMatch(algo, det, prevFeat!, feat!, matcher, fl.intr.w, fl.intr.hgt); src = r.src; dst = r.dst; kp = feat!.pts.length / 2; }
           const h = homography(src, dst);
           po = { H: h.H, kp, matches: src.length / 2, inliers: h.mask.reduce((a, b) => a + (b ? 1 : 0), 0), src, dst, mask: h.mask, ms: 0 };
         } else if (feat) { pf.kp = feat.pts.length / 2; }
@@ -468,11 +542,11 @@ async function runVideo(frames: ImageData[], algos: AlgoId[], nFeatures: number)
       const gray = new cv.Mat(); cv.cvtColor(rgba, gray, cv.COLOR_RGBA2GRAY); rgba.delete();
       const pf: PerFrame = { err: NaN, kp: 0, matches: 0, inliers: 0, precision: NaN, ms: 0, ok: true };
       const t0 = performance.now();
-      const feat = det ? detect(det.det, gray) : null;
+      const feat = await features(algo, det, gray, () => frames[i]);
       if (i > 0) {
         let src: number[], dst: number[], kp: number;
         if (algo === 'lk') { const r = lkPair(prevGray, gray, nFeatures); src = r.src; dst = r.dst; kp = r.kp; }
-        else { const r = matchPair(det!.norm, prevFeat!, feat!, matcher); src = r.src; dst = r.dst; kp = feat!.pts.length / 2; }
+        else { const r = await pairMatch(algo, det, prevFeat!, feat!, matcher, w, h); src = r.src; dst = r.dst; kp = feat!.pts.length / 2; }
         const hh = homography(src, dst);
         pf.ms = performance.now() - t0;
         pf.kp = kp; pf.matches = src.length / 2; pf.inliers = hh.mask.reduce((a, b) => a + (b ? 1 : 0), 0);
@@ -615,14 +689,14 @@ async function runReal(rc: RealConfig, algos: AlgoId[], base: string) {
       const gray = new cv.Mat(); cv.cvtColor(rgba, gray, cv.COLOR_RGBA2GRAY);
       const pf: PerFrame = { err: NaN, kp: 0, matches: 0, inliers: 0, precision: NaN, ms: 0, ok: true };
       const t0 = performance.now();
-      const feat = det ? detect(det.det, gray) : null;
+      const feat = algo === 'gnss_imu' ? null : await features(algo, det, gray, () => img);
       let E: M3;
       if (algo === 'gnss_imu') { E = sens[k]; pf.ms = performance.now() - t0; }
       else if (k === 0) { pf.kp = feat ? feat.pts.length / 2 : 0; pf.ms = performance.now() - t0; E = sens[0]; }
       else {
         let src: number[], dst: number[], kp: number;
         if (algo === 'lk') { const r = lkPair(prevGray, gray, rc.nFeatures); src = r.src; dst = r.dst; kp = r.kp; }
-        else { const r = matchPair(det!.norm, prevFeat!, feat!, matcher); src = r.src; dst = r.dst; kp = feat!.pts.length / 2; }
+        else { const r = await pairMatch(algo, det, prevFeat!, feat!, matcher, w, h); src = r.src; dst = r.dst; kp = feat!.pts.length / 2; }
         const hh = homography(src, dst);
         pf.ms = performance.now() - t0;
         pf.kp = kp; pf.matches = src.length / 2; pf.inliers = hh.mask.reduce((a, b) => a + (b ? 1 : 0), 0);
@@ -671,7 +745,8 @@ async function runReal(rc: RealConfig, algos: AlgoId[], base: string) {
     const longSegs = segs.filter(([, l]) => l >= 20);
     const expected = overlaps.slice(1).filter(Boolean).length;
     const errs = per.map((p) => p.err);
-    const gErr = gcps.filter((g) => g.k >= 0).map((g) => { const [u, v] = apply(est[g.k], g.x, g.y); return Math.hypot(u - g.east, v + g.north); });
+    const gObs = gcps.filter((g) => g.k >= 0).map((g) => { const e = apply(est[g.k], g.x, g.y); return { id: g.id, err: Math.hypot(e[0] - g.east, e[1] + g.north), est: toMos(e), truth: toMos([g.east, -g.north]) }; });
+    const gErr = gObs.map((g) => g.err);
     const pairs = per.slice(1);
     const totM = pairs.reduce((a, p) => a + p.matches, 0), totI = pairs.reduce((a, p) => a + p.inliers, 0);
     const metrics: Metrics = {
@@ -684,7 +759,7 @@ async function runReal(rc: RealConfig, algos: AlgoId[], base: string) {
       driftPer100: longSegs.length ? 100 * longSegs.reduce((a, s) => a + s[0], 0) / longSegs.reduce((a, s) => a + s[1], 0) : NaN, gcpErr: Math.sqrt(mean(gErr.map((e) => e * e))),
     };
     const result: RunResult = { algo, config: null, real: rc, metrics, perFrame: per, mosaic: matToImageData(mosaic), mosaicScale: sc,
-      truthPath: truthC.map(toMos), estPath: est.map((e) => toMos(center(e))), matchViz: viz };
+      truthPath: truthC.map(toMos), estPath: est.map((e) => toMos(center(e))), matchViz: viz, gcp: gObs };
     mosaic.delete();
     post({ type: 'result', result });
   }

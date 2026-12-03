@@ -176,3 +176,21 @@ table.results td, table.results th { white-space: nowrap; }
 .hwgrid { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); }
 .totals div b { font-size: 1rem; }
 @media (max-width: 760px) { .defs { grid-template-columns: 1fr; } .defs dd { margin-bottom: 8px; } }
+
+/* Bulgular: özet kutuları, harita görünümü, ısı tablosu */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 0 0 18px; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
+.stat b { font-size: 2rem; line-height: 1.15; font-weight: 650; letter-spacing: -.01em; }
+.stat span { color: var(--text); font-size: .9rem; }
+.stat small { color: var(--text-2); font-size: .78rem; }
+.mapbox { position: relative; background: #1b1b1b; border-radius: 10px; overflow: hidden; }
+.mapsvg { display: block; width: 100%; height: auto; max-height: 640px; }
+.maplegend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .8rem; color: var(--text-2); margin: 8px 0 0; }
+.maplegend i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: 3px; margin-right: 6px; }
+.maplegend i.ring { width: 10px; height: 10px; border: 2px solid var(--text-2); border-radius: 50%; background: none; vertical-align: -1px; }
+.mapmeta { display: flex; gap: 20px; flex-wrap: wrap; margin: 6px 0 10px; font-size: .9rem; }
+.mapmeta b { font-variant-numeric: tabular-nums; }
+table.heat td.num { font-variant-numeric: tabular-nums; border-bottom: 2px solid var(--surface); }
+table.heat td.hatch { background: repeating-linear-gradient(45deg, var(--surface-2), var(--surface-2) 4px, var(--surface) 4px, var(--surface) 8px); color: var(--text-2); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 18px 28px; }
+@media (max-width: 640px) { .two { grid-template-columns: 1fr; } .stat b { font-size: 1.6rem; } }
