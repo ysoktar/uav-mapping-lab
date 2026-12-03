@@ -222,3 +222,14 @@ td.v-kotu { background: color-mix(in srgb, var(--bad) 9%, transparent); }
 .verdicts { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
 .verdicts li { display: grid; grid-template-columns: 112px 1fr; gap: 10px; align-items: baseline; }
 .verdicts .badge { justify-self: start; }
+.compgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+.compgrid article { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: var(--surface-2); }
+.compgrid h3 { margin: 0; }
+.compgrid h4 { margin: 10px 0 2px; font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; color: var(--text-2); }
+.compgrid ul { margin: 0; padding-left: 18px; }
+.compgrid .meaning { border-left: 3px solid var(--s4); padding: 6px 10px; background: var(--surface); border-radius: 6px; font-size: .9rem; }
+table.matrix td { vertical-align: top; min-width: 110px; }
+table.matrix td .big { font-size: 1.05rem; font-weight: 600; }
+table.matrix td small { display: block; color: var(--text-2); }
+table.matrix th.rowh { text-align: left; white-space: nowrap; }
+table.matrix th.rowh small { display: block; font-weight: 400; color: var(--text-2); }

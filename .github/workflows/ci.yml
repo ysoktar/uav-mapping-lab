@@ -31,7 +31,7 @@ permissions:
 jobs:
   build-bench:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
 
@@ -59,7 +59,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: bench/results
-          key: bench-${{ hashFiles('src/sim/**', 'src/lab/worker.ts', 'src/lab/types.ts', 'src/lab/bench.ts', 'scripts/bench.mjs', 'public/data/helenenschacht/meta.json', 'bench/scenarios.json', 'package-lock.json') }}
+          key: bench-${{ hashFiles('src/sim/**', 'src/lab/worker.ts', 'src/lab/types.ts', 'src/lab/bench.ts', 'scripts/bench.mjs', 'public/data/helenenschacht/meta.json', 'public/data/helenenschacht/seams.json', 'bench/scenarios.json', 'package-lock.json') }}
           restore-keys: bench-
 
       - name: Playwright tarayıcı önbelleği

@@ -1,6 +1,6 @@
 import type { SimConfig } from '../sim/flight';
 
-export type AlgoId = 'orb' | 'akaze' | 'lk' | 'sp_lg' | 'disk_lg' | 'gnss_imu' | 'fusion';
+export type AlgoId = 'orb' | 'akaze' | 'lk' | 'sp_lg' | 'disk_lg' | 'gnss_imu' | 'fusion' | 'toplu';
 
 export interface AlgoInfo { id: AlgoId; name: string; kind: 'görsel' | 'derin' | 'sensör' | 'füzyon'; desc: string; }
 
@@ -12,6 +12,7 @@ export const ALGOS: AlgoInfo[] = [
   { id: 'disk_lg', name: 'DISK + LightGlue', kind: 'derin', desc: 'Aynı yaklaşım, ticari kullanıma açık (Apache-2.0) ağırlıklarla. Tarayıcıda yavaş.' },
   { id: 'gnss_imu', name: 'Sadece GPS + IMU', kind: 'sensör', desc: 'Fotoğraflar eşleştirilmez; her fotoğraf GPS konumu ve eğim sensörünün (IMU) açısıyla haritaya yerleştirilir.' },
   { id: 'fusion', name: 'ORB + GPS', kind: 'füzyon', desc: 'Fotoğraflar ORB ile birbirine eklenir, kayma GPS konumuyla düzeltilir.' },
+  { id: 'toplu', name: 'Toplu hizalama (uçuş sonrası)', kind: 'füzyon', desc: 'Uçuş bitince bütün fotoğraflar birlikte hizalanır: yan şeritlerdeki örtüşmeler de kullanılır, GPS yalnızca genel konumu sabitler. Uçuş sırasında değil, inişten sonra birkaç dakikada çalışır.' },
 ];
 
 export interface PerFrame { err: number; kp: number; matches: number; inliers: number; precision: number; ms: number; ok: boolean; }
@@ -41,7 +42,10 @@ export interface Metrics {
   gcpErr?: number;        // m, gerçek veri: arazide ölçülmüş yer kontrol noktalarında harita hatası (RMSE)
   stepErr?: number;
   matchRate?: number;     // gerçek veri: gerçekte örtüşen ardışık karelerden eşleştirilebilenlerin oranı
-  driftPer100?: number;   // m, gerçek veri: kesintisiz görsel zincirde 100 m yol başına biriken sapma       // m, gerçek veri: tek adımlık (RTK'dan başlatılmış) konum hatasının medyanı
+  driftPer100?: number;
+  seamErr?: number;       // m, gerçek veri: örtüşen fotoğraf çiftlerinde aynı noktanın haritada iki ayrı yere düşme mesafesi (çift medyanlarının ortalaması)
+  seamP90?: number;       // m, en kötü %10 dikiş
+  relErr?: number;        // m, kontrol noktası hatası, haritanın toptan kayması çıkarıldıktan sonra (şekil doğruluğu)   // m, gerçek veri: kesintisiz görsel zincirde 100 m yol başına biriken sapma       // m, gerçek veri: tek adımlık (RTK'dan başlatılmış) konum hatasının medyanı
 }
 
 export interface MatchViz {
@@ -56,6 +60,7 @@ export interface RealConfig {
   dataset: 'helenenschacht'; width: number; step: number; nFeatures: number;
   gnssSigma: number;   // 0: kayıttaki RTK konumu; >0: RTK'ya yapay standart GNSS hatası eklenir (m)
   imuSigmaDeg: number; // 0: kayıttaki gimbal açısı; >0: yön açısına hata eklenir
+  fuse?: boolean;      // görsel yöntemler GPS ile birleştirilir (füzyon)
 }
 export const defaultReal: RealConfig = { dataset: 'helenenschacht', width: 960, step: 1, nFeatures: 3000, gnssSigma: 0, imuSigmaDeg: 0 };
 

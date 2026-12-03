@@ -150,6 +150,7 @@ interface PairOut { H: M3 | null; kp: number; matches: number; inliers: number; 
 function makeDetector(algo: AlgoId, nFeatures: number): { det: any; norm: number } | null {
   switch (algo) {
     case 'orb': case 'fusion': return { det: new cv.ORB(nFeatures), norm: cv.NORM_HAMMING };
+    case 'toplu': return { det: new cv.ORB(Math.min(nFeatures, 1500)), norm: cv.NORM_HAMMING }; // çok çift eşleştirildiği için daha az nokta
     case 'akaze': { const d = new cv.AKAZE(); return { det: d, norm: cv.NORM_HAMMING }; }
     default: return null;
   }
@@ -329,7 +330,7 @@ async function runSim(c: SimConfig, algos: AlgoId[], vizPair: number) {
   const sensors = sensorPoses(c, fl);
   const n = fl.frames.length;
   const pair = Math.max(1, Math.min(n - 1, vizPair || Math.floor(n / 4)));
-  for (const algo of algos) {
+  for (const algo of algos.filter((a) => a !== 'toplu')) { // toplu hizalama yalnızca gerçek veride
     const rnd = mulberry32(c.seed * 1000 + 3); // her algoritma aynı gürültüyü görür
     const mosaic = new cv.Mat(Math.round(MAP_H * MOSAIC_SCALE), Math.round(MAP_W * MOSAIC_SCALE), cv.CV_8UC4, new cv.Scalar(0, 0, 0, 0));
     const est: (M3 | null)[] = [];
@@ -528,7 +529,7 @@ async function runVideo(frames: ImageData[], algos: AlgoId[], nFeatures: number)
   if (n < 2) throw new Error('En az 2 kare gerekli');
   const w = frames[0].width, h = frames[0].height;
   for (const algo of algos) {
-    if (algo === 'gnss_imu' || algo === 'fusion') continue; // videoda sensör verisi yok
+    if (algo === 'gnss_imu' || algo === 'fusion' || algo === 'toplu') continue; // videoda sensör verisi yok
     const det = makeDetector(algo, nFeatures);
     const matcher = det ? new cv.BFMatcher(det.norm, false) : null;
     const est: M3[] = [[1, 0, 0, 0, 1, 0, 0, 0, 1]];
@@ -601,7 +602,9 @@ async function runVideo(frames: ImageData[], algos: AlgoId[], nFeatures: number)
 interface RealFrame { file: string; east: number; north: number; relAlt: number; gimbalYaw: number; gimbalPitch: number }
 interface RealGcp { frame: number; id: string; x: number; y: number; east: number; north: number }
 interface RealMeta { title: string; width: number; focalPx: number; frames: RealFrame[]; gcps: RealGcp[] }
-let realCache: { base: string; meta: RealMeta; blobs: Blob[] } | null = null;
+/** Bağımsız (SIFT) ortak noktalar: yalnızca dikiş kalitesini ölçmek için, yöntemler kullanmaz. */
+interface Seams { width: number; pairs: [number, number, number[]][] }
+let realCache: { base: string; meta: RealMeta; blobs: Blob[]; seams: Seams | null } | null = null;
 
 async function loadRealBlobs(base: string) {
   if (realCache?.base === base) return realCache;
@@ -611,7 +614,8 @@ async function loadRealBlobs(base: string) {
     blobs.push(await (await fetch(base + meta.frames[i].file)).blob());
     if (i % 8 === 0) post({ type: 'progress', algo: 'hazırlık', done: i + 1, total: meta.frames.length, note: 'Fotoğraflar indiriliyor' });
   }
-  realCache = { base, meta, blobs };
+  const sr = await fetch(base + 'seams.json').catch(() => null);
+  realCache = { base, meta, blobs, seams: sr && sr.ok ? await sr.json() : null };
   return realCache;
 }
 
@@ -631,7 +635,7 @@ function realGroundToImage(fr: RealFrame, w: number, h: number, focal: number): 
 }
 
 async function runReal(rc: RealConfig, algos: AlgoId[], base: string) {
-  const { meta, blobs } = await loadRealBlobs(base);
+  const { meta, blobs, seams } = await loadRealBlobs(base);
   const idx = meta.frames.map((_, i) => i).filter((i) => i % rc.step === 0);
   const n = idx.length;
   const first = await decode(blobs[0], rc.width);
@@ -679,6 +683,9 @@ async function runReal(rc: RealConfig, algos: AlgoId[], base: string) {
     let prevGray: unknown = null, prevFeat: Feat | null = null, prevImg: ImageData | null = null;
     let viz: MatchViz | undefined;
     const pair = Math.max(1, Math.floor(n / 4));
+    const batch = algo === 'toplu';
+    const keep: (Feat | null)[] = [];
+    const tBatch = performance.now();
     let kfP = kfR;
     // kesintisiz görsel zincir parçaları: [son hata, yol uzunluğu]
     const segs: [number, number][] = []; let segLen = 0;
@@ -692,6 +699,7 @@ async function runReal(rc: RealConfig, algos: AlgoId[], base: string) {
       const feat = algo === 'gnss_imu' ? null : await features(algo, det, gray, () => img);
       let E: M3;
       if (algo === 'gnss_imu') { E = sens[k]; pf.ms = performance.now() - t0; }
+      else if (batch) { E = sens[k]; pf.kp = feat ? feat.pts.length / 2 : 0; keep.push(feat); }
       else if (k === 0) { pf.kp = feat ? feat.pts.length / 2 : 0; pf.ms = performance.now() - t0; E = sens[0]; }
       else {
         let src: number[], dst: number[], kp: number;
@@ -710,7 +718,7 @@ async function runReal(rc: RealConfig, algos: AlgoId[], base: string) {
           const relInv = inv(rel!);
           E = normalize(mul(est[k - 1], relInv));
           segLen += Math.hypot(truthC[k][0] - truthC[k - 1][0], truthC[k][1] - truthC[k - 1][1]);
-          if (algo === 'fusion') {
+          if (algo === 'fusion' || rc.fuse) {
             kfP += kfQ;
             const K = kfP / (kfP + kfR);
             kfP = (1 - K) * kfP;
@@ -731,15 +739,34 @@ async function runReal(rc: RealConfig, algos: AlgoId[], base: string) {
       const [ex, ey] = center(E);
       pf.err = Math.hypot(ex - truthC[k][0], ey - truthC[k][1]);
       est.push(E); per.push(pf);
-      const M = cv.matFromArray(3, 3, cv.CV_64F, mul(T0, E));
-      cv.warpPerspective(rgba, mosaic, M, mosaic.size(), cv.INTER_LINEAR, cv.BORDER_TRANSPARENT);
-      M.delete(); rgba.delete();
-      freeFeat(prevFeat); prevFeat = feat;
+      if (!batch) {
+        const M = cv.matFromArray(3, 3, cv.CV_64F, mul(T0, E));
+        cv.warpPerspective(rgba, mosaic, M, mosaic.size(), cv.INTER_LINEAR, cv.BORDER_TRANSPARENT);
+        M.delete();
+      }
+      rgba.delete();
+      if (!batch) freeFeat(prevFeat);
+      prevFeat = batch ? null : feat;
       if (prevGray) (prevGray as { delete(): void }).delete();
       prevGray = gray; prevImg = k + 1 === pair ? img : null;
       if (k % 4 === 0 || k === n - 1) { post({ type: 'progress', algo, done: k + 1, total: n }); await new Promise((r) => setTimeout(r, 0)); }
     }
     freeFeat(prevFeat); if (prevGray) (prevGray as { delete(): void }).delete();
+    if (batch) {
+      const fixed = await bundle(keep, est, det!.norm, matcher, w, h, rc, algo);
+      keep.forEach(freeFeat);
+      const msEach = (performance.now() - tBatch) / n;
+      for (let k = 0; k < n; k++) {
+        est[k] = fixed[k];
+        const [ex, ey] = center(est[k]);
+        per[k].err = Math.hypot(ex - truthC[k][0], ey - truthC[k][1]); per[k].ms = msEach;
+        const img = await decode(blobs[idx[k]], rc.width);
+        const rgba = cv.matFromImageData(img);
+        const M = cv.matFromArray(3, 3, cv.CV_64F, mul(T0, est[k]));
+        cv.warpPerspective(rgba, mosaic, M, mosaic.size(), cv.INTER_LINEAR, cv.BORDER_TRANSPARENT);
+        M.delete(); rgba.delete();
+      }
+    }
     det?.det.delete(); matcher?.delete();
     closeSeg(n);
     const longSegs = segs.filter(([, l]) => l >= 20);
@@ -747,6 +774,11 @@ async function runReal(rc: RealConfig, algos: AlgoId[], base: string) {
     const errs = per.map((p) => p.err);
     const gObs = gcps.filter((g) => g.k >= 0).map((g) => { const e = apply(est[g.k], g.x, g.y); return { id: g.id, err: Math.hypot(e[0] - g.east, e[1] + g.north), est: toMos(e), truth: toMos([g.east, -g.north]) }; });
     const gErr = gObs.map((g) => g.err);
+    // şekil doğruluğu: bütün haritanın ortak kayması çıkarılınca kalan hata
+    const gVec = gcps.filter((g) => g.k >= 0).map((g) => { const e = apply(est[g.k], g.x, g.y); return [e[0] - g.east, e[1] + g.north]; });
+    const mx = mean(gVec.map((v) => v[0])), my = mean(gVec.map((v) => v[1]));
+    const relErr = Math.sqrt(mean(gVec.map(([a, b]) => (a - mx) ** 2 + (b - my) ** 2)));
+    const seam = seamError(seams, idx, est, truth, w);
     const pairs = per.slice(1);
     const totM = pairs.reduce((a, p) => a + p.matches, 0), totI = pairs.reduce((a, p) => a + p.inliers, 0);
     const metrics: Metrics = {
@@ -757,11 +789,130 @@ async function runReal(rc: RealConfig, algos: AlgoId[], base: string) {
       failures: per.filter((p) => !p.ok).length, msPerFrame: mean(pairs.map((p) => p.ms)), p95Ms: pct(pairs.map((p) => p.ms), 0.95),
       gsdCm: meta.frames[0].relAlt / focal * 100, pathLength, stepErr: pct(steps, 0.5), matchRate: algo === 'gnss_imu' ? NaN : 1 - per.filter((p) => !p.ok).length / expected,
       driftPer100: longSegs.length ? 100 * longSegs.reduce((a, s) => a + s[0], 0) / longSegs.reduce((a, s) => a + s[1], 0) : NaN, gcpErr: Math.sqrt(mean(gErr.map((e) => e * e))),
+      relErr, seamErr: seam.mean, seamP90: seam.p90,
     };
+    if (batch) { metrics.matchRate = NaN; metrics.stepErr = NaN; metrics.driftPer100 = NaN; metrics.failures = 0; }
     const result: RunResult = { algo, config: null, real: rc, metrics, perFrame: per, mosaic: matToImageData(mosaic), mosaicScale: sc,
       truthPath: truthC.map(toMos), estPath: est.map((e) => toMos(center(e))), matchViz: viz, gcp: gObs };
     mosaic.delete();
     post({ type: 'result', result });
   }
   post({ type: 'done' });
+}
+
+/** Dikiş hatası: bağımsız ortak noktaların iki fotoğraftan haritaya düştüğü yerler arası mesafe (m).
+ *  Yalnızca zemindeki noktalar sayılır: gerçek (RTK) pozlarla da iki fotoğraftan aynı yere (1,5 m içinde) düşen noktalar.
+ *  Ağaç tepesi gibi yüksek noktalar iki farklı açıdan farklı yere düşer; düz bir haritada hiçbir yöntem onları dikişsiz yapamaz. */
+function seamError(seams: Seams | null, idx: number[], est: M3[], truth: M3[], w: number): { mean: number; p90: number } {
+  if (!seams) return { mean: NaN, p90: NaN };
+  const pos = new Map(idx.map((f, k) => [f, k]));
+  const s = w / seams.width;
+  const per: number[] = [];
+  for (const [i, j, pts] of seams.pairs) {
+    const a = pos.get(i), b = pos.get(j);
+    if (a === undefined || b === undefined) continue;
+    const d: number[] = [];
+    for (let q = 0; q < pts.length; q += 4) {
+      const p1 = [pts[q] * s, pts[q + 1] * s] as const, p2 = [pts[q + 2] * s, pts[q + 3] * s] as const;
+      const [t1, u1] = apply(truth[a], ...p1), [t2, u2] = apply(truth[b], ...p2);
+      if (Math.hypot(t1 - t2, u1 - u2) > 1.5) continue;
+      const [x1, y1] = apply(est[a], ...p1), [x2, y2] = apply(est[b], ...p2);
+      d.push(Math.hypot(x1 - x2, y1 - y2));
+    }
+    if (d.length >= 5) per.push(pct(d, 0.5));
+  }
+  return { mean: mean(per), p90: pct(per, 0.9) };
+}
+
+/** Toplu hizalama: her fotoğrafa zeminde küçük bir benzerlik düzeltmesi (kayma, dönüş, ölçek) bulunur.
+ *  Örtüşen çiftlerdeki (yan şeritler dahil) eşleşmeler birbirini tutmalı; GPS konumu çapa.
+ *  Model bilinmeyenlerde doğrusal; aykırı eşleşmeler (ör. farklı açıdan farklı yere düşen ağaç tepeleri)
+ *  yinelemeli olarak ağırlığı düşürülerek ayıklanır (Cauchy ağırlıklı en küçük kareler). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function bundle(feats: (Feat | null)[], sens: M3[], norm: number, matcher: any, w: number, h: number, rc: RealConfig, algo: AlgoId): Promise<M3[]> {
+  const n = sens.length, N = 4 * n;
+  const c = sens.map((E) => apply(E, w / 2, h / 2));
+  // aday çiftler: sensör konumuna göre her fotoğrafın zeminde 30 m içindeki en yakın 8 komşusu (ardışıklar dahil)
+  const set = new Set<number>();
+  for (let i = 0; i < n; i++) {
+    const near = Array.from({ length: n }, (_, j) => j).filter((j) => j !== i)
+      .map((j) => [j, Math.hypot(c[i][0] - c[j][0], c[i][1] - c[j][1])] as [number, number]).filter(([, d]) => d < 30).sort((p, q) => p[1] - q[1]).slice(0, 8);
+    if (i + 1 < n) near.push([i + 1, 0]);
+    for (const [j] of near) set.add(Math.min(i, j) * n + Math.max(i, j));
+  }
+  const cand = [...set].sort((p, q) => p - q).map((k) => [Math.floor(k / n), k % n] as [number, number]);
+  // gözlemler: i, j, di, dj, r (gj - gi)
+  const obs: { i: number; j: number; di: number[]; dj: number[]; r: number[] }[] = [];
+  for (let t = 0; t < cand.length; t++) {
+    const [i, j] = cand[t];
+    const Fa = feats[i], Fb = feats[j];
+    if (Fa && Fb) {
+      const { src, dst } = matchPair(norm, Fa, Fb, matcher);
+      const hh = homography(src, dst);
+      const inl: number[] = [];
+      hh.mask.forEach((m, q) => { if (m) inl.push(q); });
+      if (hh.H && inl.length >= 20 && inl.length >= 0.3 * hh.mask.length && sane(hh.H, w, h)) {
+        const stepQ = Math.max(1, Math.floor(inl.length / 30));
+        for (let u = 0; u < inl.length; u += stepQ) {
+          const q = inl[u];
+          const gi = apply(sens[i], src[2 * q], src[2 * q + 1]), gj = apply(sens[j], dst[2 * q], dst[2 * q + 1]);
+          obs.push({ i, j, di: [gi[0] - c[i][0], gi[1] - c[i][1]], dj: [gj[0] - c[j][0], gj[1] - c[j][1]], r: [gj[0] - gi[0], gj[1] - gi[1]] });
+        }
+      }
+    }
+    if (t % 40 === 0) { post({ type: 'progress', algo, done: t + 1, total: cand.length, note: 'Örtüşen çiftler eşleştiriliyor' }); await new Promise((r) => setTimeout(r, 0)); }
+  }
+  const sigT = Math.max(rc.gnssSigma, 0.05), sigR = Math.max(rc.imuSigmaDeg, 0.5) * deg, sigS = 0.03;
+  const scale = 0.5; // m, Cauchy ölçeği: bundan çok tutarsız eşleşmenin etkisi hızla düşer
+  let x: Float64Array<ArrayBufferLike> = new Float64Array(N);
+  let wts = obs.map(() => 1);
+  for (let it = 0; it < 5; it++) {
+    const A = new Float64Array(N * N), bvec = new Float64Array(N);
+    const add = (terms: [number, number[]][], r: number, wt: number) => {
+      for (const [i, ji] of terms) {
+        for (const [j, jj] of terms) for (let p = 0; p < 4; p++) for (let q = 0; q < 4; q++) A[(4 * i + p) * N + 4 * j + q] += wt * ji[p] * jj[q];
+        for (let p = 0; p < 4; p++) bvec[4 * i + p] += wt * ji[p] * r;
+      }
+    };
+    obs.forEach((o, k) => {
+      const wt = wts[k] / 0.15 ** 2;
+      // x = [tx, ty, a, b]; düzeltilmiş nokta = g + t + a*d + b*J*d, J*d = [-dy, dx]
+      add([[o.i, [1, 0, o.di[0], -o.di[1]]], [o.j, [-1, 0, -o.dj[0], o.dj[1]]]], o.r[0], wt);
+      add([[o.i, [0, 1, o.di[1], o.di[0]]], [o.j, [0, -1, -o.dj[1], -o.dj[0]]]], o.r[1], wt);
+    });
+    for (let i = 0; i < n; i++) {
+      const pri = [1 / sigT ** 2, 1 / sigT ** 2, 1 / sigS ** 2, 1 / sigR ** 2];
+      for (let p = 0; p < 4; p++) A[(4 * i + p) * N + 4 * i + p] += pri[p];
+    }
+    x = cholSolve(A, bvec, N);
+    wts = obs.map((o) => {
+      const xi = x.subarray(4 * o.i, 4 * o.i + 4), xj = x.subarray(4 * o.j, 4 * o.j + 4);
+      const ex = xi[0] + xi[2] * o.di[0] - xi[3] * o.di[1] - (xj[0] + xj[2] * o.dj[0] - xj[3] * o.dj[1]) - o.r[0];
+      const ey = xi[1] + xi[2] * o.di[1] + xi[3] * o.di[0] - (xj[1] + xj[2] * o.dj[1] + xj[3] * o.dj[0]) - o.r[1];
+      return 1 / (1 + (ex * ex + ey * ey) / scale ** 2);
+    });
+  }
+  return sens.map((E, i) => {
+    const [tx, ty, a, b] = [x[4 * i], x[4 * i + 1], x[4 * i + 2], x[4 * i + 3]];
+    // zemin düzeltmesi G(g) = c + (1+a)(g-c) + b*J(g-c) + t, homografiye soldan çarpılır
+    const [cx, cy] = c[i];
+    const G: M3 = [1 + a, -b, cx - (1 + a) * cx + b * cy + tx, b, 1 + a, cy - b * cx - (1 + a) * cy + ty, 0, 0, 1];
+    return normalize(mul(G, E));
+  });
+}
+
+function cholSolve(A: Float64Array, b: Float64Array, n: number): Float64Array {
+  const L = new Float64Array(n * n);
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j <= i; j++) {
+      let s = A[i * n + j];
+      for (let k = 0; k < j; k++) s -= L[i * n + k] * L[j * n + k];
+      L[i * n + j] = i === j ? Math.sqrt(Math.max(s, 1e-12)) : s / L[j * n + j];
+    }
+  }
+  const y = new Float64Array(n);
+  for (let i = 0; i < n; i++) { let s = b[i]; for (let k = 0; k < i; k++) s -= L[i * n + k] * y[k]; y[i] = s / L[i * n + i]; }
+  const x = new Float64Array(n);
+  for (let i = n - 1; i >= 0; i--) { let s = y[i]; for (let k = i + 1; k < n; k++) s -= L[k * n + i] * x[k]; x[i] = s / L[i * n + i]; }
+  return x;
 }

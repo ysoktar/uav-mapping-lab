@@ -18,7 +18,8 @@
         "lk",
         "sp_lg",
         "gnss_imu",
-        "fusion"
+        "fusion",
+        "toplu"
       ],
       "config": {
         "dataset": "helenenschacht",
@@ -30,11 +31,12 @@
     {
       "id": "gercek-960-gnss",
       "group": "gercek",
-      "label": "960 px, standart GNSS (RTK yerine)",
+      "label": "960 px, sıradan GPS (tek frekans, RTK yok)",
       "algos": [
         "orb",
         "gnss_imu",
-        "fusion"
+        "fusion",
+        "toplu"
       ],
       "config": {
         "dataset": "helenenschacht",
@@ -44,6 +46,76 @@
         "imuSigmaDeg": 1.5
       },
       "visual": true
+    },
+    {
+      "id": "gercek-960-fuse",
+      "group": "gercek",
+      "label": "960 px, RTK, her yöntem GPS ile birleştirilmiş",
+      "algos": [
+        "akaze",
+        "lk",
+        "sp_lg"
+      ],
+      "config": {
+        "dataset": "helenenschacht",
+        "width": 960,
+        "step": 1,
+        "fuse": true
+      }
+    },
+    {
+      "id": "gercek-960-cift",
+      "group": "gercek",
+      "label": "960 px, çift frekanslı GPS (RTK yok)",
+      "algos": [
+        "gnss_imu",
+        "fusion",
+        "toplu"
+      ],
+      "config": {
+        "dataset": "helenenschacht",
+        "width": 960,
+        "step": 1,
+        "gnssSigma": 1.0,
+        "imuSigmaDeg": 1.0
+      },
+      "visual": true
+    },
+    {
+      "id": "gercek-960-cift-fuse",
+      "group": "gercek",
+      "label": "960 px, çift frekanslı GPS, her yöntem GPS ile birleştirilmiş",
+      "algos": [
+        "akaze",
+        "lk",
+        "sp_lg"
+      ],
+      "config": {
+        "dataset": "helenenschacht",
+        "width": 960,
+        "step": 1,
+        "gnssSigma": 1.0,
+        "imuSigmaDeg": 1.0,
+        "fuse": true
+      }
+    },
+    {
+      "id": "gercek-960-gnss-fuse",
+      "group": "gercek",
+      "label": "960 px, sıradan GPS, her yöntem GPS ile birleştirilmiş",
+      "algos": [
+        "akaze",
+        "lk",
+        "sp_lg"
+      ],
+      "config": {
+        "dataset": "helenenschacht",
+        "width": 960,
+        "step": 1,
+        "gnssSigma": 2.5,
+        "imuSigmaDeg": 1.5,
+        "fuse": true
+      }
     },
     {
       "id": "gercek-480",

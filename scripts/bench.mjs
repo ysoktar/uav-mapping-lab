@@ -15,7 +15,7 @@ const force = args.includes('--force');
 const only = args.find((a) => a.startsWith('--only='))?.slice(7);
 
 // Sonucu etkileyen dosyalar. Sayfa/arayüz değişiklikleri kıyaslamayı yeniden tetiklemez.
-const ENGINE_INPUTS = ['src/sim', 'src/lab/worker.ts', 'src/lab/types.ts', 'scripts/bench.mjs', 'public/data/helenenschacht/meta.json'];
+const ENGINE_INPUTS = ['src/sim', 'src/lab/worker.ts', 'src/lab/types.ts', 'scripts/bench.mjs', 'public/data/helenenschacht/meta.json', 'public/data/helenenschacht/seams.json'];
 const walk = (p) => statSync(p).isDirectory() ? readdirSync(p).sort().flatMap((f) => walk(join(p, f))) : [p];
 const engineHash = (() => {
   const h = createHash('sha256');
@@ -103,11 +103,11 @@ writeFileSync('bench/results.json', JSON.stringify(bundle, null, 1));
 // GitHub iş özeti (Markdown tablo)
 const f = (v, d = 2, s = 1) => (v == null || !Number.isFinite(v) ? '—' : (v * s).toFixed(d));
 let md = `### Haritalama kıyaslaması\n\nMotor özeti \`${engineHash}\` · ${jobs.length - todo.length} önbellekten, ${todo.length} yeniden çalıştırıldı\n\n`;
-md += '| Senaryo | Yöntem | GCP hatası (m) | Eşleşme (%) | Adım hatası (m) | Sapma/100 m | RMSE (m) | Son sapma (m) | IoU (%) | Eşl. doğruluğu (%) | Takip kaybı | ms/kare | |\n|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|\n';
+md += '| Senaryo | Yöntem | Dikiş (m) | Şekil (m) | GCP hatası (m) | Eşleşme (%) | Adım hatası (m) | Sapma/100 m | RMSE (m) | Son sapma (m) | IoU (%) | Eşl. doğruluğu (%) | Takip kaybı | ms/kare | |\n|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|\n';
 for (const j of jobs) {
   const r = all.find((x) => x.scenario === j.sc.id && x.algo === j.algo);
   const m = r.metrics;
-  md += `| ${j.sc.id} | ${j.algo} | ${f(m.gcpErr)} | ${f(m.matchRate, 0, 100)} | ${f(m.stepErr)} | ${f(m.driftPer100, 1)} | ${f(m.rmseH)} | ${f(m.finalDrift)} | ${f(m.iou, 1, 100)} | ${f(m.matchPrecision, 1, 100)} | ${m.failures} | ${f(m.msPerFrame, 1)} | ${j.fresh ? 'önbellek' : 'yeni'} |\n`;
+  md += `| ${j.sc.id} | ${j.algo} | ${f(m.seamErr)} | ${f(m.relErr)} | ${f(m.gcpErr)} | ${f(m.matchRate, 0, 100)} | ${f(m.stepErr)} | ${f(m.driftPer100, 1)} | ${f(m.rmseH)} | ${f(m.finalDrift)} | ${f(m.iou, 1, 100)} | ${f(m.matchPrecision, 1, 100)} | ${m.failures} | ${f(m.msPerFrame, 1)} | ${j.fresh ? 'önbellek' : 'yeni'} |\n`;
 }
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
 else console.log(md);
