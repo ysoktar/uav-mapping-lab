@@ -21,7 +21,8 @@ export const COMPETITIONS: Competition[] = [
       'Harita ve bir JSON raporu 45 dakikalık görev süresi içinde USB ile teslim edilir. Bu süreye kurulum ve tur uçuşları da dahil.',
     ],
     scored: [
-      'Harita kaliteye göre puanlanıyor. 2026 el kitabı: kapsama, izdüşüm doğruluğu, dikiş kalitesi; en iyisi "Google Maps\'teki profesyonel bir haritadan ayırt edilemeyen". Kayma ölçümü ya da metre cinsinden bir doğruluk sınırı yazmıyor.',
+      'Harita kaliteye göre 0–150 arası kayan puanla değerlendiriliyor (2026 el kitabı 3.5.2). Bakılanlar: kapsama, izdüşüm doğruluğu, dikiş ve "diğer kalite işaretleri". Yüksek kalite (~150): Google Maps\'teki profesyonel haritadan ayırt edilemez. Orta (~75): küçük dikiş hataları, farklı pozlamalar, küçük kapsama boşlukları var ama harita olarak kullanılabilir. Yetersiz: 0 puan. Metre cinsinden bir doğruluk sınırı ya da kontrol noktası ölçümü yok; değerlendirme hakemin gözüyle.',
+      'Teslim: PNG veya JPEG, dosya adında takım adı, görev süresi içinde USB ile; süre dışı teslim 0 puan.',
       'Yük bırakma: yürüyüşçüye 50 ft (≈15 m) içinde, en az 150 ft (≈46 m) yükseklikten.',
       'Hafif uçak daha çok puan alıyor (10 lb ≈ 4,5 kg ve altı tam puan).',
     ],
