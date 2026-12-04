@@ -264,3 +264,12 @@ table.parts select { max-width: 100%; }
 ol.steps a { color: inherit; }
 .totals.row4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 10px; }
 table.parts td:first-child { white-space: nowrap; }
+
+/* Karar sayfası (mühendislik karşılaştırması) */
+.legend svg { width: 14px; height: 14px; margin-right: 5px; vertical-align: -2px; }
+.callout { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); border-radius: 8px; padding: 10px 14px; margin: 12px 0; }
+.big-answer { font-size: 1.15rem; }
+table.matrix td small, table.ev td small { display: block; color: var(--text-2); font-size: .75rem; font-weight: 400; }
+table.matrix .sc { display: inline-block; min-width: 2.6em; padding: 1px 4px; border-radius: 4px; background: color-mix(in srgb, var(--s1) calc(var(--v) * 35%), transparent); }
+table.ev tr.grp td { border-top: 2px solid var(--border); }
+table.req td:first-child { font-weight: 600; white-space: nowrap; }

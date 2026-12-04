@@ -1,0 +1,153 @@
+{
+ "format": "uav-mapping-lab/tradestudy",
+ "methods": {
+  "gps": "Yaln\u0131z GPS + IMU, d\u00fcz zemine izd\u00fc\u015f\u00fcm (u\u00e7u\u015fta canl\u0131)",
+  "toplu": "2B toplu hizalama (u\u00e7u\u015f sonras\u0131)",
+  "sfm_duz": "Fotogrametri (SfM) + tek d\u00fcz zemine ortofoto (k\u00f6t\u00fcmser s\u0131n\u0131r)",
+  "sfm_dsm": "Fotogrametri (SfM) + y\u00fczey modeline ortofoto (iyimser s\u0131n\u0131r; ODM/Metashape bu ikisinin aras\u0131nda)"
+ },
+ "grades": {
+  "rtk": "RTK (\u03c3 0,02 m)",
+  "cift": "\u00c7ift frekansl\u0131 (\u03c3 1 m)",
+  "siradan": "S\u0131radan (\u03c3 2,5 m)"
+ },
+ "datasets": [
+  {
+   "id": "helenenschacht",
+   "title": "Helenenschacht orman yolu",
+   "terrain": "A\u011fa\u00e7l\u0131k, e\u011fimli orman yolu",
+   "platform": "\u00c7ok rotorlu (Autel EVO II Pro RTK)",
+   "gps": "RTK",
+   "source": "https://github.com/OpenDroneMap/odm_data_helenenschacht",
+   "license": "GPL-3.0",
+   "gcp": true,
+   "images": 176,
+   "registered": 166,
+   "pairs": 861,
+   "points": 25383,
+   "aglM": 48.6,
+   "reliefM": 23.1,
+   "gsdCm960": 6.59,
+   "refFitM": 0.125,
+   "sfm": {
+    "extract_s": 34.8,
+    "match_s": 269.9,
+    "map_s": 43.5,
+    "registered": 166,
+    "images": 166,
+    "reproj": 0.514
+   },
+   "imu": {
+    "yawDeg": 1.0,
+    "tiltDeg": 0.3
+   },
+   "results": {
+    "rtk": {
+     "gps": {
+      "seam": 0.817,
+      "seamSd": 0.0203,
+      "seamP90": 1.5176,
+      "shift": 1.0864,
+      "shape": 1.0466,
+      "seamPx": 12.41
+     },
+     "toplu": {
+      "seam": 0.2317,
+      "seamSd": 0.0034,
+      "seamP90": 0.337,
+      "shift": 1.5112,
+      "shape": 1.4552,
+      "secondsPython": 18.1471,
+      "seamPx": 3.52
+     },
+     "sfm_duz": {
+      "seam": 0.4562,
+      "seamSd": 0.0022,
+      "seamP90": 1.0577,
+      "shift": 0.96,
+      "shape": 0.9821,
+      "seamPx": 6.93
+     },
+     "sfm_dsm": {
+      "seam": 0.0255,
+      "seamSd": 0.0,
+      "seamP90": 0.0425,
+      "shift": 0.023,
+      "shape": 0.0054,
+      "seamPx": 0.39
+     }
+    },
+    "cift": {
+     "gps": {
+      "seam": 1.7705,
+      "seamSd": 0.0636,
+      "seamP90": 3.0112,
+      "shift": 1.7669,
+      "shape": 1.6038,
+      "seamPx": 26.88
+     },
+     "toplu": {
+      "seam": 0.1983,
+      "seamSd": 0.0031,
+      "seamP90": 0.2956,
+      "shift": 5.4758,
+      "shape": 5.4194,
+      "secondsPython": 15.8558,
+      "seamPx": 3.01
+     },
+     "sfm_duz": {
+      "seam": 0.4417,
+      "seamSd": 0.1057,
+      "seamP90": 0.9801,
+      "shift": 1.6607,
+      "shape": 1.038,
+      "seamPx": 6.71
+     },
+     "sfm_dsm": {
+      "seam": 0.0255,
+      "seamSd": 0.0001,
+      "seamP90": 0.0425,
+      "shift": 1.1546,
+      "shape": 0.2747,
+      "seamPx": 0.39
+     }
+    },
+    "siradan": {
+     "gps": {
+      "seam": 3.8919,
+      "seamSd": 0.2127,
+      "seamP90": 6.6808,
+      "shift": 3.5026,
+      "shape": 3.0137,
+      "seamPx": 59.1
+     },
+     "toplu": {
+      "seam": 0.176,
+      "seamSd": 0.0026,
+      "seamP90": 0.2651,
+      "shift": 9.0272,
+      "shape": 8.8537,
+      "secondsPython": 17.5602,
+      "seamPx": 2.67
+     },
+     "sfm_duz": {
+      "seam": 0.4704,
+      "seamSd": 0.2143,
+      "seamP90": 0.9669,
+      "shift": 3.2777,
+      "shape": 1.2281,
+      "seamPx": 7.14
+     },
+     "sfm_dsm": {
+      "seam": 0.0254,
+      "seamSd": 0.0002,
+      "seamP90": 0.0423,
+      "shift": 2.8955,
+      "shape": 0.6843,
+      "seamPx": 0.39
+     }
+    }
+   }
+  }
+ ]
+}

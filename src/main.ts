@@ -2,11 +2,13 @@ import './style.css';
 import { renderFindings } from './pages/findings';
 import { renderLab } from './pages/lab';
 import { renderDecide } from './pages/decide';
+import { renderStudy } from './pages/study';
 import { renderNotes } from './pages/notes';
 import { hideTip, showTip } from './ui/charts';
 
 const ROUTES: Record<string, { title: string; render: (el: HTMLElement) => void | Promise<void> }> = {
-  '': { title: 'Karar', render: renderDecide },
+  '': { title: 'Karar', render: renderStudy },
+  parcalar: { title: 'Parçalar', render: renderDecide },
   olcumler: { title: 'Ölçümler', render: renderFindings },
   deney: { title: 'Deney', render: renderLab },
   notlar: { title: 'Notlar', render: renderNotes },
@@ -17,7 +19,7 @@ nav.innerHTML = Object.entries(ROUTES).map(([k, r]) => `<a href="#/${k}" data-r=
 
 function route() {
   let key = location.hash.replace(/^#\/?/, '').split('?')[0];
-  if (key === 'donanim') key = '';
+  if (key === 'donanim') key = 'parcalar';
   if (key === 'karsilastirma') key = 'olcumler';
   const r = ROUTES[key] ?? ROUTES[''];
   nav.querySelectorAll('a').forEach((a) => a.classList.toggle('on', a.dataset.r === (ROUTES[key] ? key : '')));
