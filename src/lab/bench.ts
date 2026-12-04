@@ -8,7 +8,7 @@ import type { AlgoId, FromWorker, Metrics, PerFrame, RealConfig, RunResult } fro
 export interface BenchVisual { image: string; w: number; h: number; truthPath: [number, number][]; estPath: [number, number][]; gcp: NonNullable<RunResult['gcp']> }
 export interface BenchOut { algo: AlgoId; metrics: Metrics; perFrame: PerFrame[]; engine: string; visual?: BenchVisual }
 
-/** Mozaiği saydam WebP olarak kodlar (Karşılaştırma sayfasında gösterilir). */
+/** Mozaiği saydam WebP olarak kodlar (Ölçümler sayfasında gösterilir). */
 function visualOf(r: RunResult): BenchVisual {
   // boş (saydam) kenarları kırp
   const { width: W, height: H, data } = r.mosaic;

@@ -1,10 +1,9 @@
 import { ALGOS, AlgoId, Metrics } from '../lab/types';
 import { ALGO_COLOR, lineChart } from '../ui/charts';
 import { $, $$, esc, fmt } from '../ui/dom';
-import { bindMapTips, dotStrip, mapView, MapVisual, scatter, Stat, statTiles, Zone } from '../ui/viz';
+import { bindMapTips, dotStrip, mapView, MapVisual, scatter, Zone } from '../ui/viz';
 import { badge, judge, legendCard } from '../data/verdict';
 import { glossaryBox, term } from '../data/glossary';
-import { competitionCard } from '../data/competitions';
 
 interface Row { scenario: string; algo: AlgoId; metrics: Metrics; errPerFrame?: (number | null)[]; visual?: MapVisual | null }
 interface Bundle { generatedAt: string; commit: string | null; scenarios: { id: string; label: string; group?: string; config: Record<string, unknown> }[]; results: Row[] }
@@ -36,11 +35,9 @@ const cell = (g: [string, string, string, string], c: (typeof COLS)[number]) => 
 export async function renderFindings(root: HTMLElement) {
   root.innerHTML = `
   <section class="intro">
-    <h1>Karşılaştırma: donanım × yöntem</h1>
-    <p>SUAS 2027 alan haritası için: bir drone'un dik açıyla çektiği 166 gerçek fotoğrafı 3 GPS türü × 6 yöntemle birleştirip harita yapıyoruz. Kendi donanımınız için kısa cevap <a href="#/">Donanım seç</a> sayfasında; burada bütün kombinasyonlar ve ayrıntılar var.
-    Her haritada üç şeyi ölçüyoruz: fotoğraflar arasındaki dikişler görünüyor mu (hakemin gördüğü), harita dünyada doğru yerde mi, haritanın şekli doğru mu.
-    Elimizde gerçek fotoğrafı olmayan durumlar (kamera gövdeye sabit, titreşim, kum zemin) en altta bilgisayar simülasyonuyla deneniyor.
-    Altı çizili terimlerin üzerine gelin veya dokunun, açıklaması çıkar.</p>
+    <h1>Ölçümler</h1>
+    <p>Karar sayfasındaki sayılar buradan geliyor. Gerçek bir drone uçuşunun dik açıyla çekilmiş 166 fotoğrafını 3 GPS türü × 6 yöntemle haritaya çevirdik; her haritada fotoğrafların birleştiği yerlerde aynı noktanın kaç metre ayrı düştüğünü (<b>dikiş hatası</b>, SUAS hakeminin gördüğü), haritanın dünyada ne kadar kaydığını ve şeklinin ne kadar doğru olduğunu ölçtük.
+    Gerçek verisi olmayan durumlar (kamera gövdeye sabit, titreşim, kum zemin) en altta simülasyonla. Altı çizili terimlerin üzerine gelin veya dokunun, açıklaması çıkar.</p>
   </section>
   <div id="body"><p class="muted">Yükleniyor…</p></div>`;
   const body = $('#body', root);
@@ -60,9 +57,6 @@ export async function renderFindings(root: HTMLElement) {
   const stamp = `GitHub Actions ile üretildi · ${new Date(b.generatedAt).toLocaleDateString('tr-TR')}${b.commit ? ` · ${esc(b.commit.slice(0, 7))}` : ''}`;
 
   body.innerHTML = (real.length ? `
-  ${summary(M)}
-  ${competitionCard()}
-  ${kpis(M)}
   ${legendCard(['seam', 'mapErr', 'drift', 'match', 'speed'])}
   ${glossaryBox(['gnss', 'rtk', 'imu', 'gcp', 'eslestirme', 'dikis', 'toplu', 'derin', 'ortusme'])}
   <section class="card">
@@ -112,49 +106,8 @@ export async function renderFindings(root: HTMLElement) {
   if (real.length) { matrix(root, M); accuracy(root, get); maps(root, get); matching(root, get, M, real); }
 }
 
-/** RTK'sız satırlardaki (çift frekanslı, sıradan GPS) en iyi kombinasyon: f en düşük olan. */
-function bestNoRtk(M: MF, f: (m: Metrics) => number | undefined): { label: string; m: Metrics; v: number } | null {
-  let best: { label: string; m: Metrics; v: number } | null = null;
-  for (const g of GRADES.slice(1)) for (const c of COLS) {
-    const m = M(...cell(g, c)); const v = m ? f(m) ?? NaN : NaN;
-    if (Number.isFinite(v) && (!best || v < best.v)) best = { label: c[2] === 'gnss_imu' ? g[0] : `${g[0]} + ${c[0].replace('GPS + ', '')}`, m: m!, v };
-  }
-  return best;
-}
 
-function kpis(M: MF): string {
-  const rtk = M('gercek-960', 'gnss_imu'), std = M('gercek-960-gnss', 'gnss_imu');
-  const orb = M('gercek-960', 'orb'), sp = M('gercek-960', 'sp_lg');
-  const items: Stat[] = [];
-  const bs = bestNoRtk(M, (m) => m.seamErr), br = bestNoRtk(M, (m) => m.relErr);
-  if (bs) items.push({ value: m1(bs.v, 2), label: `${term('dikis', 'Dikiş hatası')}, RTK'sız en iyi: ${esc(bs.label)}`, note: `RTK GPS: ${m1(rtk?.seamErr, 2)}. Yalnız sıradan GPS: ${m1(std?.seamErr, 2)}.`, badge: badge(judge('seam', bs.v)) });
-  if (br) items.push({ value: m1(br.v, 2), label: `Şekil hatası (kayma çıkarılınca), RTK'sız en iyi: ${esc(br.label)}`, note: 'Harita kendi içinde ne kadar doğru (SUAS haritasında ölçeğin ve şeklin doğruluğu).', badge: badge(judge('mapErr', br.v)) });
-  if (std) items.push({ value: m1(std.gcpErr), label: `Konum hatası, sıradan ${term('gnss', 'GPS')} ile`, note: `${term('rtk', 'RTK GPS')} ile ${m1(rtk?.gcpErr, 2)}. Harita bütünüyle bu kadar kayık; yarışmalarda doğrudan puanlanmıyor.`, badge: badge(judge('mapErr', std.gcpErr!)) });
-  const best = sp && Number.isFinite(sp.driftPer100) ? sp : orb;
-  if (best) items.push({ value: m1(best.driftPer100, 0), label: `GPS olmadan 100 m'de ${term('sapma', 'sapma')}, en iyi yöntemle (${esc(name(best === sp ? 'sp_lg' : 'orb'))})`,
-    note: orb && best !== orb ? `Klasik yöntemle (ORB) ${m1(orb.driftPer100, 0)}` : '', badge: badge(judge('drift', best.driftPer100!)) });
-  return statTiles(items);
-}
 
-/** En üstteki kısa cevap: verilerden üretilir, her madde iyi/kötü etiketli. */
-function summary(M: MF): string {
-  const rtk = M('gercek-960', 'gnss_imu'), std = M('gercek-960-gnss', 'gnss_imu'), cift = M('gercek-960-cift', 'gnss_imu');
-  const stdT = M('gercek-960-gnss', 'toplu'), ciftT = M('gercek-960-cift', 'toplu');
-  const orb = M('gercek-960', 'orb'), sp = M('gercek-960', 'sp_lg');
-  const li: string[] = [];
-  const bs = bestNoRtk(M, (m) => m.seamErr);
-  if (bs && rtk && Number.isFinite(rtk.seamErr)) {
-    const close = bs.v <= rtk.seamErr! * 1.3;
-    li.push(`${badge(judge('seam', bs.v))} <b>SUAS haritası (dikişler):</b> RTK GPS ${m1(rtk.seamErr, 2)}, RTK'sız en iyisi ${esc(bs.label)} ${m1(bs.v, 2)}${stdT ? `, sıradan GPS + toplu hizalama ${m1(stdT.seamErr, 2)}` : ''}${std ? `, yalnız sıradan GPS ${m1(std.seamErr, 2)}` : ''}. `
-      + (close ? 'RTK\'sız da RTK\'ya yakın dikiş kalitesi mümkün.' : 'RTK dikişte hâlâ açık ara önde; RTK\'sız gidilecekse en azından çift frekanslı GPS ve uçuş sonrası toplu hizalama gerekiyor.'));
-  }
-  if (rtk && std) li.push(`${badge(judge('mapErr', std.gcpErr!))} <b>Haritanın dünyadaki yeri</b> yalnızca GPS'e bağlı: sıradan GPS ${m1(std.gcpErr, 1)}${cift ? `, çift frekanslı ${m1(cift.gcpErr, 1)}` : ''}, RTK ${m1(rtk.gcpErr, 1)}. Fotoğraf eşleştirme bunu düzeltemez${stdT ? ` (sıradan GPS + toplu hizalama ${m1(stdT.gcpErr, 1)})` : ''}. Yalnızca haritadan dünya koordinatı okunacaksa (ör. SUAS'ta yürüyüşçünün konumu) önemli.`);
-  if (orb) li.push(`${badge(judge('drift', (sp ?? orb).driftPer100!))} <b>GPS uçuşta kesilirse</b> yalnız fotoğraflarla ilerlemek en iyi yöntemle 100 m'de ~${fmt((sp ?? orb).driftPer100!, 0)} m kayma. Kısa kesintiyi idare eder, GPS'in yerini tutmaz.`);
-  const T = ciftT ?? stdT;
-  if (T) { const tot = T.msPerFrame * T.frames / 1000; li.push(`${badge({ level: tot < 900 ? 'iyi' : 'orta', text: 'SUAS görev süresi 45 dakika' })} <b>Toplu hizalama</b> ${T.frames} fotoğraf için tarayıcıda toplam ~${fmt(tot / 60, 1)} dk sürüyor. SUAS'ın 45 dakikasına sığar; inişten hemen sonra yer istasyonu bilgisayarında çalıştırılabilir.`); }
-  return `<section class="card"><h2>Kısaca</h2><ul class="verdicts">${li.map((x) => { const i = x.indexOf('</span>') + 7; return `<li>${x.slice(0, i)}<span>${x.slice(i).trim()}</span></li>`; }).join('')}</ul>
-    <p class="small muted">Bu veri ağaçlık, hafif engebeli bir orman yolu: ağaç tepeleri farklı açılardan farklı yere düştüğü için RTK bile ~${m1(rtk?.seamErr, 1)} dikiş hatası veriyor. Açık, düz bir yarışma sahasında bütün sayılar küçülür; yöntemlerin sıralaması büyük ihtimalle aynı kalır.</p></section>`;
-}
 
 /** Bütün kombinasyonlar tablosu: GPS türü × yöntem, seçilebilir ölçüt. */
 function matrix(root: HTMLElement, M: MF) {
