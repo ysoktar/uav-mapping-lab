@@ -60,8 +60,8 @@ export function renderDecide(root: HTMLElement) {
   const cams = PARTS.filter((p) => p.slot === 'kamera');
   root.innerHTML = `
   <section class="intro">
-    <h1>SUAS 2027 haritası için hangi donanım?</h1>
-    <p>Dört karar sırayla: önce sonucu en çok değiştiren GPS, sonra haritanın nasıl yapılacağı, sonra kamera, en sonda geri kalan parçalar. Her adımdaki sayılar gerçek bir drone uçuşunun 166 fotoğrafından ölçüldü (<a href="#/olcumler">Ölçümler</a>). Seçimleriniz tarayıcıda saklanır.</p>
+    <h1>Parçalar: GPS, yöntem, kamera ve liste</h1>
+    <p>Sistem kararı <a href="#/">Karar</a> sayfasında; bu sayfa parçaları seçtirir. Buradaki yöntemler uçakta canlı çalışan mozaik yöntemleri (fotogrametri değil); onlarda GPS sonucu çok değiştirir. Dört adım sırayla: önce GPS, sonra haritanın nasıl yapılacağı, sonra kamera, en sonda geri kalan parçalar. Her adımdaki sayılar gerçek bir drone uçuşunun 166 fotoğrafından ölçüldü (<a href="#/olcumler">Ölçümler</a>). Seçimleriniz tarayıcıda saklanır.</p>
     <ol class="steps"><li><a href="#s-gps">GPS</a></li><li><a href="#s-yontem">Harita nasıl yapılacak</a></li><li><a href="#s-kamera">Kamera ve uçuş</a></li><li><a href="#s-liste">Parça listesi</a></li></ol>
   </section>
 
@@ -77,14 +77,14 @@ export function renderDecide(root: HTMLElement) {
   </section>
 
   <section class="card step" id="s-gps">
-    <h2><span class="n">1</span>GPS hangisi?</h2>
+    <h2>GPS hangisi?</h2>
     <p class="muted">Harita kalitesini en çok GPS değiştiriyor. Her kartta o GPS ile en iyi yöntemin sonucu var.</p>
     <div class="options" id="gpsOpts"></div>
     <details class="more"><summary>RTK götürülsün mü? Bütün bilgiler</summary><div id="rtkFacts"></div></details>
   </section>
 
   <section class="card step" id="s-yontem">
-    <h2><span class="n">2</span>Harita nasıl ve nerede yapılacak?</h2>
+    <h2>Harita nasıl ve nerede yapılacak?</h2>
     <p class="muted">Fotoğraflar haritaya birkaç yöntemle birleştirilebilir: uçuş sırasında uçaktaki bilgisayarda ya da inişten sonra yer istasyonunda. SUAS'ta ikisi de serbest.</p>
     <p class="note" id="pcNote"></p>
     <h3>Seçtiğiniz GPS ile yöntemler</h3>
@@ -92,7 +92,7 @@ export function renderDecide(root: HTMLElement) {
   </section>
 
   <section class="card step" id="s-kamera">
-    <h2><span class="n">3</span>Kamera ve uçuş</h2>
+    <h2>Kamera ve uçuş</h2>
     <p class="muted">Kamera çözünürlüğü haritanın ne kadar ayrıntılı olacağını, görüş açısı da alanın kaç dakikada taranacağını belirler. Ölçümlerimizdeki dikiş hatası 960 px fotoğraflarla; daha yüksek çözünürlük haritayı keskinleştirir.</p>
     <div class="two">
       <div>
@@ -107,7 +107,7 @@ export function renderDecide(root: HTMLElement) {
   </section>
 
   <section class="card step" id="s-liste">
-    <h2><span class="n">4</span>Parça listesi</h2>
+    <h2>Parça listesi</h2>
     <p class="muted">Yukarıdaki seçimler listeye işlendi; geri kalan parçaları buradan değiştirin. Hazır paketlerden biriyle de başlayabilirsiniz.</p>
     <div class="totals row4" id="totals"></div><div id="warns"></div>
     <div class="tablewrap" id="parts"></div>

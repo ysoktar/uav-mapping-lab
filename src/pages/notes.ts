@@ -24,13 +24,13 @@ export function renderNotes(root: HTMLElement) {
 
   <section class="card"><h2>Yöntem aileleri</h2>
     <div class="tablewrap"><table class="metrics"><thead><tr><th>Aile</th><th>Ne üretir</th><th>Ne zaman</th><th>Örnek</th><th>Burada</th></tr></thead><tbody>
-      <tr><td>Görüntü eşleştirme + birleştirme</td><td>2B mozaik</td><td>Uçuş sırasında da olabilir</td><td>ORB, AKAZE, optik akış</td><td>Denenebilir</td></tr>
-      <tr><td>GNSS/IMU ile yansıtma</td><td>Kaba 2B harita</td><td>Uçuş sırasında</td><td>—</td><td>Denenebilir</td></tr>
-      <tr><td>Fotogrametri (SfM + MVS)</td><td>Ortofoto, yükseklik modeli, 3B model</td><td>Uçuş sonrası</td><td>OpenDroneMap, COLMAP</td><td>Sonraki adım</td></tr>
+      <tr><td>Görüntü eşleştirme + birleştirme</td><td>İki boyutlu mozaik</td><td>Uçuş sırasında da olabilir</td><td>ORB, AKAZE, optik akış</td><td>Denenebilir</td></tr>
+      <tr><td>GNSS/IMU ile yansıtma</td><td>Kaba iki boyutlu harita</td><td>Uçuş sırasında</td><td>—</td><td>Denenebilir</td></tr>
+      <tr><td>Fotogrametri (SfM + MVS)</td><td>Ortofoto, yükseklik modeli, üç boyutlu model</td><td>Uçuş sonrası</td><td>OpenDroneMap, COLMAP</td><td>Sonraki adım</td></tr>
       <tr><td>Görsel(-ataletsel) SLAM</td><td>Canlı harita + konum</td><td>Uçuş sırasında</td><td>ORB-SLAM3, VINS-Fusion</td><td>Sonraki adım</td></tr>
       <tr><td>Derin öğrenme ile eşleştirme</td><td>Daha doğru eşleşme</td><td>GPU ile uçuş sırasında da olabilir</td><td>SuperPoint / DISK + LightGlue</td><td>Denenebilir (yavaş)</td></tr>
-      <tr><td>Öğrenilmiş 3B yeniden yapılandırma</td><td>3B nokta bulutu</td><td>Uçuş sonrası</td><td>VGGT, MASt3R</td><td>İleride</td></tr>
-      <tr><td>LiDAR odometri</td><td>3B nokta bulutu</td><td>Uçuş sırasında</td><td>FAST-LIO2</td><td>LiDAR alınırsa</td></tr>
+      <tr><td>Öğrenilmiş üç boyutlu yeniden yapılandırma</td><td>Üç boyutlu nokta bulutu</td><td>Uçuş sonrası</td><td>VGGT, MASt3R</td><td>İleride</td></tr>
+      <tr><td>LiDAR odometri</td><td>Üç boyutlu nokta bulutu</td><td>Uçuş sırasında</td><td>FAST-LIO2</td><td>LiDAR alınırsa</td></tr>
     </tbody></table></div>
   </section>
 

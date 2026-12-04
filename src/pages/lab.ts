@@ -1,3 +1,4 @@
+import { LiveMap } from '../ui/livemap';
 import { defaultConfig, planFlight, SimConfig } from '../sim/flight';
 import { ALGOS, AlgoId, defaultReal, FromWorker, RealConfig, RunResult } from '../lab/types';
 import { getEngine, listen, send } from '../lab/client';
@@ -83,9 +84,18 @@ export function renderLab(root: HTMLElement) {
       <input type="file" id="vfile" accept="video/*"> <button id="vclear" class="secondary" hidden>Sentetik uçuşa dön</button>
     </details>
     <div id="progress" class="small"></div>
+    <div id="live"></div>
   </section>
   <section id="results"></section>
   <section class="card"><details id="history"><summary>Önceki çalıştırmalar</summary><div id="hist"></div></details></section>`;
+
+  // ---- canlı görünüm ----
+  const live = new LiveMap();
+  $('#live', root).appendChild(live.el);
+  let liveReal: Promise<void> | null = null;
+  const realBase = () => new URL(`data/${real.dataset}/`, document.baseURI).href;
+  const ensureLive = () => { if (mode === 'gercek') liveReal ??= live.loadReal(realBase()); return liveReal; };
+  live.el.querySelector('.lm-play')!.addEventListener('click', () => { void ensureLive(); }, { capture: true });
 
   // ---- veri kaynağı ----
   const syncSrc = () => {
@@ -167,10 +177,12 @@ export function renderLab(root: HTMLElement) {
       for (const fp of m.footprints) { g.beginPath(); fp.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.stroke(); }
       g.strokeStyle = '#ff3b30'; g.lineWidth = 2.5; g.beginPath(); m.centers.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
       $('#mapPrev', root).replaceChildren(c);
+      if (mode !== 'gercek') live.loadSim(m.map, m.footprints, m.centers);
       $('#mapPrev', root).insertAdjacentHTML('beforeend', '<p class="small muted">320 × 240 m alan. Kırmızı: uçuş yolu, beyaz: kameranın gördüğü alanlar.</p>');
       const f = document.createElement('figure'); f.appendChild(imageDataToCanvas(m.sample[1])); f.insertAdjacentHTML('beforeend', '<figcaption>Kameradan örnek kare</figcaption>');
       $('#sample', root).replaceChildren(f);
     } else if (m.type === 'progress') {
+      if (m.algo !== 'hazırlık' || m.note === 'Fotoğraflar indiriliyor') { void ensureLive(); live.progress(m.total > 1 ? m.done / m.total : 0); }
       $('#progress', root).innerHTML = `${m.algo === 'hazırlık' ? 'Hazırlanıyor' : esc(algoName(m.algo))} · ${m.done}/${m.total}<progress max="${m.total}" value="${m.done}"></progress>`;
     } else if (m.type === 'result') onResult(m.result);
     else if (m.type === 'done') finish();
