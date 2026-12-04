@@ -2,7 +2,7 @@
 // Akış: 1 gereksinimler (kurallardan) → 2 seçenekler → 3 kanıt (gerçek uçuşlar) → 4 RTK ve baz istasyonu → 5 karar matrisi (ağırlıklar ayarlanır) → 6 sonuç.
 // Uçak bilgisayarı kesin: Jetson Orin NX 16 GB. Ölçülen ve tahmin edilen her sayı ayrı işaretlidir.
 import { partById, priceRange } from '../data/hardware';
-import { CRITERIA, GPS_OPTS, logScore, PROC_OPTS, sfmMinutes, type Dataset, type EvalMethod, type G, type P, type Study } from '../data/tradestudy';
+import { CRITERIA, GPS_OPTS, normalize, PROC_OPTS, sfmMinutes, type Dataset, type EvalMethod, type G, type P, type Study } from '../data/tradestudy';
 import { term } from '../data/glossary';
 import { $, $$, esc, fmt } from '../ui/dom';
 import { hideTip, showTip } from '../ui/charts';
@@ -13,40 +13,41 @@ const GCOL: Record<G, string> = { rtk: 'var(--s1)', cift: 'var(--s2)', siradan: 
 const GSHAPE: Record<G, string> = { rtk: 'circle', cift: 'square', siradan: 'diamond' };
 const EM_NAME: Record<EvalMethod, string> = { gps: 'Canlı GPS mozaiği', toplu: 'İki boyutlu toplu hizalama', sfm_duz: 'Fotogrametri, düz zemine', sfm_dsm: 'Fotogrametri, yüzey modeline' };
 const USD = 42;
-const KEY = 'uml.study.v1';
+const KEY = 'uml.study.v2';
 
 let data: Promise<Study | null> | null = null;
 const load = (): Promise<Study | null> => (data ??= fetch('data/tradestudy.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null));
 
 interface St { w: Record<string, number>; pess: boolean; photos: number; airMin: number }
+const defaultW = () => Object.fromEntries(CRITERIA.map((c) => [c.id, 5]));
 function loadSt(): St {
-  const d: St = { w: Object.fromEntries(CRITERIA.map((c) => [c.id, c.weight])), pess: false, photos: 200, airMin: 0 };
+  const d: St = { w: defaultW(), pess: false, photos: 200, airMin: 0 };
   try { const s = JSON.parse(localStorage.getItem(KEY) ?? 'null'); if (s) return { ...d, ...s, w: { ...d.w, ...s.w } }; } catch { /* yok */ }
   return d;
 }
 
 const cm = (m: number) => (m < 0.995 ? `${fmt(m * 100, m < 0.1 ? 1 : 0)} cm` : `${fmt(m, 2)} m`);
 const mean = (a: number[]) => a.reduce((s, v) => s + v, 0) / a.length;
-const cost = (g: G) => { const r = priceRange(partById(GPS_OPTS[g].part)!, USD); return (r[0] + r[1]) / 2 + (g === 'rtk' ? 2 * 60 * USD : 0); }; // RTK: + telsiz çifti (~60 USD × 2, tahmin)
+/** GPS ile ilgili parçaların fiyatı (katalogdaki aralığın ortası). RTK: rover + baz çifti + düzeltme telsizi çifti (telsiz ~60 USD × 2, tahmin). */
+const cost = (g: G) => { const r = priceRange(partById(GPS_OPTS[g].part)!, USD); return (r[0] + r[1]) / 2 + (g === 'rtk' ? 2 * 60 * USD : 0); };
 
-interface Combo { g: G; p: P; raw: Record<string, number>; sc: Record<string, number>; total: number; note: Record<string, string> }
+interface Combo { g: G; p: P; raw: Record<string, number>; sc: Record<string, number>; total: number; chain: string[]; note: string }
 
 function combos(ds: Dataset[], st: St): Combo[] {
-  const cmin = Math.min(...GS.map(cost));
   const tJ = sfmMinutes(ds, st.photos, 'jetson'), tY = sfmMinutes(ds, st.photos, 'yer');
-  const regMin = Math.min(...ds.map((d) => d.registered / d.images));
-  return GS.flatMap((g) => PS.map((p) => {
+  const cs: Combo[] = GS.flatMap((g) => PS.map((p) => {
     const O = PROC_OPTS[p], m = st.pess && O.pess ? O.pess : O.method;
-    const seam = mean(ds.map((d) => d.results[g][m].seam)), shape = mean(ds.map((d) => d.results[g][m].shape));
-    const proc = p === 'canli' ? 0 : p === 'toplu' ? 1 : p === 'sfm_jetson' ? Math.max(0, tJ - st.airMin) : tY;
+    const seam = mean(ds.map((d) => d.results[g][m].seam)), warp = mean(ds.map((d) => d.results[g][m].warp ?? d.results[g][m].shape));
+    const tp = mean(ds.map((d) => d.results[g].toplu.secondsPython ?? 20)) / 60;
+    const proc = p === 'canli' ? 0 : p === 'toplu' ? tp : p === 'sfm_jetson' ? Math.max(0, tJ - st.airMin) : tY;
     const setup = mean(GPS_OPTS[g].setupMin);
-    const time = proc + setup;
-    const risk = Math.max(0, Math.min(10, O.risk + GPS_OPTS[g].risk - (p.startsWith('sfm') && regMin < 0.9 ? 1 : 0)));
-    const raw = { seam, shape, time, risk, logistics: GPS_OPTS[g].logistics, cost: cost(g) };
-    const sc = { seam: logScore(seam, 0.02, 3), shape: logScore(shape, 0.05, 10), time: Math.max(0, 10 * (1 - time / 25)), risk, logistics: raw.logistics, cost: 10 * cmin / raw.cost };
-    const note = { time: `${p === 'canli' ? 'işlem yok' : p === 'toplu' ? 'işlem ~1 dk' : `işlem ~${fmt(proc, 0)} dk`}${setup ? ` + baz kurulumu ~${fmt(setup, 0)} dk` : ''}` } as Record<string, string>;
-    return { g, p, raw, sc, total: 0, note };
+    const chain = [...O.chain, ...GPS_OPTS[g].chain];
+    const raw = { seam, warp, time: proc + setup, site: GPS_OPTS[g].siteParts.length, chain: chain.length, cost: cost(g) };
+    const note = `${p === 'canli' ? 'işlem yok' : `işlem ~${fmt(proc, proc < 1 ? 1 : 0)} dk`}${setup ? ` + baz kurulumu ~${fmt(setup, 0)} dk` : ''}`;
+    return { g, p, raw, sc: {}, total: 0, chain, note };
   }));
+  for (const k of CRITERIA) { const n = normalize(cs.map((c) => c.raw[k.id]), k.log); cs.forEach((c, i) => (c.sc[k.id] = n[i])); }
+  return cs;
 }
 function rank(cs: Combo[], w: Record<string, number>) {
   const W = CRITERIA.reduce((s, c) => s + (w[c.id] ?? 0), 0) || 1;
@@ -55,18 +56,38 @@ function rank(cs: Combo[], w: Record<string, number>) {
 }
 const label = (c: Pick<Combo, 'g' | 'p'>) => `${GPS_OPTS[c.g].short} + ${PROC_OPTS[c.p].short}`;
 
-/** Duyarlılık: bir ölçütün ağırlığı 0–100 arasında değişince kazanan değişiyor mu? */
+/** Pareto: başka bir sistem her ölçütte en az onun kadar iyi ve en az birinde daha iyiyse, sistem "geride kalır". Ağırlık gerekmez.
+ *  Ölçülen ve tahmin edilen değerlerde %10'dan küçük farklar eşit sayılır (ölçüm gürültüsü). */
+function pareto(cs: Combo[]) {
+  const le = (a: number, b: number, k: string) => (k === 'site' || k === 'chain' ? a <= b : a <= b * 1.1 + 1e-9);
+  const lt = (a: number, b: number, k: string) => (k === 'site' || k === 'chain' ? a < b : a * 1.1 < b - 1e-9);
+  return cs.map((c) => {
+    const by = cs.find((o) => o !== c && CRITERIA.every((k) => le(o.raw[k.id], c.raw[k.id], k.id)) && CRITERIA.some((k) => lt(o.raw[k.id], c.raw[k.id], k.id)));
+    return { c, by };
+  });
+}
+/** Ağırlıksız sıralama: 20 000 rastgele ağırlık seti (her ağırlık birleşimi eşit olasılıklı); her sistemin kaç kez birinci çıktığı. */
+function winRates(cs: Combo[]) {
+  let a = 12345; const rnd = () => ((a = (a * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  const wins = new Map<Combo, number>(), N = 20000;
+  for (let i = 0; i < N; i++) {
+    const w = Object.fromEntries(CRITERIA.map((c) => [c.id, -Math.log(Math.max(rnd(), 1e-9))]));
+    const W = CRITERIA.reduce((s, c) => s + w[c.id], 0);
+    let best = cs[0], bv = -1;
+    for (const c of cs) { const v = CRITERIA.reduce((s, k) => s + c.sc[k.id] * w[k.id], 0) / W; if (v > bv) { bv = v; best = c; } }
+    wins.set(best, (wins.get(best) ?? 0) + 1);
+  }
+  return [...wins.entries()].map(([c, n]) => ({ c, pct: 100 * n / N })).sort((x, y) => y.pct - x.pct);
+}
+/** Duyarlılık: bir ölçütün ağırlığı 0–10 arasında değişince kazanan değişiyor mu? */
 function sensitivity(cs: Combo[], st: St) {
-  const win0 = rank(cs, st.w)[0];
   return CRITERIA.map((c) => {
-    const flips: { at: number; to: string }[] = [];
-    let prev = '';
-    for (let v = 0; v <= 100; v += 1) {
-      const top = rank(cs, { ...st.w, [c.id]: v })[0], k = label(top);
-      if (prev && k !== prev) flips.push({ at: v, to: k });
-      prev = k;
+    const segs: { from: number; to: number; who: string }[] = [];
+    for (let v = 0; v <= 10; v++) {
+      const who = label(rank(cs, { ...st.w, [c.id]: v })[0]);
+      if (segs.length && segs[segs.length - 1].who === who) segs[segs.length - 1].to = v; else segs.push({ from: v, to: v, who });
     }
-    return { c, flips, base: label(win0) };
+    return { c, segs };
   });
 }
 
@@ -115,7 +136,7 @@ export async function renderStudy(root: HTMLElement) {
   <section class="intro">
     <h1>SUAS 2027 haritası: hangi sistem?</h1>
     <p>Bu sayfa bir mühendislik karşılaştırması: kurallardan gereksinimleri çıkarır, mantıklı her donanım ve algoritma seçeneğini <b>birden çok gerçek drone uçuşunda</b> (ormanlık, taş ocağı, tarla; farklı irtifalar) ölçer, sonra ağırlıklı bir karar matrisiyle sıralar. Ağırlıkları siz değiştirirsiniz; karar sizin. Sabit olan tek şey uçak bilgisayarı: <b>Jetson Orin NX 16 GB</b>.</p>
-    <ol class="steps"><li><a href="#k-ger">Gereksinimler</a></li><li><a href="#k-sec">Seçenekler</a></li><li><a href="#k-kanit">Kanıt: gerçek uçuşlar</a></li><li><a href="#k-rtk">RTK ve baz istasyonu</a></li><li><a href="#k-matris">Karar matrisi</a></li><li><a href="#k-sonuc">Sonuç</a></li></ol>
+    <ol class="steps"><li><a href="#k-ger">Gereksinimler</a></li><li><a href="#k-sec">Seçenekler</a></li><li><a href="#k-kanit">Kanıt: gerçek uçuşlar</a></li><li><a href="#k-rtk">RTK ve baz istasyonu</a></li><li><a href="#k-matris">Karşılaştırma</a></li><li><a href="#k-sonuc">Sonuç</a></li></ol>
   </section>
   <div id="study"><p class="muted">Ölçümler yükleniyor…</p></div>`;
   const S = await load();
@@ -169,20 +190,32 @@ export async function renderStudy(root: HTMLElement) {
   </section>
 
   <section class="card step" id="k-matris">
-    <h2>Karar matrisi</h2>
-    <p class="muted">Her ölçüt 0–10 puana çevrilir, ağırlıklarla toplanır. Ağırlıkları değiştirin; sıralama ve duyarlılık hemen yenilenir. <span class="tag satici">ölçüldü</span> ${ds.length} uçuştan, <span class="tag tahmin">tahmin</span> gerekçesi altta.</p>
+    <h2>Karşılaştırma</h2>
+    <p class="muted">12 sistemin her biri için 6 sayı. Hiçbirinde benim verdiğim puan yok: sayılar ya uçuşlardan <b>ölçüldü</b>, ya listeden <b>sayıldı</b> (sahada kurulan parça, çalışması şart olan parça), ya katalog fiyatı, ya da açıkça <b>tahmin</b> (yalnız süre). Hepsinde düşük değer iyi.</p>
+    <div class="tablewrap" id="raw"></div>
+
+    <h3>Ağırlık gerektirmeyen sonuç 1: geride kalan sistemler</h3>
+    <p class="small muted">Bir sistem, başka bir sistem bütün ölçütlerde en az onun kadar iyi ve en az birinde daha iyiyse elenir. Bu hiçbir ağırlığa bağlı değil. %10'dan küçük farklar ölçüm gürültüsü sayılıp eşit kabul edildi.</p>
+    <div id="pareto"></div>
+
+    <h3>Ağırlık gerektirmeyen sonuç 2: kaç ağırlık setinde birinci?</h3>
+    <p class="small muted">Ölçütlere 20 000 kez rastgele ağırlık verildi (her ağırlık birleşimi eşit olasılıklı). Her sistemin kaç kez birinci çıktığı:</p>
+    <div id="wins"></div>
+
+    <h3>Kendi ağırlıklarınızla</h3>
+    <p class="small muted">Her ölçüt 12 sistemin içinde en iyiye 10, en kötüye 0 olacak şekilde ölçeklenir (dikiş ve çarpılmada logaritmik: 10 kat iyileşme hep aynı puan). Başlangıçta bütün ağırlıklar eşit.</p>
     <div class="two">
       <div id="weights"></div>
       <div>
         <label class="num"><span>Görevdeki fotoğraf sayısı</span><input type="range" id="photos" min="80" max="600" step="20"><output id="photosO"></output><small>adet</small></label>
         <label class="num"><span>Taramadan sonra uçakta kalan süre</span><input type="range" id="air" min="0" max="20" step="1"><output id="airO"></output><small>dk</small></label>
-        <p class="small muted">Uçak taramadan sonra başka görevleri (tur, teslimat) uçarken Jetson fotogrametriyi çalıştırabilir; bu süre bekleme süresinden düşülür.</p>
-        <label class="row"><input type="checkbox" id="pess"> Fotogrametri için kötümser sınırı (düz zemin) kullan</label>
+        <p class="small muted">Uçak taramadan sonra başka görevleri uçarken Jetson fotogrametriyi çalıştırabilir; bu süre bekleme süresinden düşülür.</p>
+        <label class="row"><input type="checkbox" id="pess"> Fotogrametri için kötümser sınırı (düz zemine izdüşüm) kullan</label>
         <p class="small" id="timeInfo"></p>
       </div>
     </div>
     <div id="matrix"></div>
-    <h3>Duyarlılık: hangi ağırlık kararı değiştirir?</h3>
+    <h3>Duyarlılık: bir ağırlığı 0'dan 10'a çekince kazanan değişiyor mu?</h3>
     <div id="sens"></div>
   </section>
 
@@ -191,12 +224,14 @@ export async function renderStudy(root: HTMLElement) {
     <div id="sonuc"></div>
   </section>`;
 
+  const SRC_TAG: Record<string, string> = { 'ölçüldü': 'satici', 'sayım': 'satici', katalog: 'yerel', tahmin: 'tahmin' };
   const wHost = $('#weights', host);
-  wHost.innerHTML = '<h3>Ağırlıklar</h3>' + CRITERIA.map((c) => `<label class="num" title="${esc(c.help)}"><span>${esc(c.name)} <span class="tag ${c.measured ? 'satici' : 'tahmin'}">${c.measured ? 'ölçüldü' : 'tahmin'}</span></span><input type="range" min="0" max="100" step="5" data-w="${c.id}" value="${st.w[c.id]}"><output data-wo="${c.id}"></output></label>`).join('')
-    + '<button class="mini" id="wreset">Varsayılan ağırlıklar</button>';
+  wHost.innerHTML = '<h3>Ağırlıklar</h3>' + CRITERIA.map((c) => `<label class="num" title="${esc(c.help)}"><span>${esc(c.name)} <span class="tag ${SRC_TAG[c.source]}">${c.source}</span></span><input type="range" min="0" max="10" step="1" data-w="${c.id}" value="${st.w[c.id]}"><output data-wo="${c.id}"></output></label>`).join('')
+    + '<button class="mini" id="wreset">Eşit ağırlıklar</button>';
   $<HTMLInputElement>('#photos', host).value = String(st.photos);
   $<HTMLInputElement>('#air', host).value = String(st.airMin);
   $<HTMLInputElement>('#pess', host).checked = st.pess;
+  const txt = (k: string, v: number) => (k === 'seam' || k === 'warp' ? cm(v) : k === 'time' ? `${fmt(v, v < 1 ? 1 : 0)} dk` : k === 'cost' ? `${fmt(v / 1000, 1)} bin TL` : `${fmt(v, 0)}`);
 
   function update() {
     localStorage.setItem(KEY, JSON.stringify(st));
@@ -204,33 +239,42 @@ export async function renderStudy(root: HTMLElement) {
     $('#photosO', host).textContent = String(st.photos); $('#airO', host).textContent = String(st.airMin);
     const tJ = sfmMinutes(ds, st.photos, 'jetson'), tY = sfmMinutes(ds, st.photos, 'yer');
     $('#timeInfo', host).innerHTML = `Fotogrametri süresi (${st.photos} fotoğraf, <span class="tag tahmin">tahmin</span>): Jetson'da ~${fmt(tJ, 0)} dk, GPU'lu dizüstünde aktarım dahil ~${fmt(tY, 0)} dk. Uçuşlarda x86 işlemcide ölçülen sürelerden ölçeklendi; Jetson'da denenmeli.`;
-    const cs = combos(ds, st), R = rank(cs, st.w), best = R[0];
-    const ord = R.map((c) => c);
-    $('#matrix', host).innerHTML = `<div class="tablewrap"><table class="metrics results matrix"><thead><tr><th>#</th><th>Sistem</th>${CRITERIA.map((c) => `<th>${esc(c.name)}<small>${c.unit}</small></th>`).join('')}<th>Toplam<small>/10</small></th></tr></thead><tbody>
-      ${ord.map((c, i) => `<tr class="${i === 0 ? 'best' : ''}"><td>${i + 1}</td><td><b>${esc(GPS_OPTS[c.g].short)}</b> + ${esc(PROC_OPTS[c.p].short)}</td>
-        ${CRITERIA.map((k) => { const v = c.raw[k.id]; const txt = k.id === 'seam' ? cm(v) : k.id === 'shape' ? cm(v) : k.id === 'time' ? `${fmt(v, 0)} dk` : k.id === 'cost' ? `${fmt(v / 1000, 0)} bin` : fmt(v, 1);
-          return `<td class="num" data-tip="${esc(`${k.name}: ${txt} → ${fmt(c.sc[k.id], 1)} puan${c.note[k.id] ? ` (${c.note[k.id]})` : ''}`)}"><span class="sc" style="--v:${c.sc[k.id] / 10}">${fmt(c.sc[k.id], 1)}</span><small>${txt}</small></td>`; }).join('')}
+    const cs = combos(ds, st);
+    // ham değerler
+    $('#raw', host).innerHTML = `<table class="metrics results matrix"><thead><tr><th>Sistem</th>${CRITERIA.map((c) => `<th>${esc(c.name)}<small>${c.unit} · ${c.source}</small></th>`).join('')}</tr></thead><tbody>
+      ${cs.map((c) => `<tr><td><b>${esc(GPS_OPTS[c.g].short)}</b> + ${esc(PROC_OPTS[c.p].short)}</td>${CRITERIA.map((k) => {
+        const tip = k.id === 'chain' ? c.chain.join(', ') : k.id === 'site' ? (GPS_OPTS[c.g].siteParts.join(', ') || 'yok') : k.id === 'time' ? c.note : `${k.help}`;
+        return `<td class="num" data-tip="${esc(tip)}">${txt(k.id, c.raw[k.id])}</td>`; }).join('')}</tr>`).join('')}
+    </tbody></table>`;
+    // Pareto
+    const P = pareto(cs), keep = P.filter((x) => !x.by), out = P.filter((x) => x.by);
+    $('#pareto', host).innerHTML = `<p><b>Elenmeyen ${keep.length} sistem:</b> ${keep.map((x) => esc(label(x.c))).join(' · ')}</p>
+      <details class="more"><summary>Elenen ${out.length} sistem ve neden</summary><ul class="small">${out.map((x) => `<li>${esc(label(x.c))}: <b>${esc(label(x.by!))}</b> her ölçütte en az onun kadar iyi.</li>`).join('')}</ul></details>`;
+    // kazanma oranı
+    const WR = winRates(cs);
+    $('#wins', host).innerHTML = `<table class="metrics"><tbody>${WR.map((x) => `<tr><td>${esc(label(x.c))}</td><td class="num" style="width:5em">%${fmt(x.pct, x.pct < 1 ? 1 : 0)}</td><td style="width:50%"><span class="bar" style="width:${x.pct}%"></span></td></tr>`).join('')}</tbody></table>
+      <p class="small muted">Listede olmayan sistemler hiçbir ağırlık setinde birinci çıkmadı.</p>`;
+    // kendi ağırlıklarınızla
+    const R = rank(cs, st.w), best = R[0];
+    $('#matrix', host).innerHTML = `<div class="tablewrap"><table class="metrics results matrix"><thead><tr><th>Sıra</th><th>Sistem</th>${CRITERIA.map((c) => `<th>${esc(c.name)}</th>`).join('')}<th>Toplam<small>/10</small></th></tr></thead><tbody>
+      ${R.map((c, i) => `<tr class="${i === 0 ? 'best' : ''}"><td>${i + 1}</td><td><b>${esc(GPS_OPTS[c.g].short)}</b> + ${esc(PROC_OPTS[c.p].short)}</td>
+        ${CRITERIA.map((k) => `<td class="num" data-tip="${esc(`${k.name}: ${txt(k.id, c.raw[k.id])} → ${fmt(c.sc[k.id], 1)}/10`)}"><span class="sc" style="--v:${c.sc[k.id] / 10}">${fmt(c.sc[k.id], 1)}</span></td>`).join('')}
         <td class="num"><b>${fmt(c.total, 2)}</b></td></tr>`).join('')}
     </tbody></table></div>`;
-    const sens = sensitivity(cs, st);
-    $('#sens', host).innerHTML = `<ul class="facts">${sens.map(({ c, flips }) => {
-      const cur = st.w[c.id];
-      if (!flips.length) return `<li><b>${esc(c.name)}</b> (şu an ${cur}): 0 ile 100 arasında hangi ağırlık verilirse verilsin kazanan aynı.</li>`;
-      const segs: string[] = []; let from = 0, who = label(rank(cs, { ...st.w, [c.id]: 0 })[0]);
-      for (const f of flips) { segs.push(`${from}–${f.at - 1}: ${esc(who)}`); from = f.at; who = f.to; }
-      segs.push(`${from}–100: ${esc(who)}`);
-      return `<li><b>${esc(c.name)}</b> (şu an ${cur}): ${segs.join(' · ')}</li>`;
-    }).join('')}</ul>`;
-    const second = R.find((c) => c.p !== best.p || c.g !== best.g)!;
-    const noRtk = R.find((c) => c.g !== 'rtk')!, withRtk = R.find((c) => c.g === 'rtk')!;
-    $('#sonuc', host).innerHTML = `<p class="big-answer">Bu ağırlıklarla: <b>${esc(label(best))}</b> (${fmt(best.total, 2)}/10). İkinci: ${esc(label(second))} (${fmt(second.total, 2)}).</p>
-      <ul class="facts">
-        <li><b>RTK yok.</b> 45 dakikanın içinde baz kurmak gereksiz karmaşıklık ve ek hata yüzeyi. Matriste de: en iyi RTK'li sistem ${esc(label(withRtk))} (${fmt(withRtk.total, 2)}), en iyi RTK'siz ${esc(label(noRtk))} (${fmt(noRtk.total, 2)}).</li>
-        <li>Fotogrametri dokusuz zeminde (çimen, düz tarla) kurulamayabilir. Bu yüzden canlı GPS mozaiğini her durumda <b>yedek</b> olarak üretmek bedava bir sigorta: Jetson uçarken onu hazırlar, fotogrametri biterse onun yerine teslim edilir.</li>
-        <li>Fotogrametrinin Jetson'daki süresi bu çalışmanın en büyük belirsizliği (tahmin). İlk deney: elde ~200 fotoğraflık bir uçuşla Orin NX'te OpenDroneMap'i çalıştırıp süreyi ölçmek.</li>
+    $('#sens', host).innerHTML = `<ul class="facts">${sensitivity(cs, st).map(({ c, segs }) => segs.length === 1
+      ? `<li><b>${esc(c.name)}</b> (şu an ${st.w[c.id]}): 0–10 arasında kazanan hep aynı.</li>`
+      : `<li><b>${esc(c.name)}</b> (şu an ${st.w[c.id]}): ${segs.map((s) => `${s.from}${s.to !== s.from ? `–${s.to}` : ''}: ${esc(s.who)}`).join(' · ')}</li>`).join('')}</ul>`;
+    const top = WR[0];
+    $('#sonuc', host).innerHTML = `<ul class="facts">
+        <li><b>Ağırlıktan bağımsız:</b> rastgele ağırlıkların %${fmt(top.pct, 0)}'ında birinci <b>${esc(label(top.c))}</b>${WR[1] ? `; sonra ${esc(label(WR[1].c))} (%${fmt(WR[1].pct, 0)})` : ''}. Elenmeyen sistemler: ${keep.map((x) => esc(label(x.c))).join(', ')}.</li>
+        <li><b>Sizin ağırlıklarınızla:</b> ${esc(label(best))} (${fmt(best.total, 2)}/10).</li>
+        <li><b>RTK:</b> takımın kararı, RTK götürülmüyor (bölüm "RTK ve baz istasyonu"). Tablodaki sayılar: RTK dikişi fotogrametride değiştirmiyor, sahaya ${GPS_OPTS.rtk.siteParts.length} ek parça ve ~${fmt(mean(GPS_OPTS.rtk.setupMin), 0)} dk kurulum, zincire ${GPS_OPTS.rtk.chain.length - 1} arıza noktası ekliyor.</li>
+        <li>Fotogrametri dokusuz zeminde kurulamayabilir; canlı GPS mozaiğini her durumda yedek olarak üretmek ek parça istemiyor.</li>
+        <li>En büyük belirsizlik fotogrametrinin Jetson'daki süresi (tahmin). İlk deney: ~200 fotoğraflık bir uçuşla Orin NX'te OpenDroneMap'i çalıştırıp süreyi ölçmek.</li>
       </ul>
-      <p class="small muted">Yöntemin ayrıntıları ve sınırlamaları: <a href="#/notlar">Notlar</a>. Ölçüm betikleri: scripts/eval (Python, pycolmap).</p>`;
+      <p class="small muted">Yöntem ve sınırlar: <a href="#/notlar">Notlar</a>. Ölçüm betikleri: scripts/eval (Python, pycolmap).</p>`;
   }
+
 
   $('#rtk', host).innerHTML = rtkSection(ds);
   host.addEventListener('input', (e) => {
@@ -242,7 +286,7 @@ export async function renderStudy(root: HTMLElement) {
     else return;
     update();
   });
-  $('#wreset', host).addEventListener('click', () => { for (const c of CRITERIA) st.w[c.id] = c.weight; $$<HTMLInputElement>('[data-w]', host).forEach((i) => (i.value = String(st.w[i.dataset.w!]))); update(); });
+  $('#wreset', host).addEventListener('click', () => { st.w = defaultW(); $$<HTMLInputElement>('[data-w]', host).forEach((i) => (i.value = String(st.w[i.dataset.w!]))); update(); });
   host.addEventListener('mousemove', (e) => { const n = (e.target as Element).closest?.('[data-tip]') as HTMLElement | null; if (n) showTip(e, n.dataset.tip!); else hideTip(); });
   host.addEventListener('mouseleave', hideTip);
   update();

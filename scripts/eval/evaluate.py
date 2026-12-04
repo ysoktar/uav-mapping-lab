@@ -1,7 +1,7 @@
 """Bir veri setinde haritalama yöntemlerini GPS türlerine göre karşılaştırır (build.py çıktısı üzerinde).
 
 Başvuru geometrisi: GPS kullanmadan kurulmuş SfM modeli, EXIF GPS'e benzerlik dönüşümüyle oturtulur.
-Ölçütler: dikiş hatası (ana), izdüşüm/şekil hatası (fotoğraf merkezlerinin ortak kayma çıkarılınca yer hatası), kayma (mutlak).
+Ölçütler: dikiş hatası (ana), çarpılma (en iyi döndürme+ölçek+kaydırma çıkarılınca kalan yer hatası), şekil (yalnız ortak kayma çıkarılınca), kayma (mutlak).
 Dikiş hatası: Bağımsız ortak noktaların (seams.json) bir yöntemin haritasında iki fotoğraftan
 kaç metre ayrı düştüğü; yalnızca zemin noktaları (SfM yüzey modeline 1 m'den yakın), çift başına medyan, çiftlerin ortalaması.
 
@@ -105,8 +105,14 @@ CEN = {}
 for f in reg:
     C, d = ray(*REF[f], Wd / 2, Hd / 2); z = ground_z(*hit(C, d, zg_all)) or zg_all; CEN[f] = hit(C, d, z)
 def shift_metric(project):
-    e = np.array([project(f, (Wd / 2, Hd / 2), None) - CEN[f] for f in reg])
-    return float(np.mean(np.linalg.norm(e, axis=1))), float(np.mean(np.linalg.norm(e - e.mean(0), axis=1)))
+    P = np.array([project(f, (Wd / 2, Hd / 2), None) for f in reg]); Q = np.array([CEN[f] for f in reg]); e = P - Q
+    # çarpılma: haritaya en iyi oturan döndürme + ölçek + kaydırma çıkarıldıktan sonra kalan hata (gerçek şekil bozulması)
+    mp, mq = P.mean(0), Q.mean(0); A, B = P - mp, Q - mq
+    U, sg, Vt = np.linalg.svd(B.T @ A / len(A)); E = np.eye(2)
+    if np.linalg.det(U) * np.linalg.det(Vt) < 0: E[1, 1] = -1
+    R2 = U @ E @ Vt; sc = np.trace(np.diag(sg) @ E) / A.var(0).sum()
+    warp = (sc * (R2 @ A.T)).T - B
+    return float(np.mean(np.linalg.norm(e, axis=1))), float(np.mean(np.linalg.norm(e - e.mean(0), axis=1))), float(np.mean(np.linalg.norm(warp, axis=1)))
 
 def seam_metric(project):
     per = []
@@ -199,8 +205,8 @@ for g, sig in GRADES.items():
             return hit(C, d, s1 * (z if z is not None else zg_all) + t1[2])
         sh['sfm_dsm'].append(shift_metric(pc))
     out['results'][g] = {m: {'seam': float(np.mean([v[0] for v in vs])), 'seamSd': float(np.std([v[0] for v in vs])), 'seamP90': float(np.mean([v[1] for v in vs])),
-                             'shift': float(np.mean([v[0] for v in sh[m]])), 'shape': float(np.mean([v[1] for v in sh[m]]))} for m, vs in acc.items()}
+                             'shift': float(np.mean([v[0] for v in sh[m]])), 'shape': float(np.mean([v[1] for v in sh[m]])), 'warp': float(np.mean([v[2] for v in sh[m]]))} for m, vs in acc.items()}
     out['results'][g]['toplu']['secondsPython'] = float(np.mean(tt))
 json.dump(out, open(D / 'eval.json', 'w'), indent=1)
 print(json.dumps({k: v for k, v in out.items() if k != 'results'}, indent=1))
-for g, r in out['results'].items(): print(g, {m: (round(v['seam'], 3), round(v['shape'], 2), round(v['shift'], 2)) for m, v in r.items()})
+for g, r in out['results'].items(): print(g, {m: (round(v['seam'], 3), round(v['warp'], 2), round(v['shape'], 2), round(v['shift'], 2)) for m, v in r.items()})

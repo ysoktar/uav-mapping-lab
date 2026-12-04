@@ -6,7 +6,7 @@ export type G = 'rtk' | 'cift' | 'siradan';
 export type P = 'canli' | 'toplu' | 'sfm_jetson' | 'sfm_yer';
 export type EvalMethod = 'gps' | 'toplu' | 'sfm_duz' | 'sfm_dsm';
 
-export interface MethodResult { seam: number; seamSd: number; seamP90: number; shift: number; shape: number; seamPx: number; secondsPython?: number }
+export interface MethodResult { seam: number; seamSd: number; seamP90: number; shift: number; shape: number; warp?: number; seamPx: number; secondsPython?: number }
 export interface Dataset {
   id: string; title: string; terrain: string; platform: string; gps: string; source: string; license: string; gcp: boolean;
   images: number; registered: number; pairs: number; points: number; aglM: number; reliefM: number; gsdCm960: number; refFitM: number;
@@ -16,38 +16,46 @@ export interface Dataset {
 }
 export interface Study { datasets: Dataset[] }
 
-export const GPS_OPTS: Record<G, { name: string; short: string; part: string; sigma: string; setupMin: [number, number]; logistics: number; risk: number; why: string }> = {
-  siradan: { name: 'Sıradan GPS (tek frekans, ör. u-blox M10)', short: 'Sıradan GPS', part: 'm10', sigma: '~2–4 m', setupMin: [0, 0], logistics: 10, risk: 0,
+export interface GpsOpt { name: string; short: string; part: string; sigma: string; setupMin: [number, number]; siteParts: string[]; chain: string[]; why: string }
+export const GPS_OPTS: Record<G, GpsOpt> = {
+  siradan: { name: 'Sıradan GPS (tek frekans, ör. u-blox M10)', short: 'Sıradan GPS', part: 'm10', sigma: '~2–4 m', setupMin: [0, 0], siteParts: [], chain: ['GPS alıcısı'],
     why: 'Uçakla birlikte gelir, sahada hiçbir şey kurulmaz.' },
-  cift: { name: 'Çift frekanslı GPS, düzeltmesiz (ör. ZED-F9P / UM980 tek başına)', short: 'Çift frekans', part: 'f9p_solo', sigma: '~1 m', setupMin: [0, 0], logistics: 9.5, risk: 0,
+  cift: { name: 'Çift frekanslı GPS, düzeltmesiz (ör. ZED-F9P / UM980 tek başına)', short: 'Çift frekans', part: 'f9p_solo', sigma: '~1 m', setupMin: [0, 0], siteParts: [], chain: ['GPS alıcısı'],
     why: 'Sahada kurulum yok; anten biraz daha büyük ve pahalı.' },
-  rtk: { name: 'RTK, sahada kendi baz istasyonumuz (rover + baz + telsiz)', short: 'RTK + baz', part: 'f9p', sigma: '~2 cm (baza göre)', setupMin: [5, 15], logistics: 3, risk: -2,
+  rtk: { name: 'RTK, sahada kendi baz istasyonumuz (rover + baz + telsiz)', short: 'RTK + baz', part: 'f9p', sigma: '~2 cm (baza göre)', setupMin: [5, 15],
+    siteParts: ['baz GNSS alıcısı', 'baz anteni', 'tripod', 'düzeltme telsizi', 'baz için güç/batarya'], chain: ['GPS alıcısı', 'baz istasyonu (konumunu ölçmüş)', 'düzeltme telsiz bağlantısı'],
     why: 'Ek alıcı, anten, tripod ve telsiz: her biri ayrı bir hata yüzeyi. Baz istasyonu 45 dakikanın içinde kurulup ölçüm yapmalı; ekipman ABD\'ye taşınmalı, telsiz FCC kurallarına uymalı.' },
 };
 
-export const PROC_OPTS: Record<P, { name: string; short: string; where: string; method: EvalMethod; pess?: EvalMethod; risk: number; minutes: string; why: string }> = {
-  canli: { name: 'Canlı GPS mozaiği: fotoğraflar GPS + IMU ile düz zemine yerleştirilir', short: 'Canlı GPS mozaiği', where: 'Jetson, uçarken', method: 'gps', risk: 9,
-    minutes: 'İnişte hazır', why: 'Eşleştirmeye bağlı değil; asla "başarısız" olmaz ama dikişler GPS hatası kadar kırık.' },
-  toplu: { name: 'İki boyutlu toplu hizalama: komşu fotoğrafların ortak noktalarıyla düzeltilmiş mozaik', short: 'İki boyutlu toplu hizalama', where: 'Jetson, tarama biter bitmez', method: 'toplu', risk: 8,
-    minutes: '~1 dk (tahmin)', why: 'Dikişleri kapatır ama harita çarpılabilir (izdüşüm). Eşleşme bulunamazsa GPS mozaiğine geri düşer.' },
-  sfm_jetson: { name: 'Fotogrametri (SfM + yüzey modeli + ortofoto, ör. OpenDroneMap) uçaktaki Jetson\'da', short: 'Fotogrametri, Jetson', where: 'Jetson, uçuşun geri kalanında', method: 'sfm_dsm', pess: 'sfm_duz', risk: 5,
-    minutes: 'süre aşağıda tahmin', why: 'En iyi harita. Uçak başka görevleri yaparken işler; dokusuz zeminde (çimen, tarla) kurulamayabilir.' },
-  sfm_yer: { name: 'Fotogrametri yerde, GPU\'lu dizüstünde (fotoğraflar inişte aktarılır)', short: 'Fotogrametri, dizüstü', where: 'Yer istasyonu, inişten sonra', method: 'sfm_dsm', pess: 'sfm_duz', risk: 6,
-    minutes: 'süre aşağıda tahmin', why: 'Jetson\'dan hızlı ama ancak inişten sonra başlar; aktarım adımı ekler.' },
+export interface ProcOpt { name: string; short: string; where: string; method: EvalMethod; pess?: EvalMethod; chain: string[]; why: string }
+const BASE_CHAIN = ['kamera', 'fotoğraf–GPS zaman eşlemesi', 'Jetson kayıt ve mozaik yazılımı'];
+export const PROC_OPTS: Record<P, ProcOpt> = {
+  canli: { name: 'Canlı GPS mozaiği: fotoğraflar GPS + IMU ile düz zemine yerleştirilir', short: 'Canlı GPS mozaiği', where: 'Jetson, uçarken', method: 'gps', chain: BASE_CHAIN,
+    why: 'Eşleştirmeye bağlı değil; dikişler GPS hatası kadar kırık.' },
+  toplu: { name: 'İki boyutlu toplu hizalama: komşu fotoğrafların ortak noktalarıyla düzeltilmiş mozaik', short: 'İki boyutlu toplu hizalama', where: 'Jetson, tarama biter bitmez', method: 'toplu',
+    chain: [...BASE_CHAIN, 'fotoğraf eşleştirme'], why: 'Dikişleri kapatır ama harita çarpılabilir. Eşleşme bulunamazsa GPS mozaiğine geri düşer.' },
+  sfm_jetson: { name: 'Fotogrametri (SfM + yüzey modeli + ortofoto, ör. OpenDroneMap) uçaktaki Jetson\'da', short: 'Fotogrametri, Jetson', where: 'Jetson, uçuşun geri kalanında', method: 'sfm_dsm', pess: 'sfm_duz',
+    chain: [...BASE_CHAIN, 'fotoğraf eşleştirme', 'fotogrametri modelinin kurulması'], why: 'Uçak başka görevleri yaparken işleyebilir; dokusuz zeminde (çimen, tarla) model kurulamayabilir.' },
+  sfm_yer: { name: 'Fotogrametri yerde, GPU\'lu dizüstünde (fotoğraflar inişte aktarılır)', short: 'Fotogrametri, dizüstü', where: 'Yer istasyonu, inişten sonra', method: 'sfm_dsm', pess: 'sfm_duz',
+    chain: [...BASE_CHAIN, 'fotoğraf eşleştirme', 'fotogrametri modelinin kurulması', 'dizüstüne aktarım', 'dizüstü bilgisayar'], why: 'Jetson\'dan hızlı ama ancak inişten sonra başlar; aktarım adımı ekler.' },
 };
 
-export interface Criterion { id: string; name: string; rule: string; unit: string; weight: number; measured: boolean; help: string }
+/** Ölçütler: hepsinde düşük değer iyi. Kaynak: ölçüldü (uçuşlardan), sayım (listeden sayılır), katalog (fiyat), tahmin (ölçülmedi). */
+export interface Criterion { id: string; name: string; rule: string; unit: string; source: 'ölçüldü' | 'sayım' | 'katalog' | 'tahmin'; log?: boolean; help: string }
 export const CRITERIA: Criterion[] = [
-  { id: 'seam', name: 'Dikiş kalitesi', rule: '3.5.2 stitching', unit: 'cm', weight: 30, measured: true, help: 'Aynı yer iki fotoğrafta haritada kaç cm ayrı düşüyor. Uçuşların ortalaması. Logaritmik puan: 2 cm → 10, 300 cm → 0.' },
-  { id: 'shape', name: 'İzdüşüm doğruluğu', rule: '3.5.2 projection accuracy', unit: 'm', weight: 20, measured: true, help: 'Harita çarpık mı: ortak kayma çıkarıldıktan sonra kalan yer hatası. Logaritmik puan: 5 cm → 10, 10 m → 0.' },
-  { id: 'time', name: 'Süreye sığma', rule: '3.1.1 45 dakika', unit: 'dk', weight: 20, measured: false, help: 'Tarama bittikten sonra haritanın hazır olmasına kadar geçen süre + baz istasyonu kurulumu. 0 dk → 10, 25 dk → 0. Tahmin.' },
-  { id: 'risk', name: 'Sağlamlık', rule: 'harita hiç çıkmazsa 0 puan', unit: '/10', weight: 15, measured: false, help: 'Haritanın hiç çıkmama riski (eşleştirme başarısızlığı, bağlantı kopması, fazla parça). Mühendislik yargısı; gerekçeler tabloda.' },
-  { id: 'logistics', name: 'Saha ve lojistik yükü', rule: '3.3 operatör, telsiz kuralları', unit: '/10', weight: 10, measured: false, help: 'Sahada kurulacak ekipman, operatörün eli, ABD\'ye taşıma, telsiz izni. Yargı.' },
-  { id: 'cost', name: 'Maliyet', rule: '—', unit: 'TL', weight: 5, measured: false, help: 'GPS parçasının fiyatı (bilgisayar herkes için aynı: Orin NX 16 GB). En ucuz → 10.' },
+  { id: 'seam', name: 'Dikiş hatası', rule: 'Kural 3.5.2: dikiş', unit: 'cm', source: 'ölçüldü', log: true, help: 'Aynı yer iki fotoğrafta haritada kaç cm ayrı düşüyor; uçuşların ortalaması.' },
+  { id: 'warp', name: 'Çarpılma', rule: 'Kural 3.5.2: izdüşüm doğruluğu', unit: 'm', source: 'ölçüldü', log: true, help: 'Haritaya en iyi oturan döndürme, ölçek ve kaydırma çıkarıldıktan sonra kalan yer hatası: haritanın şekli ne kadar bozuk.' },
+  { id: 'time', name: '45 dakikadan yediği süre', rule: 'Kural 3.1.1', unit: 'dk', source: 'tahmin', help: 'Tarama bittikten sonra haritanın hazır olmasına kadar geçen süre + sahada baz istasyonu kurulumu.' },
+  { id: 'site', name: 'Sahada kurulan ek parça', rule: 'Kural 3.1.1 ve 3.3', unit: 'adet', source: 'sayım', help: 'Uçağın ve yer istasyonunun dışında, süre başladıktan sonra kurulması gereken parçalar.' },
+  { id: 'chain', name: 'Çalışması şart olan parça', rule: 'Harita çıkmazsa 0 puan', unit: 'adet', source: 'sayım', help: 'Haritanın çıkması için hepsi çalışmak zorunda olan parça ve adımlar; her biri bir arıza noktası.' },
+  { id: 'cost', name: 'Maliyet', rule: '—', unit: 'TL', source: 'katalog', help: 'GPS ile ilgili parçaların fiyatı (bilgisayar herkes için aynı).' },
 ];
-
-const clamp = (v: number) => Math.max(0, Math.min(10, v));
-export const logScore = (v: number, best: number, worst: number) => clamp(10 * Math.log(worst / Math.max(v, 1e-6)) / Math.log(worst / best));
+/** Normalleştirme: 12 sistemin içinde en iyi 10, en kötü 0; arası doğrusal (dikiş ve çarpılmada logaritmik: her 10 kat eşit sayılır). Eşik veya puan tablosu yok. */
+export function normalize(vals: number[], log = false) {
+  const f = (v: number) => (log ? Math.log(Math.max(v, 1e-4)) : v);
+  const xs = vals.map(f), lo = Math.min(...xs), hi = Math.max(...xs);
+  return xs.map((x) => (hi - lo < 1e-9 ? 10 : 10 * (hi - x) / (hi - lo)));
+}
 
 /** Fotogrametri süresi (dk) için kaba model: veri setlerinde ölçülen x86 (4 çekirdek) sürelerinden fotoğraf başına özellik + kurma süresi,
  *  eşleştirme ise GPS'e göre en yakın 20 komşuyla (ölçümde bütün çiftler eşleştirildi). ÖLÇÜLMEDİ: cihaz çarpanları tahmindir. */
