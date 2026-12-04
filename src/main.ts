@@ -42,6 +42,14 @@ const termOf = (e: Event) => (e.target as Element | null)?.closest?.('.term') as
 document.addEventListener('mouseover', (e) => { const t = termOf(e); if (t) showTip(e as MouseEvent, t.dataset.tip!); });
 document.addEventListener('mouseout', (e) => { if (termOf(e)) hideTip(); });
 document.addEventListener('click', (e) => { const t = termOf(e); if (t) { e.preventDefault(); showTip(e as MouseEvent, t.dataset.tip!); } });
+// sayfa içi bağlantılar (#bolum): hash yönlendirmesini bozmadan kaydır
+document.addEventListener('click', (e) => {
+  const a = (e.target as Element | null)?.closest?.('a[href^="#"]') as HTMLAnchorElement | null;
+  const h = a?.getAttribute('href');
+  if (!a || !h || h.startsWith('#/') || h === '#') return;
+  e.preventDefault();
+  document.getElementById(h.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 route();
 
 const themeBtn = document.getElementById('theme')!;

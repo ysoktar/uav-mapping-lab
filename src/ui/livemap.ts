@@ -18,12 +18,15 @@ export class LiveMap {
   private n = 0;
   private shown = -1;
   private timer = 0;
+  private gen = 0;
+  private ready: Promise<void> = Promise.resolve();
+  private markReady: () => void = () => {};
 
   constructor() {
     this.el = document.createElement('div');
     this.el.className = 'livemap';
     this.el.innerHTML = `<div class="lm-head"><b>Canlı görünüm</b><span class="small muted lm-info"></span><button class="mini lm-play">Uçuşu oynat</button></div><div class="lm-stack"><canvas width="${SIZE}" height="${SIZE}"></canvas><canvas class="lm-top" width="${SIZE}" height="${SIZE}"></canvas></div>
-      <p class="small muted lm-legend">Kırmızı üçgen: uçak · kırmızı çizgi: uçtuğu yol · fotoğraflar: o ana kadar yere yerleşen kısım. Gerçek uçuşta fotoğraflar yalnız GPS ve kamera açısıyla, düz zemin kabulüyle yerleştirilir (canlı GPS mozaiği); dikişlerdeki kaymalar bu yüzdendir.</p>`;
+      <p class="small muted lm-legend">Kırmızı üçgen: uçak · kırmızı çizgi: uçtuğu yol · fotoğraflar: o ana kadar yere yerleşen kısım. Gerçek uçuşta fotoğraflar yalnız konum ve kamera açısıyla, düz zemin kabulüyle yerleştirilir (canlı GPS mozaiği gibi); ağaç ve binalardaki dikiş kaymaları bu yüzdendir.</p>`;
     this.cv = this.el.querySelector('canvas')!;
     this.g = this.cv.getContext('2d')!;
     this.o = this.el.querySelector<HTMLCanvasElement>('.lm-top')!.getContext('2d')!;
@@ -32,8 +35,9 @@ export class LiveMap {
   }
 
   /** Oynatma: her fotoğraf ~120 ms. */
-  play() {
+  async play() {
     clearInterval(this.timer);
+    await this.ready;
     let k = 0;
     this.timer = window.setInterval(() => { this.show(k++); if (k >= this.n) clearInterval(this.timer); }, 120);
   }
@@ -44,7 +48,9 @@ export class LiveMap {
 
   /** Gerçek uçuş: meta.json + fotoğraflar. */
   async loadReal(baseUrl: string) {
+    this.ready = new Promise((r) => (this.markReady = r));
     const meta: Meta = await fetch(new URL('meta.json', baseUrl)).then((r) => r.json());
+    this.stop(); this.shown = -1; const gen = ++this.gen;
     const fr = meta.frames.filter((f) => f.gimbalPitch < -60);
     this.n = fr.length;
     const imgs: (HTMLImageElement | null)[] = fr.map(() => null);
@@ -55,7 +61,9 @@ export class LiveMap {
       const fwd = f.relAlt * Math.tan(tilt);
       return { x: f.east + Math.sin(yaw) * fwd, y: f.north + Math.cos(yaw) * fwd, cx: f.east, cy: f.north, yaw, mpp: f.relAlt / meta.focalPx / Math.cos(tilt) };
     });
-    const w = meta.width, h = Math.round(w * 2 / 3);
+    await load(0);
+    if (gen !== this.gen) return;
+    const w = meta.width, h = imgs[0] ? Math.round(w * imgs[0].naturalHeight / imgs[0].naturalWidth) : Math.round(w * 2 / 3);
     const half = Math.hypot(w, h) / 2 * Math.max(...geo.map((q) => q.mpp));
     const xs = geo.map((q) => q.x), ys = geo.map((q) => q.y);
     const x0 = Math.min(...xs) - half, x1 = Math.max(...xs) + half, y0 = Math.min(...ys) - half, y1 = Math.max(...ys) + half;
@@ -94,8 +102,9 @@ export class LiveMap {
       this.info.textContent = `${k + 1}/${this.n} fotoğraf · kapsanan alan ${fmt(covered.size * cell * cell / 10000, 2)} ha${t0 && t ? ` · uçuşun ${fmt((t - t0) / 60000, 1)}. dakikası` : ''}`;
     };
     // fotoğrafları sırayla indir (ilk birkaç tanesi hemen)
-    this.show(0);
+    this.show(0); this.markReady();
     for (let i = 0; i < fr.length; i += 8) {
+      if (gen !== this.gen) return;
       await Promise.all(Array.from({ length: Math.min(8, fr.length - i) }, (_, j) => load(i + j)));
       if (this.shown >= i) { const k = this.shown; this.shown = -1; drawn = -1; covered.clear(); this.show(k); }
     }
@@ -103,6 +112,7 @@ export class LiveMap {
 
   /** Simülasyon: bilinen arazi haritası, kamera alanları, uçuş yolu (harita pikselinde). */
   loadSim(map: ImageData, footprints: [number, number][][], centers: [number, number][]) {
+    this.gen++;
     this.n = centers.length;
     const src = document.createElement('canvas'); src.width = map.width; src.height = map.height; src.getContext('2d')!.putImageData(map, 0, 0);
     const s = SIZE / Math.max(map.width, map.height);

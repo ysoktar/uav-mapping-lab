@@ -4,7 +4,9 @@
   "gps": "Yaln\u0131z GPS + IMU, d\u00fcz zemine izd\u00fc\u015f\u00fcm (u\u00e7u\u015fta canl\u0131)",
   "toplu": "2B toplu hizalama (u\u00e7u\u015f sonras\u0131)",
   "sfm_duz": "Fotogrametri (SfM) + tek d\u00fcz zemine ortofoto (k\u00f6t\u00fcmser s\u0131n\u0131r)",
-  "sfm_dsm": "Fotogrametri (SfM) + y\u00fczey modeline ortofoto (iyimser s\u0131n\u0131r; ODM/Metashape bu ikisinin aras\u0131nda)"
+  "gps_dem": "Canl\u0131 mozaik + haz\u0131r arazi y\u00fckseklik modeli (zemin; a\u011fa\u00e7 ve bina yok)",
+  "sfm_dsm": "Fotogrametri (SfM) + 2 m h\u00fccreli y\u00fczey modeline ortofoto (ger\u00e7ek ortofotoya yak\u0131n)",
+  "sfm_ideal": "Fotogrametri + kusursuz y\u00fczey (her noktan\u0131n kendi y\u00fcksekli\u011fi): alt s\u0131n\u0131r"
  },
  "grades": {
   "rtk": "RTK (\u03c3 0,02 m)",
@@ -21,6 +23,258 @@
    "source": "https://github.com/OpenDroneMap/odm_data_helenenschacht",
    "license": "GPL-3.0",
    "gcp": true,
+   "warpOk": true,
+   "imuRuns": [
+    {
+     "tiltDeg": 0.3,
+     "results": {
+      "rtk": {
+       "gps": {
+        "seam": 0.817,
+        "warp": 1.0446
+       },
+       "gps_dem": {
+        "seam": 0.5343,
+        "warp": 0.3451
+       },
+       "toplu": {
+        "seam": 0.2317,
+        "warp": 1.2282
+       },
+       "sfm_duz": {
+        "seam": 0.4562,
+        "warp": 0.98
+       },
+       "sfm_dsm": {
+        "seam": 0.0526,
+        "warp": 0.0033
+       },
+       "sfm_ideal": {
+        "seam": 0.0255,
+        "warp": 0.0033
+       }
+      },
+      "cift": {
+       "gps": {
+        "seam": 1.7705,
+        "warp": 1.5842
+       },
+       "gps_dem": {
+        "seam": 1.6319,
+        "warp": 1.1929
+       },
+       "toplu": {
+        "seam": 0.1983,
+        "warp": 1.4457
+       },
+       "sfm_duz": {
+        "seam": 0.4417,
+        "warp": 0.9917
+       },
+       "sfm_dsm": {
+        "seam": 0.0524,
+        "warp": 0.1706
+       },
+       "sfm_ideal": {
+        "seam": 0.0255,
+        "warp": 0.1706
+       }
+      },
+      "siradan": {
+       "gps": {
+        "seam": 3.8919,
+        "warp": 2.9582
+       },
+       "gps_dem": {
+        "seam": 3.8235,
+        "warp": 2.8056
+       },
+       "toplu": {
+        "seam": 0.176,
+        "warp": 1.4666
+       },
+       "sfm_duz": {
+        "seam": 0.4704,
+        "warp": 1.0324
+       },
+       "sfm_dsm": {
+        "seam": 0.0522,
+        "warp": 0.434
+       },
+       "sfm_ideal": {
+        "seam": 0.0254,
+        "warp": 0.434
+       }
+      }
+     }
+    },
+    {
+     "tiltDeg": 1.0,
+     "results": {
+      "rtk": {
+       "gps": {
+        "seam": 1.3881,
+        "warp": 1.3077
+       },
+       "gps_dem": {
+        "seam": 1.2472,
+        "warp": 0.8002
+       },
+       "toplu": {
+        "seam": 0.2202,
+        "warp": 1.444
+       },
+       "sfm_duz": {
+        "seam": 0.4549,
+        "warp": 0.9801
+       },
+       "sfm_dsm": {
+        "seam": 0.0526,
+        "warp": 0.0034
+       },
+       "sfm_ideal": {
+        "seam": 0.0255,
+        "warp": 0.0034
+       }
+      },
+      "cift": {
+       "gps": {
+        "seam": 2.0993,
+        "warp": 1.808
+       },
+       "gps_dem": {
+        "seam": 1.9943,
+        "warp": 1.3919
+       },
+       "toplu": {
+        "seam": 0.2048,
+        "warp": 1.4726
+       },
+       "sfm_duz": {
+        "seam": 0.38,
+        "warp": 0.9954
+       },
+       "sfm_dsm": {
+        "seam": 0.0524,
+        "warp": 0.1766
+       },
+       "sfm_ideal": {
+        "seam": 0.0255,
+        "warp": 0.1766
+       }
+      },
+      "siradan": {
+       "gps": {
+        "seam": 4.0439,
+        "warp": 3.0829
+       },
+       "gps_dem": {
+        "seam": 3.9792,
+        "warp": 2.8785
+       },
+       "toplu": {
+        "seam": 0.1874,
+        "warp": 1.4878
+       },
+       "sfm_duz": {
+        "seam": 0.3482,
+        "warp": 1.0484
+       },
+       "sfm_dsm": {
+        "seam": 0.0522,
+        "warp": 0.4509
+       },
+       "sfm_ideal": {
+        "seam": 0.0254,
+        "warp": 0.4509
+       }
+      }
+     }
+    },
+    {
+     "tiltDeg": 3.0,
+     "results": {
+      "rtk": {
+       "gps": {
+        "seam": 3.55,
+        "warp": 2.5223
+       },
+       "gps_dem": {
+        "seam": 3.5733,
+        "warp": 2.198
+       },
+       "toplu": {
+        "seam": 0.2545,
+        "warp": 1.632
+       },
+       "sfm_duz": {
+        "seam": 0.4549,
+        "warp": 0.9801
+       },
+       "sfm_dsm": {
+        "seam": 0.0526,
+        "warp": 0.0034
+       },
+       "sfm_ideal": {
+        "seam": 0.0255,
+        "warp": 0.0034
+       }
+      },
+      "cift": {
+       "gps": {
+        "seam": 3.9112,
+        "warp": 2.8264
+       },
+       "gps_dem": {
+        "seam": 3.9435,
+        "warp": 2.4923
+       },
+       "toplu": {
+        "seam": 0.2522,
+        "warp": 1.6384
+       },
+       "sfm_duz": {
+        "seam": 0.38,
+        "warp": 0.9954
+       },
+       "sfm_dsm": {
+        "seam": 0.0524,
+        "warp": 0.1766
+       },
+       "sfm_ideal": {
+        "seam": 0.0255,
+        "warp": 0.1766
+       }
+      },
+      "siradan": {
+       "gps": {
+        "seam": 5.2651,
+        "warp": 3.8057
+       },
+       "gps_dem": {
+        "seam": 5.2991,
+        "warp": 3.5781
+       },
+       "toplu": {
+        "seam": 0.2457,
+        "warp": 1.6463
+       },
+       "sfm_duz": {
+        "seam": 0.3482,
+        "warp": 1.0484
+       },
+       "sfm_dsm": {
+        "seam": 0.0522,
+        "warp": 0.4509
+       },
+       "sfm_ideal": {
+        "seam": 0.0254,
+        "warp": 0.4509
+       }
+      }
+     }
+    }
+   ],
    "images": 176,
    "registered": 166,
    "pairs": 861,
@@ -68,7 +322,7 @@
       "shift": 1.5112,
       "shape": 1.4552,
       "warp": 1.2282,
-      "secondsPython": 18.9753,
+      "secondsPython": 27.4373,
       "seamPx": 3.52
      },
      "sfm_duz": {
@@ -81,6 +335,15 @@
       "seamPx": 6.93
      },
      "sfm_dsm": {
+      "seam": 0.0526,
+      "seamSd": 0.0,
+      "seamP90": 0.0703,
+      "shift": 0.023,
+      "shape": 0.0054,
+      "warp": 0.0033,
+      "seamPx": 0.8
+     },
+     "sfm_ideal": {
       "seam": 0.0255,
       "seamSd": 0.0,
       "seamP90": 0.0425,
@@ -116,7 +379,7 @@
       "shift": 5.4758,
       "shape": 5.4194,
       "warp": 1.4457,
-      "secondsPython": 18.1978,
+      "secondsPython": 25.796,
       "seamPx": 3.01
      },
      "sfm_duz": {
@@ -129,6 +392,15 @@
       "seamPx": 6.71
      },
      "sfm_dsm": {
+      "seam": 0.0524,
+      "seamSd": 0.0002,
+      "seamP90": 0.0701,
+      "shift": 1.1546,
+      "shape": 0.2747,
+      "warp": 0.1706,
+      "seamPx": 0.8
+     },
+     "sfm_ideal": {
       "seam": 0.0255,
       "seamSd": 0.0001,
       "seamP90": 0.0425,
@@ -164,7 +436,7 @@
       "shift": 9.0272,
       "shape": 8.8537,
       "warp": 1.4666,
-      "secondsPython": 19.1309,
+      "secondsPython": 25.025,
       "seamPx": 2.67
      },
      "sfm_duz": {
@@ -177,6 +449,15 @@
       "seamPx": 7.14
      },
      "sfm_dsm": {
+      "seam": 0.0522,
+      "seamSd": 0.0005,
+      "seamP90": 0.0697,
+      "shift": 2.8955,
+      "shape": 0.6843,
+      "warp": 0.434,
+      "seamPx": 0.79
+     },
+     "sfm_ideal": {
       "seam": 0.0254,
       "seamSd": 0.0002,
       "seamP90": 0.0423,
@@ -184,6 +465,1377 @@
       "shape": 0.6843,
       "warp": 0.434,
       "seamPx": 0.39
+     }
+    }
+   }
+  },
+  {
+   "id": "lewis",
+   "title": "Lewis",
+   "terrain": "K\u0131rsal alan",
+   "platform": "Canon S100",
+   "gps": "S\u0131radan",
+   "source": "https://github.com/OpenDroneMap/odm_data_lewis",
+   "license": "CC0-1.0",
+   "gcp": false,
+   "warpOk": false,
+   "imuRuns": [
+    {
+     "tiltDeg": 0.3,
+     "results": {
+      "rtk": {
+       "gps": {
+        "seam": 3.213,
+        "warp": 15.6624
+       },
+       "gps_dem": {
+        "seam": 2.6628,
+        "warp": 11.8165
+       },
+       "toplu": {
+        "seam": 1.4503,
+        "warp": 15.1766
+       },
+       "sfm_duz": {
+        "seam": 2.1142,
+        "warp": 13.9234
+       },
+       "sfm_dsm": {
+        "seam": 0.9335,
+        "warp": 0.2824
+       },
+       "sfm_ideal": {
+        "seam": 0.0788,
+        "warp": 0.2824
+       }
+      },
+      "cift": {
+       "gps": {
+        "seam": 4.0946,
+        "warp": 15.7568
+       },
+       "gps_dem": {
+        "seam": 3.7914,
+        "warp": 12.139
+       },
+       "toplu": {
+        "seam": 1.3889,
+        "warp": 15.0668
+       },
+       "sfm_duz": {
+        "seam": 2.0638,
+        "warp": 17.9761
+       },
+       "sfm_dsm": {
+        "seam": 0.933,
+        "warp": 11.2473
+       },
+       "sfm_ideal": {
+        "seam": 0.0788,
+        "warp": 11.2473
+       }
+      },
+      "siradan": {
+       "gps": {
+        "seam": 6.9837,
+        "warp": 16.746
+       },
+       "gps_dem": {
+        "seam": 6.8529,
+        "warp": 13.9251
+       },
+       "toplu": {
+        "seam": 1.2491,
+        "warp": 17.2619
+       },
+       "sfm_duz": {
+        "seam": 2.0942,
+        "warp": 24.0476
+       },
+       "sfm_dsm": {
+        "seam": 0.9323,
+        "warp": 20.9899
+       },
+       "sfm_ideal": {
+        "seam": 0.0789,
+        "warp": 20.9899
+       }
+      }
+     }
+    },
+    {
+     "tiltDeg": 1.0,
+     "results": {
+      "rtk": {
+       "gps": {
+        "seam": 5.1532,
+        "warp": 22.343
+       },
+       "gps_dem": {
+        "seam": 5.0138,
+        "warp": 20.0994
+       },
+       "toplu": {
+        "seam": 1.7192,
+        "warp": 21.5579
+       },
+       "sfm_duz": {
+        "seam": 2.1145,
+        "warp": 13.9257
+       },
+       "sfm_dsm": {
+        "seam": 0.9335,
+        "warp": 0.3092
+       },
+       "sfm_ideal": {
+        "seam": 0.0788,
+        "warp": 0.3092
+       }
+      },
+      "cift": {
+       "gps": {
+        "seam": 5.616,
+        "warp": 22.1963
+       },
+       "gps_dem": {
+        "seam": 5.5786,
+        "warp": 20.0444
+       },
+       "toplu": {
+        "seam": 1.651,
+        "warp": 21.9374
+       },
+       "sfm_duz": {
+        "seam": 2.0919,
+        "warp": 19.0395
+       },
+       "sfm_dsm": {
+        "seam": 0.9357,
+        "warp": 11.3944
+       },
+       "sfm_ideal": {
+        "seam": 0.0791,
+        "warp": 11.3944
+       }
+      },
+      "siradan": {
+       "gps": {
+        "seam": 7.8735,
+        "warp": 22.5968
+       },
+       "gps_dem": {
+        "seam": 7.8606,
+        "warp": 20.5888
+       },
+       "toplu": {
+        "seam": 1.3029,
+        "warp": 26.4867
+       },
+       "sfm_duz": {
+        "seam": 2.1983,
+        "warp": 24.1488
+       },
+       "sfm_dsm": {
+        "seam": 0.9391,
+        "warp": 19.6496
+       },
+       "sfm_ideal": {
+        "seam": 0.0795,
+        "warp": 19.6496
+       }
+      }
+     }
+    },
+    {
+     "tiltDeg": 3.0,
+     "results": {
+      "rtk": {
+       "gps": {
+        "seam": 12.8524,
+        "warp": 30.0741
+       },
+       "gps_dem": {
+        "seam": 12.8188,
+        "warp": 29.2158
+       },
+       "toplu": {
+        "seam": 0.743,
+        "warp": 42.4277
+       },
+       "sfm_duz": {
+        "seam": 2.1145,
+        "warp": 13.9257
+       },
+       "sfm_dsm": {
+        "seam": 0.9335,
+        "warp": 0.3092
+       },
+       "sfm_ideal": {
+        "seam": 0.0788,
+        "warp": 0.3092
+       }
+      },
+      "cift": {
+       "gps": {
+        "seam": 12.9368,
+        "warp": 29.8848
+       },
+       "gps_dem": {
+        "seam": 12.9115,
+        "warp": 28.9132
+       },
+       "toplu": {
+        "seam": 0.7001,
+        "warp": 37.541
+       },
+       "sfm_duz": {
+        "seam": 2.0919,
+        "warp": 19.0395
+       },
+       "sfm_dsm": {
+        "seam": 0.9357,
+        "warp": 11.3944
+       },
+       "sfm_ideal": {
+        "seam": 0.0791,
+        "warp": 11.3944
+       }
+      },
+      "siradan": {
+       "gps": {
+        "seam": 13.9569,
+        "warp": 30.0428
+       },
+       "gps_dem": {
+        "seam": 13.9022,
+        "warp": 28.7869
+       },
+       "toplu": {
+        "seam": 0.4049,
+        "warp": 50.5829
+       },
+       "sfm_duz": {
+        "seam": 2.1983,
+        "warp": 24.1488
+       },
+       "sfm_dsm": {
+        "seam": 0.9391,
+        "warp": 19.6496
+       },
+       "sfm_ideal": {
+        "seam": 0.0795,
+        "warp": 19.6496
+       }
+      }
+     }
+    }
+   ],
+   "images": 145,
+   "registered": 142,
+   "pairs": 318,
+   "points": 4481,
+   "aglM": 72.1,
+   "reliefM": 40.0,
+   "gsdCm960": 10.42,
+   "refFitM": 6.457,
+   "sfm": {
+    "extract_s": 52.971649408340454,
+    "match_s": 271.49966049194336,
+    "map_s": 80.12649416923523,
+    "models": 2,
+    "registered": 142,
+    "images": 145,
+    "points": 46585,
+    "reproj": 0.5186205873535754
+   },
+   "imu": {
+    "yawDeg": 1.0,
+    "tiltDeg": 0.3
+   },
+   "results": {
+    "rtk": {
+     "gps": {
+      "seam": 3.213,
+      "seamSd": 0.0838,
+      "seamP90": 5.6052,
+      "shift": 15.9335,
+      "shape": 15.5407,
+      "warp": 15.6624,
+      "seamPx": 30.82
+     },
+     "gps_dem": {
+      "seam": 2.6628,
+      "seamSd": 0.1199,
+      "seamP90": 5.0482,
+      "shift": 9.9639,
+      "shape": 10.4632,
+      "warp": 11.8165,
+      "seamPx": 25.55
+     },
+     "toplu": {
+      "seam": 1.4503,
+      "seamSd": 0.03,
+      "seamP90": 2.7459,
+      "shift": 15.1788,
+      "shape": 14.8742,
+      "warp": 15.1766,
+      "secondsPython": 24.4413,
+      "seamPx": 13.91
+     },
+     "sfm_duz": {
+      "seam": 2.1142,
+      "seamSd": 0.0021,
+      "seamP90": 4.3916,
+      "shift": 13.2075,
+      "shape": 13.8242,
+      "warp": 13.9234,
+      "seamPx": 20.28
+     },
+     "sfm_dsm": {
+      "seam": 0.9335,
+      "seamSd": 0.0001,
+      "seamP90": 1.3077,
+      "shift": 0.0903,
+      "shape": 0.1126,
+      "warp": 0.2824,
+      "seamPx": 8.96
+     },
+     "sfm_ideal": {
+      "seam": 0.0788,
+      "seamSd": 0.0,
+      "seamP90": 0.136,
+      "shift": 0.0903,
+      "shape": 0.1126,
+      "warp": 0.2824,
+      "seamPx": 0.76
+     }
+    },
+    "cift": {
+     "gps": {
+      "seam": 4.0946,
+      "seamSd": 0.1208,
+      "seamP90": 7.1707,
+      "shift": 15.9523,
+      "shape": 15.673,
+      "warp": 15.7568,
+      "seamPx": 39.28
+     },
+     "gps_dem": {
+      "seam": 3.7914,
+      "seamSd": 0.1122,
+      "seamP90": 6.7997,
+      "shift": 10.3053,
+      "shape": 10.6791,
+      "warp": 12.139,
+      "seamPx": 36.37
+     },
+     "toplu": {
+      "seam": 1.3889,
+      "seamSd": 0.0472,
+      "seamP90": 2.6908,
+      "shift": 14.3109,
+      "shape": 14.2573,
+      "warp": 15.0668,
+      "secondsPython": 23.1473,
+      "seamPx": 13.32
+     },
+     "sfm_duz": {
+      "seam": 2.0638,
+      "seamSd": 0.081,
+      "seamP90": 4.3488,
+      "shift": 15.1747,
+      "shape": 15.4618,
+      "warp": 17.9761,
+      "seamPx": 19.8
+     },
+     "sfm_dsm": {
+      "seam": 0.933,
+      "seamSd": 0.004,
+      "seamP90": 1.3082,
+      "shift": 4.172,
+      "shape": 4.695,
+      "warp": 11.2473,
+      "seamPx": 8.95
+     },
+     "sfm_ideal": {
+      "seam": 0.0788,
+      "seamSd": 0.0004,
+      "seamP90": 0.1354,
+      "shift": 4.172,
+      "shape": 4.695,
+      "warp": 11.2473,
+      "seamPx": 0.76
+     }
+    },
+    "siradan": {
+     "gps": {
+      "seam": 6.9837,
+      "seamSd": 0.1337,
+      "seamP90": 12.6595,
+      "shift": 16.9474,
+      "shape": 16.589,
+      "warp": 16.746,
+      "seamPx": 67.0
+     },
+     "gps_dem": {
+      "seam": 6.8529,
+      "seamSd": 0.1911,
+      "seamP90": 12.4707,
+      "shift": 12.5974,
+      "shape": 12.6147,
+      "warp": 13.9251,
+      "seamPx": 65.75
+     },
+     "toplu": {
+      "seam": 1.2491,
+      "seamSd": 0.0396,
+      "seamP90": 2.5084,
+      "shift": 31.7091,
+      "shape": 31.4663,
+      "warp": 17.2619,
+      "secondsPython": 23.3806,
+      "seamPx": 11.98
+     },
+     "sfm_duz": {
+      "seam": 2.0942,
+      "seamSd": 0.1381,
+      "seamP90": 4.3818,
+      "shift": 17.7283,
+      "shape": 18.0576,
+      "warp": 24.0476,
+      "seamPx": 20.09
+     },
+     "sfm_dsm": {
+      "seam": 0.9323,
+      "seamSd": 0.0101,
+      "seamP90": 1.3091,
+      "shift": 9.2057,
+      "shape": 10.4289,
+      "warp": 20.9899,
+      "seamPx": 8.94
+     },
+     "sfm_ideal": {
+      "seam": 0.0789,
+      "seamSd": 0.0009,
+      "seamP90": 0.1355,
+      "shift": 9.2057,
+      "shape": 10.4289,
+      "warp": 20.9899,
+      "seamPx": 0.76
+     }
+    }
+   }
+  },
+  {
+   "id": "seneca",
+   "title": "Seneca tarlalar\u0131",
+   "terrain": "D\u00fcz tarla, az doku (yak\u0131n k\u0131z\u0131l\u00f6tesi kamera)",
+   "platform": "Canon ELPH 300 HS (NIR)",
+   "gps": "S\u0131radan",
+   "source": "https://github.com/OpenDroneMap/odm_data_seneca",
+   "license": "ODMData (Ohio DOT)",
+   "gcp": false,
+   "warpOk": true,
+   "imuRuns": [
+    {
+     "tiltDeg": 0.3,
+     "results": {
+      "rtk": {
+       "gps": {
+        "seam": 1.0106,
+        "warp": 0.3834
+       },
+       "gps_dem": {
+        "seam": 0.8339,
+        "warp": 0.3454
+       },
+       "toplu": {
+        "seam": 0.2241,
+        "warp": 0.5201
+       },
+       "sfm_duz": {
+        "seam": 0.4635,
+        "warp": 0.1379
+       },
+       "sfm_dsm": {
+        "seam": 0.0545,
+        "warp": 0.0008
+       },
+       "sfm_ideal": {
+        "seam": 0.0311,
+        "warp": 0.0008
+       }
+      },
+      "cift": {
+       "gps": {
+        "seam": 1.9916,
+        "warp": 1.1326
+       },
+       "gps_dem": {
+        "seam": 1.9405,
+        "warp": 1.1258
+       },
+       "toplu": {
+        "seam": 0.2071,
+        "warp": 1.1813
+       },
+       "sfm_duz": {
+        "seam": 0.4801,
+        "warp": 0.1442
+       },
+       "sfm_dsm": {
+        "seam": 0.0546,
+        "warp": 0.0372
+       },
+       "sfm_ideal": {
+        "seam": 0.0311,
+        "warp": 0.0372
+       }
+      },
+      "siradan": {
+       "gps": {
+        "seam": 4.3974,
+        "warp": 2.6848
+       },
+       "gps_dem": {
+        "seam": 4.4304,
+        "warp": 2.6933
+       },
+       "toplu": {
+        "seam": 0.2015,
+        "warp": 1.5847
+       },
+       "sfm_duz": {
+        "seam": 0.5667,
+        "warp": 0.1705
+       },
+       "sfm_dsm": {
+        "seam": 0.0546,
+        "warp": 0.093
+       },
+       "sfm_ideal": {
+        "seam": 0.0311,
+        "warp": 0.093
+       }
+      }
+     }
+    },
+    {
+     "tiltDeg": 1.0,
+     "results": {
+      "rtk": {
+       "gps": {
+        "seam": 1.749,
+        "warp": 0.9894
+       },
+       "gps_dem": {
+        "seam": 1.6637,
+        "warp": 0.9799
+       },
+       "toplu": {
+        "seam": 0.2745,
+        "warp": 1.6524
+       },
+       "sfm_duz": {
+        "seam": 0.4643,
+        "warp": 0.138
+       },
+       "sfm_dsm": {
+        "seam": 0.0545,
+        "warp": 0.0007
+       },
+       "sfm_ideal": {
+        "seam": 0.0311,
+        "warp": 0.0007
+       }
+      },
+      "cift": {
+       "gps": {
+        "seam": 2.4523,
+        "warp": 1.4363
+       },
+       "gps_dem": {
+        "seam": 2.3963,
+        "warp": 1.4317
+       },
+       "toplu": {
+        "seam": 0.2707,
+        "warp": 1.9285
+       },
+       "sfm_duz": {
+        "seam": 0.5094,
+        "warp": 0.1519
+       },
+       "sfm_dsm": {
+        "seam": 0.0546,
+        "warp": 0.0328
+       },
+       "sfm_ideal": {
+        "seam": 0.0311,
+        "warp": 0.0328
+       }
+      },
+      "siradan": {
+       "gps": {
+        "seam": 4.5645,
+        "warp": 2.7497
+       },
+       "gps_dem": {
+        "seam": 4.5413,
+        "warp": 2.7556
+       },
+       "toplu": {
+        "seam": 0.2632,
+        "warp": 2.309
+       },
+       "sfm_duz": {
+        "seam": 0.5981,
+        "warp": 0.1803
+       },
+       "sfm_dsm": {
+        "seam": 0.0547,
+        "warp": 0.082
+       },
+       "sfm_ideal": {
+        "seam": 0.0312,
+        "warp": 0.082
+       }
+      }
+     }
+    },
+    {
+     "tiltDeg": 3.0,
+     "results": {
+      "rtk": {
+       "gps": {
+        "seam": 4.5476,
+        "warp": 2.903
+       },
+       "gps_dem": {
+        "seam": 4.5524,
+        "warp": 2.9097
+       },
+       "toplu": {
+        "seam": 0.5004,
+        "warp": 4.5712
+       },
+       "sfm_duz": {
+        "seam": 0.4643,
+        "warp": 0.138
+       },
+       "sfm_dsm": {
+        "seam": 0.0545,
+        "warp": 0.0007
+       },
+       "sfm_ideal": {
+        "seam": 0.0311,
+        "warp": 0.0007
+       }
+      },
+      "cift": {
+       "gps": {
+        "seam": 4.8773,
+        "warp": 3.1072
+       },
+       "gps_dem": {
+        "seam": 4.8861,
+        "warp": 3.1121
+       },
+       "toplu": {
+        "seam": 0.4972,
+        "warp": 4.6009
+       },
+       "sfm_duz": {
+        "seam": 0.5094,
+        "warp": 0.1519
+       },
+       "sfm_dsm": {
+        "seam": 0.0546,
+        "warp": 0.0328
+       },
+       "sfm_ideal": {
+        "seam": 0.0311,
+        "warp": 0.0328
+       }
+      },
+      "siradan": {
+       "gps": {
+        "seam": 6.235,
+        "warp": 3.9051
+       },
+       "gps_dem": {
+        "seam": 6.2587,
+        "warp": 3.9209
+       },
+       "toplu": {
+        "seam": 0.4824,
+        "warp": 4.744
+       },
+       "sfm_duz": {
+        "seam": 0.5981,
+        "warp": 0.1803
+       },
+       "sfm_dsm": {
+        "seam": 0.0547,
+        "warp": 0.082
+       },
+       "sfm_ideal": {
+        "seam": 0.0312,
+        "warp": 0.082
+       }
+      }
+     }
+    }
+   ],
+   "images": 167,
+   "registered": 164,
+   "pairs": 549,
+   "points": 16856,
+   "aglM": 63.2,
+   "reliefM": 5.7,
+   "gsdCm960": 9.31,
+   "refFitM": 2.481,
+   "sfm": {
+    "extract_s": 52.099220514297485,
+    "match_s": 319.455863237381,
+    "map_s": 107.77929615974426,
+    "models": 1,
+    "registered": 164,
+    "images": 167,
+    "points": 61658,
+    "reproj": 0.31253864170820655
+   },
+   "imu": {
+    "yawDeg": 1.0,
+    "tiltDeg": 0.3
+   },
+   "results": {
+    "rtk": {
+     "gps": {
+      "seam": 1.0106,
+      "seamSd": 0.0624,
+      "seamP90": 1.6818,
+      "shift": 0.4925,
+      "shape": 0.3839,
+      "warp": 0.3834,
+      "seamPx": 10.85
+     },
+     "gps_dem": {
+      "seam": 0.8339,
+      "seamSd": 0.0733,
+      "seamP90": 1.3672,
+      "shift": 0.4617,
+      "shape": 0.3455,
+      "warp": 0.3454,
+      "seamPx": 8.96
+     },
+     "toplu": {
+      "seam": 0.2241,
+      "seamSd": 0.0141,
+      "seamP90": 0.3715,
+      "shift": 0.6214,
+      "shape": 0.529,
+      "warp": 0.5201,
+      "secondsPython": 22.7264,
+      "seamPx": 2.41
+     },
+     "sfm_duz": {
+      "seam": 0.4635,
+      "seamSd": 0.001,
+      "seamP90": 1.0409,
+      "shift": 0.1341,
+      "shape": 0.1346,
+      "warp": 0.1379,
+      "seamPx": 4.98
+     },
+     "sfm_dsm": {
+      "seam": 0.0545,
+      "seamSd": 0.0,
+      "seamP90": 0.0862,
+      "shift": 0.0151,
+      "shape": 0.0048,
+      "warp": 0.0008,
+      "seamPx": 0.59
+     },
+     "sfm_ideal": {
+      "seam": 0.0311,
+      "seamSd": 0.0,
+      "seamP90": 0.056,
+      "shift": 0.0151,
+      "shape": 0.0048,
+      "warp": 0.0008,
+      "seamPx": 0.33
+     }
+    },
+    "cift": {
+     "gps": {
+      "seam": 1.9916,
+      "seamSd": 0.1115,
+      "seamP90": 3.2195,
+      "shift": 1.4159,
+      "shape": 1.1546,
+      "warp": 1.1326,
+      "seamPx": 21.39
+     },
+     "gps_dem": {
+      "seam": 1.9405,
+      "seamSd": 0.1127,
+      "seamP90": 3.183,
+      "shift": 1.4103,
+      "shape": 1.1503,
+      "warp": 1.1258,
+      "seamPx": 20.84
+     },
+     "toplu": {
+      "seam": 0.2071,
+      "seamSd": 0.0105,
+      "seamP90": 0.3394,
+      "shift": 1.538,
+      "shape": 1.2739,
+      "warp": 1.1813,
+      "secondsPython": 21.7483,
+      "seamPx": 2.22
+     },
+     "sfm_duz": {
+      "seam": 0.4801,
+      "seamSd": 0.0443,
+      "seamP90": 1.0807,
+      "shift": 0.7786,
+      "shape": 0.28,
+      "warp": 0.1442,
+      "seamPx": 5.16
+     },
+     "sfm_dsm": {
+      "seam": 0.0546,
+      "seamSd": 0.0001,
+      "seamP90": 0.0863,
+      "shift": 0.7524,
+      "shape": 0.236,
+      "warp": 0.0372,
+      "seamPx": 0.59
+     },
+     "sfm_ideal": {
+      "seam": 0.0311,
+      "seamSd": 0.0,
+      "seamP90": 0.056,
+      "shift": 0.7524,
+      "shape": 0.236,
+      "warp": 0.0372,
+      "seamPx": 0.33
+     }
+    },
+    "siradan": {
+     "gps": {
+      "seam": 4.3974,
+      "seamSd": 0.2971,
+      "seamP90": 7.2953,
+      "shift": 3.3676,
+      "shape": 2.75,
+      "warp": 2.6848,
+      "seamPx": 47.23
+     },
+     "gps_dem": {
+      "seam": 4.4304,
+      "seamSd": 0.2854,
+      "seamP90": 7.3269,
+      "shift": 3.3798,
+      "shape": 2.7616,
+      "warp": 2.6933,
+      "seamPx": 47.59
+     },
+     "toplu": {
+      "seam": 0.2015,
+      "seamSd": 0.0094,
+      "seamP90": 0.3289,
+      "shift": 3.2076,
+      "shape": 2.5668,
+      "warp": 1.5847,
+      "secondsPython": 21.0613,
+      "seamPx": 2.16
+     },
+     "sfm_duz": {
+      "seam": 0.5667,
+      "seamSd": 0.0842,
+      "seamP90": 1.2389,
+      "shift": 1.8922,
+      "shape": 0.6052,
+      "warp": 0.1705,
+      "seamPx": 6.09
+     },
+     "sfm_dsm": {
+      "seam": 0.0546,
+      "seamSd": 0.0002,
+      "seamP90": 0.0864,
+      "shift": 1.8803,
+      "shape": 0.5903,
+      "warp": 0.093,
+      "seamPx": 0.59
+     },
+     "sfm_ideal": {
+      "seam": 0.0311,
+      "seamSd": 0.0001,
+      "seamP90": 0.0561,
+      "shift": 1.8803,
+      "shape": 0.5903,
+      "warp": 0.093,
+      "seamPx": 0.33
+     }
+    }
+   }
+  },
+  {
+   "id": "sheffield",
+   "title": "Sheffield Cross",
+   "terrain": "Park, yollar, a\u011fa\u00e7 k\u00fcmeleri; kamera 15\u00b0 e\u011fik",
+   "platform": "\u00c7ok rotorlu (DJI Phantom 3)",
+   "gps": "S\u0131radan",
+   "source": "https://github.com/pierotofy/drone_dataset_sheffield_cross",
+   "license": "Kamu mal\u0131 (Unlicense)",
+   "gcp": true,
+   "warpOk": true,
+   "imuRuns": [
+    {
+     "tiltDeg": 0.3,
+     "results": {
+      "rtk": {
+       "gps": {
+        "seam": 0.834,
+        "warp": 0.4697
+       },
+       "gps_dem": {
+        "seam": 0.8051,
+        "warp": 0.4316
+       },
+       "toplu": {
+        "seam": 0.183,
+        "warp": 0.3738
+       },
+       "sfm_duz": {
+        "seam": 0.1909,
+        "warp": 0.191
+       },
+       "sfm_dsm": {
+        "seam": 0.0813,
+        "warp": 0.0033
+       },
+       "sfm_ideal": {
+        "seam": 0.0474,
+        "warp": 0.0033
+       }
+      },
+      "cift": {
+       "gps": {
+        "seam": 1.9038,
+        "warp": 1.2532
+       },
+       "gps_dem": {
+        "seam": 1.894,
+        "warp": 1.2542
+       },
+       "toplu": {
+        "seam": 0.1761,
+        "warp": 0.3904
+       },
+       "sfm_duz": {
+        "seam": 0.2763,
+        "warp": 0.2664
+       },
+       "sfm_dsm": {
+        "seam": 0.0813,
+        "warp": 0.1663
+       },
+       "sfm_ideal": {
+        "seam": 0.0474,
+        "warp": 0.1663
+       }
+      },
+      "siradan": {
+       "gps": {
+        "seam": 4.3014,
+        "warp": 2.9274
+       },
+       "gps_dem": {
+        "seam": 4.296,
+        "warp": 2.9346
+       },
+       "toplu": {
+        "seam": 0.1638,
+        "warp": 0.394
+       },
+       "sfm_duz": {
+        "seam": 0.4982,
+        "warp": 0.4722
+       },
+       "sfm_dsm": {
+        "seam": 0.0814,
+        "warp": 0.4149
+       },
+       "sfm_ideal": {
+        "seam": 0.0475,
+        "warp": 0.4149
+       }
+      }
+     }
+    },
+    {
+     "tiltDeg": 1.0,
+     "results": {
+      "rtk": {
+       "gps": {
+        "seam": 1.7595,
+        "warp": 1.0522
+       },
+       "gps_dem": {
+        "seam": 1.7342,
+        "warp": 1.0378
+       },
+       "toplu": {
+        "seam": 0.2894,
+        "warp": 0.4408
+       },
+       "sfm_duz": {
+        "seam": 0.1908,
+        "warp": 0.1911
+       },
+       "sfm_dsm": {
+        "seam": 0.0813,
+        "warp": 0.0025
+       },
+       "sfm_ideal": {
+        "seam": 0.0474,
+        "warp": 0.0025
+       }
+      },
+      "cift": {
+       "gps": {
+        "seam": 2.4263,
+        "warp": 1.5502
+       },
+       "gps_dem": {
+        "seam": 2.416,
+        "warp": 1.5545
+       },
+       "toplu": {
+        "seam": 0.2752,
+        "warp": 0.4442
+       },
+       "sfm_duz": {
+        "seam": 0.2473,
+        "warp": 0.2432
+       },
+       "sfm_dsm": {
+        "seam": 0.0812,
+        "warp": 0.1244
+       },
+       "sfm_ideal": {
+        "seam": 0.0474,
+        "warp": 0.1244
+       }
+      },
+      "siradan": {
+       "gps": {
+        "seam": 4.477,
+        "warp": 2.9955
+       },
+       "gps_dem": {
+        "seam": 4.4661,
+        "warp": 3.0109
+       },
+       "toplu": {
+        "seam": 0.2495,
+        "warp": 0.4491
+       },
+       "sfm_duz": {
+        "seam": 0.399,
+        "warp": 0.3874
+       },
+       "sfm_dsm": {
+        "seam": 0.0811,
+        "warp": 0.3095
+       },
+       "sfm_ideal": {
+        "seam": 0.0473,
+        "warp": 0.3095
+       }
+      }
+     }
+    },
+    {
+     "tiltDeg": 3.0,
+     "results": {
+      "rtk": {
+       "gps": {
+        "seam": 4.8304,
+        "warp": 3.0353
+       },
+       "gps_dem": {
+        "seam": 4.7952,
+        "warp": 3.0249
+       },
+       "toplu": {
+        "seam": 0.279,
+        "warp": 0.9857
+       },
+       "sfm_duz": {
+        "seam": 0.1908,
+        "warp": 0.1911
+       },
+       "sfm_dsm": {
+        "seam": 0.0813,
+        "warp": 0.0025
+       },
+       "sfm_ideal": {
+        "seam": 0.0474,
+        "warp": 0.0025
+       }
+      },
+      "cift": {
+       "gps": {
+        "seam": 5.1183,
+        "warp": 3.2558
+       },
+       "gps_dem": {
+        "seam": 5.106,
+        "warp": 3.2632
+       },
+       "toplu": {
+        "seam": 0.2755,
+        "warp": 0.9873
+       },
+       "sfm_duz": {
+        "seam": 0.2473,
+        "warp": 0.2432
+       },
+       "sfm_dsm": {
+        "seam": 0.0812,
+        "warp": 0.1244
+       },
+       "sfm_ideal": {
+        "seam": 0.0474,
+        "warp": 0.1244
+       }
+      },
+      "siradan": {
+       "gps": {
+        "seam": 6.3714,
+        "warp": 4.1668
+       },
+       "gps_dem": {
+        "seam": 6.3696,
+        "warp": 4.1892
+       },
+       "toplu": {
+        "seam": 0.2623,
+        "warp": 0.9931
+       },
+       "sfm_duz": {
+        "seam": 0.399,
+        "warp": 0.3874
+       },
+       "sfm_dsm": {
+        "seam": 0.0811,
+        "warp": 0.3095
+       },
+       "sfm_ideal": {
+        "seam": 0.0473,
+        "warp": 0.3095
+       }
+      }
+     }
+    }
+   ],
+   "images": 172,
+   "registered": 172,
+   "pairs": 784,
+   "points": 19955,
+   "aglM": 63.8,
+   "reliefM": 5.3,
+   "gsdCm960": 11.18,
+   "refFitM": 0.977,
+   "sfm": {
+    "extract_s": 56.16487526893616,
+    "match_s": 433.34516525268555,
+    "map_s": 185.91257238388062,
+    "models": 2,
+    "registered": 172,
+    "images": 172,
+    "points": 50902,
+    "reproj": 0.5070975729568299
+   },
+   "imu": {
+    "yawDeg": 1.0,
+    "tiltDeg": 0.3
+   },
+   "results": {
+    "rtk": {
+     "gps": {
+      "seam": 0.834,
+      "seamSd": 0.0327,
+      "seamP90": 1.3662,
+      "shift": 0.6088,
+      "shape": 0.4821,
+      "warp": 0.4697,
+      "seamPx": 7.46
+     },
+     "gps_dem": {
+      "seam": 0.8051,
+      "seamSd": 0.0342,
+      "seamP90": 1.3172,
+      "shift": 0.5586,
+      "shape": 0.4332,
+      "warp": 0.4316,
+      "seamPx": 7.2
+     },
+     "toplu": {
+      "seam": 0.183,
+      "seamSd": 0.0026,
+      "seamP90": 0.2791,
+      "shift": 0.6163,
+      "shape": 0.489,
+      "warp": 0.3738,
+      "secondsPython": 43.6343,
+      "seamPx": 1.64
+     },
+     "sfm_duz": {
+      "seam": 0.1909,
+      "seamSd": 0.0006,
+      "seamP90": 0.3244,
+      "shift": 0.2039,
+      "shape": 0.2098,
+      "warp": 0.191,
+      "seamPx": 1.71
+     },
+     "sfm_dsm": {
+      "seam": 0.0813,
+      "seamSd": 0.0,
+      "seamP90": 0.1302,
+      "shift": 0.0225,
+      "shape": 0.0069,
+      "warp": 0.0033,
+      "seamPx": 0.73
+     },
+     "sfm_ideal": {
+      "seam": 0.0474,
+      "seamSd": 0.0,
+      "seamP90": 0.08,
+      "shift": 0.0225,
+      "shape": 0.0069,
+      "warp": 0.0033,
+      "seamPx": 0.42
+     }
+    },
+    "cift": {
+     "gps": {
+      "seam": 1.9038,
+      "seamSd": 0.0805,
+      "seamP90": 3.1263,
+      "shift": 1.498,
+      "shape": 1.2838,
+      "warp": 1.2532,
+      "seamPx": 17.03
+     },
+     "gps_dem": {
+      "seam": 1.894,
+      "seamSd": 0.0862,
+      "seamP90": 3.1127,
+      "shift": 1.5078,
+      "shape": 1.2933,
+      "warp": 1.2542,
+      "seamPx": 16.94
+     },
+     "toplu": {
+      "seam": 0.1761,
+      "seamSd": 0.0024,
+      "seamP90": 0.2693,
+      "shift": 2.7258,
+      "shape": 2.6532,
+      "warp": 0.3904,
+      "secondsPython": 41.4704,
+      "seamPx": 1.58
+     },
+     "sfm_duz": {
+      "seam": 0.2763,
+      "seamSd": 0.0543,
+      "seamP90": 0.4979,
+      "shift": 1.0963,
+      "shape": 0.3743,
+      "warp": 0.2664,
+      "seamPx": 2.47
+     },
+     "sfm_dsm": {
+      "seam": 0.0813,
+      "seamSd": 0.0003,
+      "seamP90": 0.1304,
+      "shift": 1.1245,
+      "shape": 0.3464,
+      "warp": 0.1663,
+      "seamPx": 0.73
+     },
+     "sfm_ideal": {
+      "seam": 0.0474,
+      "seamSd": 0.0002,
+      "seamP90": 0.0801,
+      "shift": 1.1245,
+      "shape": 0.3464,
+      "warp": 0.1663,
+      "seamPx": 0.42
+     }
+    },
+    "siradan": {
+     "gps": {
+      "seam": 4.3014,
+      "seamSd": 0.2355,
+      "seamP90": 7.2681,
+      "shift": 3.5622,
+      "shape": 3.025,
+      "warp": 2.9274,
+      "seamPx": 38.47
+     },
+     "gps_dem": {
+      "seam": 4.296,
+      "seamSd": 0.2379,
+      "seamP90": 7.2666,
+      "shift": 3.5832,
+      "shape": 3.0425,
+      "warp": 2.9346,
+      "seamPx": 38.43
+     },
+     "toplu": {
+      "seam": 0.1638,
+      "seamSd": 0.0021,
+      "seamP90": 0.2503,
+      "shift": 6.236,
+      "shape": 6.0241,
+      "warp": 0.394,
+      "secondsPython": 40.4864,
+      "seamPx": 1.47
+     },
+     "sfm_duz": {
+      "seam": 0.4982,
+      "seamSd": 0.1866,
+      "seamP90": 0.9608,
+      "shift": 2.7664,
+      "shape": 0.8559,
+      "warp": 0.4722,
+      "seamPx": 4.46
+     },
+     "sfm_dsm": {
+      "seam": 0.0814,
+      "seamSd": 0.0007,
+      "seamP90": 0.1305,
+      "shift": 2.8068,
+      "shape": 0.872,
+      "warp": 0.4149,
+      "seamPx": 0.73
+     },
+     "sfm_ideal": {
+      "seam": 0.0475,
+      "seamSd": 0.0005,
+      "seamP90": 0.0801,
+      "shift": 2.8068,
+      "shape": 0.872,
+      "warp": 0.4149,
+      "seamPx": 0.43
      }
     }
    }
@@ -197,6 +1849,258 @@
    "source": "https://github.com/OpenDroneMap/odm_data_waterbury",
    "license": "ODMData",
    "gcp": false,
+   "warpOk": false,
+   "imuRuns": [
+    {
+     "tiltDeg": 0.3,
+     "results": {
+      "rtk": {
+       "gps": {
+        "seam": 3.8672,
+        "warp": 1.7673
+       },
+       "gps_dem": {
+        "seam": 2.1357,
+        "warp": 1.0352
+       },
+       "toplu": {
+        "seam": 1.7426,
+        "warp": 6.0751
+       },
+       "sfm_duz": {
+        "seam": 3.2132,
+        "warp": 1.2562
+       },
+       "sfm_dsm": {
+        "seam": 0.2119,
+        "warp": 0.0031
+       },
+       "sfm_ideal": {
+        "seam": 0.0922,
+        "warp": 0.0031
+       }
+      },
+      "cift": {
+       "gps": {
+        "seam": 4.3213,
+        "warp": 2.1942
+       },
+       "gps_dem": {
+        "seam": 2.8162,
+        "warp": 1.6484
+       },
+       "toplu": {
+        "seam": 1.6828,
+        "warp": 8.0097
+       },
+       "sfm_duz": {
+        "seam": 3.2134,
+        "warp": 1.2509
+       },
+       "sfm_dsm": {
+        "seam": 0.2117,
+        "warp": 0.1907
+       },
+       "sfm_ideal": {
+        "seam": 0.0923,
+        "warp": 0.1907
+       }
+      },
+      "siradan": {
+       "gps": {
+        "seam": 5.8707,
+        "warp": 3.5215
+       },
+       "gps_dem": {
+        "seam": 4.8714,
+        "warp": 3.1993
+       },
+       "toplu": {
+        "seam": 1.5492,
+        "warp": 12.5333
+       },
+       "sfm_duz": {
+        "seam": 3.246,
+        "warp": 1.3022
+       },
+       "sfm_dsm": {
+        "seam": 0.2115,
+        "warp": 0.447
+       },
+       "sfm_ideal": {
+        "seam": 0.0923,
+        "warp": 0.447
+       }
+      }
+     }
+    },
+    {
+     "tiltDeg": 1.0,
+     "results": {
+      "rtk": {
+       "gps": {
+        "seam": 5.4942,
+        "warp": 3.1599
+       },
+       "gps_dem": {
+        "seam": 4.4222,
+        "warp": 2.6979
+       },
+       "toplu": {
+        "seam": 1.5375,
+        "warp": 13.4305
+       },
+       "sfm_duz": {
+        "seam": 3.2131,
+        "warp": 1.2566
+       },
+       "sfm_dsm": {
+        "seam": 0.2119,
+        "warp": 0.0023
+       },
+       "sfm_ideal": {
+        "seam": 0.0922,
+        "warp": 0.0023
+       }
+      },
+      "cift": {
+       "gps": {
+        "seam": 5.8044,
+        "warp": 3.3744
+       },
+       "gps_dem": {
+        "seam": 4.7891,
+        "warp": 2.9425
+       },
+       "toplu": {
+        "seam": 1.5202,
+        "warp": 13.8809
+       },
+       "sfm_duz": {
+        "seam": 3.2049,
+        "warp": 1.2631
+       },
+       "sfm_dsm": {
+        "seam": 0.2118,
+        "warp": 0.1622
+       },
+       "sfm_ideal": {
+        "seam": 0.0923,
+        "warp": 0.1622
+       }
+      },
+      "siradan": {
+       "gps": {
+        "seam": 6.9778,
+        "warp": 4.2836
+       },
+       "gps_dem": {
+        "seam": 6.1744,
+        "warp": 4.0403
+       },
+       "toplu": {
+        "seam": 1.4668,
+        "warp": 15.4127
+       },
+       "sfm_duz": {
+        "seam": 3.2117,
+        "warp": 1.3044
+       },
+       "sfm_dsm": {
+        "seam": 0.2118,
+        "warp": 0.3512
+       },
+       "sfm_ideal": {
+        "seam": 0.0923,
+        "warp": 0.3512
+       }
+      }
+     }
+    },
+    {
+     "tiltDeg": 3.0,
+     "results": {
+      "rtk": {
+       "gps": {
+        "seam": 12.3377,
+        "warp": 7.9534
+       },
+       "gps_dem": {
+        "seam": 11.9708,
+        "warp": 7.7019
+       },
+       "toplu": {
+        "seam": 1.1595,
+        "warp": 22.4019
+       },
+       "sfm_duz": {
+        "seam": 3.2131,
+        "warp": 1.2566
+       },
+       "sfm_dsm": {
+        "seam": 0.2119,
+        "warp": 0.0023
+       },
+       "sfm_ideal": {
+        "seam": 0.0922,
+        "warp": 0.0023
+       }
+      },
+      "cift": {
+       "gps": {
+        "seam": 12.4915,
+        "warp": 8.0587
+       },
+       "gps_dem": {
+        "seam": 12.1226,
+        "warp": 7.8061
+       },
+       "toplu": {
+        "seam": 1.154,
+        "warp": 22.3572
+       },
+       "sfm_duz": {
+        "seam": 3.2049,
+        "warp": 1.2631
+       },
+       "sfm_dsm": {
+        "seam": 0.2118,
+        "warp": 0.1622
+       },
+       "sfm_ideal": {
+        "seam": 0.0923,
+        "warp": 0.1622
+       }
+      },
+      "siradan": {
+       "gps": {
+        "seam": 13.1416,
+        "warp": 8.5095
+       },
+       "gps_dem": {
+        "seam": 12.7887,
+        "warp": 8.3121
+       },
+       "toplu": {
+        "seam": 1.1286,
+        "warp": 22.4667
+       },
+       "sfm_duz": {
+        "seam": 3.2117,
+        "warp": 1.3044
+       },
+       "sfm_dsm": {
+        "seam": 0.2118,
+        "warp": 0.3512
+       },
+       "sfm_ideal": {
+        "seam": 0.0923,
+        "warp": 0.3512
+       }
+      }
+     }
+    }
+   ],
    "images": 248,
    "registered": 236,
    "pairs": 495,
@@ -246,7 +2150,7 @@
       "shift": 6.1983,
       "shape": 6.142,
       "warp": 6.0751,
-      "secondsPython": 17.0728,
+      "secondsPython": 24.0312,
       "seamPx": 7.74
      },
      "sfm_duz": {
@@ -259,6 +2163,15 @@
       "seamPx": 14.27
      },
      "sfm_dsm": {
+      "seam": 0.2119,
+      "seamSd": 0.0,
+      "seamP90": 0.2282,
+      "shift": 0.0185,
+      "shape": 0.0046,
+      "warp": 0.0031,
+      "seamPx": 0.94
+     },
+     "sfm_ideal": {
       "seam": 0.0922,
       "seamSd": 0.0,
       "seamP90": 0.1467,
@@ -294,7 +2207,7 @@
       "shift": 8.3325,
       "shape": 8.3099,
       "warp": 8.0097,
-      "secondsPython": 16.1227,
+      "secondsPython": 24.681,
       "seamPx": 7.47
      },
      "sfm_duz": {
@@ -307,6 +2220,15 @@
       "seamPx": 14.27
      },
      "sfm_dsm": {
+      "seam": 0.2117,
+      "seamSd": 0.0002,
+      "seamP90": 0.2282,
+      "shift": 0.9434,
+      "shape": 0.2559,
+      "warp": 0.1907,
+      "seamPx": 0.94
+     },
+     "sfm_ideal": {
       "seam": 0.0923,
       "seamSd": 0.0,
       "seamP90": 0.1467,
@@ -342,7 +2264,7 @@
       "shift": 16.0299,
       "shape": 15.9517,
       "warp": 12.5333,
-      "secondsPython": 18.1428,
+      "secondsPython": 25.9675,
       "seamPx": 6.88
      },
      "sfm_duz": {
@@ -355,6 +2277,15 @@
       "seamPx": 14.41
      },
      "sfm_dsm": {
+      "seam": 0.2115,
+      "seamSd": 0.0006,
+      "seamP90": 0.2285,
+      "shift": 2.3314,
+      "shape": 0.6203,
+      "warp": 0.447,
+      "seamPx": 0.94
+     },
+     "sfm_ideal": {
       "seam": 0.0923,
       "seamSd": 0.0001,
       "seamP90": 0.1468,
@@ -375,6 +2306,258 @@
    "source": "https://github.com/merkato/odm_wietrznia",
    "license": "MIT",
    "gcp": false,
+   "warpOk": true,
+   "imuRuns": [
+    {
+     "tiltDeg": 0.3,
+     "results": {
+      "rtk": {
+       "gps": {
+        "seam": 3.154,
+        "warp": 0.8973
+       },
+       "gps_dem": {
+        "seam": 1.143,
+        "warp": 0.4763
+       },
+       "toplu": {
+        "seam": 1.6738,
+        "warp": 1.9116
+       },
+       "sfm_duz": {
+        "seam": 2.9244,
+        "warp": 0.7489
+       },
+       "sfm_dsm": {
+        "seam": 0.1727,
+        "warp": 0.0018
+       },
+       "sfm_ideal": {
+        "seam": 0.0961,
+        "warp": 0.0018
+       }
+      },
+      "cift": {
+       "gps": {
+        "seam": 3.4842,
+        "warp": 1.4283
+       },
+       "gps_dem": {
+        "seam": 1.8814,
+        "warp": 1.2628
+       },
+       "toplu": {
+        "seam": 1.5536,
+        "warp": 4.31
+       },
+       "sfm_duz": {
+        "seam": 2.9415,
+        "warp": 0.7512
+       },
+       "sfm_dsm": {
+        "seam": 0.1726,
+        "warp": 0.08
+       },
+       "sfm_ideal": {
+        "seam": 0.096,
+        "warp": 0.08
+       }
+      },
+      "siradan": {
+       "gps": {
+        "seam": 4.8135,
+        "warp": 2.9776
+       },
+       "gps_dem": {
+        "seam": 3.8601,
+        "warp": 2.9387
+       },
+       "toplu": {
+        "seam": 1.3565,
+        "warp": 6.9665
+       },
+       "sfm_duz": {
+        "seam": 3.0188,
+        "warp": 0.7684
+       },
+       "sfm_dsm": {
+        "seam": 0.1724,
+        "warp": 0.1995
+       },
+       "sfm_ideal": {
+        "seam": 0.0959,
+        "warp": 0.1995
+       }
+      }
+     }
+    },
+    {
+     "tiltDeg": 1.0,
+     "results": {
+      "rtk": {
+       "gps": {
+        "seam": 3.9423,
+        "warp": 1.6798
+       },
+       "gps_dem": {
+        "seam": 2.5137,
+        "warp": 1.4747
+       },
+       "toplu": {
+        "seam": 1.476,
+        "warp": 5.5915
+       },
+       "sfm_duz": {
+        "seam": 2.9251,
+        "warp": 0.7491
+       },
+       "sfm_dsm": {
+        "seam": 0.1727,
+        "warp": 0.0014
+       },
+       "sfm_ideal": {
+        "seam": 0.0961,
+        "warp": 0.0014
+       }
+      },
+      "cift": {
+       "gps": {
+        "seam": 4.1826,
+        "warp": 1.9969
+       },
+       "gps_dem": {
+        "seam": 2.8894,
+        "warp": 1.8739
+       },
+       "toplu": {
+        "seam": 1.4253,
+        "warp": 6.0576
+       },
+       "sfm_duz": {
+        "seam": 2.9761,
+        "warp": 0.7597
+       },
+       "sfm_dsm": {
+        "seam": 0.1725,
+        "warp": 0.0594
+       },
+       "sfm_ideal": {
+        "seam": 0.096,
+        "warp": 0.0594
+       }
+      },
+      "siradan": {
+       "gps": {
+        "seam": 5.267,
+        "warp": 3.2496
+       },
+       "gps_dem": {
+        "seam": 4.3585,
+        "warp": 3.1874
+       },
+       "toplu": {
+        "seam": 1.2895,
+        "warp": 7.0289
+       },
+       "sfm_duz": {
+        "seam": 3.0869,
+        "warp": 0.7829
+       },
+       "sfm_dsm": {
+        "seam": 0.1722,
+        "warp": 0.1489
+       },
+       "sfm_ideal": {
+        "seam": 0.0958,
+        "warp": 0.1489
+       }
+      }
+     }
+    },
+    {
+     "tiltDeg": 3.0,
+     "results": {
+      "rtk": {
+       "gps": {
+        "seam": 7.7092,
+        "warp": 4.5146
+       },
+       "gps_dem": {
+        "seam": 7.0536,
+        "warp": 4.425
+       },
+       "toplu": {
+        "seam": 1.0843,
+        "warp": 6.8754
+       },
+       "sfm_duz": {
+        "seam": 2.9251,
+        "warp": 0.7491
+       },
+       "sfm_dsm": {
+        "seam": 0.1727,
+        "warp": 0.0014
+       },
+       "sfm_ideal": {
+        "seam": 0.0961,
+        "warp": 0.0014
+       }
+      },
+      "cift": {
+       "gps": {
+        "seam": 7.8154,
+        "warp": 4.6492
+       },
+       "gps_dem": {
+        "seam": 7.214,
+        "warp": 4.5954
+       },
+       "toplu": {
+        "seam": 1.0724,
+        "warp": 6.8932
+       },
+       "sfm_duz": {
+        "seam": 2.9761,
+        "warp": 0.7597
+       },
+       "sfm_dsm": {
+        "seam": 0.1725,
+        "warp": 0.0594
+       },
+       "sfm_ideal": {
+        "seam": 0.096,
+        "warp": 0.0594
+       }
+      },
+      "siradan": {
+       "gps": {
+        "seam": 8.407,
+        "warp": 5.3305
+       },
+       "gps_dem": {
+        "seam": 7.93,
+        "warp": 5.3135
+       },
+       "toplu": {
+        "seam": 1.0254,
+        "warp": 6.9794
+       },
+       "sfm_duz": {
+        "seam": 3.0869,
+        "warp": 0.7829
+       },
+       "sfm_dsm": {
+        "seam": 0.1722,
+        "warp": 0.1489
+       },
+       "sfm_ideal": {
+        "seam": 0.0958,
+        "warp": 0.1489
+       }
+      }
+     }
+    }
+   ],
    "images": 225,
    "registered": 225,
    "pairs": 988,
@@ -424,7 +2607,7 @@
       "shift": 2.1319,
       "shape": 2.0511,
       "warp": 1.9116,
-      "secondsPython": 20.018,
+      "secondsPython": 26.2504,
       "seamPx": 12.47
      },
      "sfm_duz": {
@@ -437,6 +2620,15 @@
       "seamPx": 21.79
      },
      "sfm_dsm": {
+      "seam": 0.1727,
+      "seamSd": 0.0,
+      "seamP90": 0.2366,
+      "shift": 0.0152,
+      "shape": 0.0061,
+      "warp": 0.0018,
+      "seamPx": 1.29
+     },
+     "sfm_ideal": {
       "seam": 0.0961,
       "seamSd": 0.0,
       "seamP90": 0.141,
@@ -472,7 +2664,7 @@
       "shift": 5.6627,
       "shape": 5.6337,
       "warp": 4.31,
-      "secondsPython": 20.5781,
+      "secondsPython": 25.555,
       "seamPx": 11.58
      },
      "sfm_duz": {
@@ -485,6 +2677,15 @@
       "seamPx": 21.92
      },
      "sfm_dsm": {
+      "seam": 0.1726,
+      "seamSd": 0.0002,
+      "seamP90": 0.2365,
+      "shift": 0.7546,
+      "shape": 0.2949,
+      "warp": 0.08,
+      "seamPx": 1.29
+     },
+     "sfm_ideal": {
       "seam": 0.096,
       "seamSd": 0.0001,
       "seamP90": 0.1409,
@@ -520,7 +2721,7 @@
       "shift": 17.4069,
       "shape": 17.3254,
       "warp": 6.9665,
-      "secondsPython": 20.2078,
+      "secondsPython": 25.286,
       "seamPx": 10.11
      },
      "sfm_duz": {
@@ -533,6 +2734,15 @@
       "seamPx": 22.49
      },
      "sfm_dsm": {
+      "seam": 0.1724,
+      "seamSd": 0.0005,
+      "seamP90": 0.2365,
+      "shift": 1.8996,
+      "shape": 0.7324,
+      "warp": 0.1995,
+      "seamPx": 1.28
+     },
+     "sfm_ideal": {
       "seam": 0.0959,
       "seamSd": 0.0003,
       "seamP90": 0.1407,

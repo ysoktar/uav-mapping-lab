@@ -1,17 +1,16 @@
 # UAV Mapping Lab
 
-SUAS 2027 alan haritası için donanım ve yöntem seçtiren küçük bir site: önce donanımı seçersiniz, sonra o donanımla hangi yöntemin ne kadar iyi harita çıkardığını gerçek uçuş verisiyle görürsünüz.
-Gerçek bir RTK'lı drone uçuşunun fotoğraflarını farklı yöntem ve GNSS varsayımlarıyla haritaya çevirip arazide ölçülmüş kontrol noktalarıyla karşılaştırır. Gerçek verisi olmayan durumlar (gimbal, titreşim, zemin) simülasyonla denenir.
+SUAS 2027 alan haritası için sistem karşılaştırması: hangi GPS, hangi işleme yöntemi (canlı GPS mozaiği, iki boyutlu toplu hizalama, fotogrametri yazılımı). Seçenekler altı açık veri drone uçuşunda ölçülür, sonuçlar ağırlıktan bağımsız ve ayarlanabilir ağırlıklarla yan yana konur. SUAS'ın istediği alanın 2B harita görüntüsüdür; fotogrametrideki yüzey modeli yalnızca bu haritayı dikişsiz yapmak için ara adımdır.
 
 Site: https://ysoktar.github.io/uav-mapping-lab/
 
 | Sayfa | Ne var |
 |---|---|
-| Karşılaştırma | Ana sayfa. Mühendislik karşılaştırması: 1) SUAS kurallarından gereksinimler, 2) seçenekler (GPS × işleme = 15 sistem), 3) birden çok gerçek uçuşta ölçülen kanıt, 4) RTK ve baz istasyonu (öneri: RTK kullanılmasın), 5) ağırlıktan bağımsız sonuçlar, ayarlanabilir ağırlıklar ve duyarlılık, 6) sonuçların özeti |
+| Karşılaştırma | Ana sayfa: SUAS kurallarından gereksinimler, seçenekler (GPS × işleme = 15 sistem), 6 gerçek uçuşta ölçülen dikiş ve çarpılma, gimbal ve IMU etkisi, ölçümün ne kadar adil olduğu, RTK (öneri: kullanılmasın), ağırlıktan bağımsız sonuçlar ve ayarlanabilir ağırlıklar, rapor için Markdown özet ve CSV indirme |
 | Parçalar | Kamera ve uçuş hesabı (yerde piksel, tarama süresi, bulanıklık), parça listesi, fiyatlar, hazır paketler |
-| Ölçümler | Parçalar sayfasındaki canlı yöntem sayılarının kaynağı: bütün GPS × yöntem kombinasyonları, haritalar, kontrol noktası hataları, GPS'siz yöntemler, simülasyon |
-| Deney | Canlı haritalama görünümü (uçak, iz, o ana kadar haritalanan kısım) ile; gerçek uçuş verisi veya simülasyonla, kendi ayarlarınızla tarayıcıda çalıştırma (OpenCV.js) veya kendi videonuzla deneme |
-| Nasıl çalışır | Her yaklaşımın (canlı GPS mozaiği, yükseklik modeli, eşleştirme, toplu hizalama, fotogrametri, RTK) çizimli ve gerçek fotoğraflı anlatımı |
+| Ölçümler | Uçakta canlı çalışan eşleştiricilerin (ORB, AKAZE, optik akış, SuperPoint) tek uçuşta ayrıntılı kıyaslaması, haritalar, kontrol noktası hataları, simülasyon |
+| Deney | Canlı yöntemleri tarayıcıda (OpenCV.js) gerçek uçuşta (Helenenschacht, Sheffield) ya da simülasyonda çalıştırma; canlı haritalama görünümü (uçak, iz, o ana kadar haritalanan kısım); kendi videonuzla deneme |
+| Nasıl çalışır | Her yaklaşımın (canlı GPS mozaiği, yükseklik modeli, eşleştirme, toplu hizalama, fotogrametri yazılımı, RTK) çizimli ve gerçek fotoğraflı anlatımı |
 | Notlar | SUAS 2027 kuralları ve kaynaklar, sözlük, ölçütler, sınırlar, açık sorular |
 
 ## Geliştirme
@@ -38,6 +37,15 @@ yalnızca deney kodu veya senaryosu değişen deneyler yeniden çalışır, geri
 `public/data/helenenschacht/`: [OpenDroneMap helenenschacht](https://github.com/OpenDroneMap/odm_data_helenenschacht) (GPL-3.0, Daniel Dobosi).
 176 fotoğraf 960 px'e küçültüldü; RTK konumu, gimbal açıları ve yer kontrol noktaları `meta.json` içinde.
 Yeniden üretmek için: `python3 scripts/prepare_helenenschacht.py <veri seti klasörü>`
+
+`public/data/sheffield/`: [Sheffield Cross](https://github.com/pierotofy/drone_dataset_sheffield_cross) (kamu malı). Kamera yerleri ve açıları GPS kullanmadan fotogrametri yazılımıyla kurulan modelden (GPS'e oturtulmuş): `scripts/eval/export_lab.py`.
+
+## Ölçüm betikleri (`scripts/eval`)
+
+- `build.py <ad> <fotoğraf klasörü> <iş klasörü>`: 960 px'e küçültme, EXIF, GPS'siz SfM (pycolmap), bağımsız ortak noktalar.
+- `evaluate.py <iş klasörü>/<ad> [--seeds 5] [--imu-tilt 0.3] [--out eval.json]`: GPS türü × yöntem için dikiş, çarpılma, şekil, kayma.
+- `collect.py <iş klasörü>`: sonuçları `public/data/tradestudy.json`'a toplar (gimbal koşuları dahil).
+- `export_lab.py <iş klasörü>/<ad> public/data`: bir uçuşu Deney sayfasına ekler.
 Sondaki 10 eğik (45°) fotoğraf haritalamada kullanılmaz (166 fotoğraf).
 
 `seams.json`: dikiş hatasını ölçmek için örtüşen çiftlerde SIFT ile bulunmuş bağımsız ortak noktalar
@@ -58,7 +66,7 @@ SuperPoint ağırlıkları yalnızca ticari olmayan kullanıma açıktır; DISK 
 
 ## Sınırlar
 
-Simülasyondaki arazi düzdür; gerçek veride haritalar düz zemin varsayar; toplu hizalama 2B'dir (3B arazi ve kamera kalibrasyonu çözen tam fotogrametri değil); tarayıcı süreleri Jetson sürelerini göstermez, satıcı dışı fiyatlar tahmindir (`src/data/hardware.ts`).
+Simülasyondaki arazi düzdür; gerçek veride haritalar düz zemin varsayar; toplu hizalama 2B'dir (3B arazi ve kamera kalibrasyonu çözen tam bir fotogrametri yazılımı değil); tarayıcı süreleri Jetson sürelerini göstermez, satıcı dışı fiyatlar tahmindir (`src/data/hardware.ts`).
 
 ## Çok uçuşlu değerlendirme (Karşılaştırma sayfasının verisi)
 

@@ -70,7 +70,7 @@ export async function renderHow(root: HTMLElement) {
   <section class="intro">
     <h1>Nasıl çalışır?</h1>
     <p>Haritayı yapan yöntemler adım adım, çizimlerle ve gerçek drone fotoğraflarıyla. Örnek fotoğraflar ormanlık bir yolun üstünden 50 m'den çekildi (OpenDroneMap helenenschacht, GPL-3.0).</p>
-    <ol class="steps"><li><a href="#n-temel">Temel fikir</a></li><li><a href="#n-gps">Canlı GPS mozaiği</a></li><li><a href="#n-eslestirme">Ortak nokta eşleştirme</a></li><li><a href="#n-toplu">Toplu hizalama</a></li><li><a href="#n-sfm">Fotogrametri</a></li><li><a href="#n-yuzey">Düz zemin ve yüzey modeli</a></li><li><a href="#n-rtk">RTK</a></li><li><a href="#n-olcum">Nasıl ölçtük</a></li></ol>
+    <ol class="steps"><li><a href="#n-temel">Temel fikir</a></li><li><a href="#n-gps">Canlı GPS mozaiği</a></li><li><a href="#n-eslestirme">Ortak nokta eşleştirme</a></li><li><a href="#n-toplu">Toplu hizalama</a></li><li><a href="#n-sfm">Fotogrametri yazılımı</a></li><li><a href="#n-yuzey">Düz zemin ve yüzey modeli</a></li><li><a href="#n-rtk">RTK</a></li><li><a href="#n-olcum">Nasıl ölçtük</a></li></ol>
   </section>
 
   <section class="card step" id="n-temel">
@@ -111,8 +111,9 @@ export async function renderHow(root: HTMLElement) {
   </section>
 
   <section class="card step" id="n-sfm">
-    <h2>Fotogrametri (SfM: hareketten yapı)</h2>
-    <p><b>Nasıl:</b> aynı yer noktası üç, dört, on fotoğrafta görülür. Her fotoğraftan o noktaya bir ışın çizilir; kamera konumları ve açıları doğruysa bütün ışınlar tek bir noktada kesişir. Fotogrametri, bütün kameraların konumlarını, açılarını, lens bozulmasını ve on binlerce yer noktasının üç boyutlu yerini <b>aynı anda</b>, ışınlar en iyi kesişecek şekilde çözer.</p>
+    <h2>Fotogrametri yazılımı (SfM: hareketten yapı)</h2>
+    <p class="callout">Fotogrametri bir <b>yazılımdır</b>, bir sensör değil. OpenDroneMap gibi ücretsiz bir program, canlı mozaikte kullanılan aynı ucuz kameranın fotoğraflarını uçuştan sonra (ya da uçak başka görevleri uçarken Jetson'da) işler.</p>
+    <p><b>Nasıl:</b> aynı yer noktası üç, dört, on fotoğrafta görülür. Her fotoğraftan o noktaya bir ışın çizilir; kamera konumları ve açıları doğruysa bütün ışınlar tek bir noktada kesişir. Fotogrametri yazılımı, bütün kameraların konumlarını, açılarını, lens bozulmasını ve on binlerce yer noktasının üç boyutlu yerini <b>aynı anda</b>, ışınlar en iyi kesişecek şekilde çözer.</p>
     ${FIG_TRI}
     <ol class="facts"><li><b>Eşleştirme:</b> bütün örtüşen fotoğraf çiftlerinde ortak noktalar.</li>
       <li><b>Model:</b> kameralar ve nokta bulutu (yukarıdaki çizim). Helenenschacht'ta 166 fotoğraftan 25 000 nokta, ortalama ışın hatası yarım piksel.</li>
@@ -127,9 +128,9 @@ export async function renderHow(root: HTMLElement) {
     <h2>Düz zemin ve yüzey modeli</h2>
     <p>Canlı GPS mozaiği ve iki boyutlu hizalama dünyayı düz kabul eder. Oysa ağaçlar, binalar, tepeler vardır. Bir ağacın tepesi iki fotoğrafta farklı açılardan görülür; düz zemine izdüşürülünce iki ayrı yere düşer:</p>
     ${FIG_PARALLAX}
-    <p>Bu yüzden düz zemin kabulüyle konum ne kadar iyi bilinirse bilinsin ağaçlar ve binalar dikiş yerlerinde çift ya da kesik görünür. Yüzey modeli kullanan ortofoto, ağacın tepesini gerçek yüksekliğinde tutar; iki fotoğraf aynı yere düşer. Helenenschacht'ta fotogrametriyle düz zemine izdüşüm ~45 cm, yüzey modeline ~2,5 cm dikiş hatası verdi.</p>
+    <p>Bu yüzden düz zemin kabulüyle konum ne kadar iyi bilinirse bilinsin ağaçlar ve binalar dikiş yerlerinde çift ya da kesik görünür. Yüzey modeli kullanan ortofoto, ağacın tepesini gerçek yüksekliğinde tutar; iki fotoğraf aynı yere düşer. Helenenschacht'ta fotogrametri yazılımının ortofotosu düz zemine izdüşürüldüğünde ~45 cm, yüzey modeline izdüşürüldüğünde ~2,5 cm dikiş hatası verdi.</p>
     <p><b>Düz zemin varsaymayan seçenekler:</b></p>
-    <ul class="facts"><li><b>Fotogrametri + yüzey modeli:</b> arazinin yanında ağaçları ve binaları da kendi fotoğraflarından ölçer. En iyi sonuç, en ağır hesap.</li>
+    <ul class="facts"><li><b>Fotogrametri yazılımı ve yüzey modeli:</b> yazılım, arazinin yanında ağaçları ve binaları da kendi fotoğraflarından ölçer. En iyi sonuç, en ağır hesap.</li>
       <li><b>Canlı mozaik + hazır arazi yükseklik modeli:</b> fotoğraflar düz zemin yerine önceden indirilmiş arazi yüzeyine yerleştirilir. Hesap yine hafif, uçarken yapılır. Tepeleri ve eğimi düzeltir; ağaç ve binaları düzeltmez (yükseklik modeli çıplak zemindir). ABD'nin büyük kısmı için 1 m çözünürlüklü lidar yükseklik verisi (USGS 3DEP) ücretsiz; SUAS sahası için önceden indirilebilir.</li></ul>
     <p>Engebeli arazide fark büyür: 37 m engebeli Waterbury uçuşunda düz zemin kabulüyle dikiş hatası RTK ile bile metrelerce çıktı.</p>
   </section>
@@ -139,16 +140,17 @@ export async function renderHow(root: HTMLElement) {
     <p><b>Nasıl:</b> GPS hatasının büyük kısmı (atmosfer, uydu saati) birkaç kilometre içindeki iki alıcıda neredeyse aynıdır. Yerdeki baz istasyonu kendi konumunu bilir; uydulardan ölçtüğüyle arasındaki farkı her saniye hesaplar ve telsizle uçağa gönderir. Uçak aynı farkı kendi ölçümünden çıkarır ve baza göre santimetre doğruluğa iner.</p>
     ${FIG_RTK}
     <ul class="facts"><li><b>Baz kendi konumunu nereden biliyor?</b> Bilinen bir noktaya kurulmadıysa birkaç dakika ortalama alarak ölçer ("survey-in"). Kısa ölçümde bazın kendi hatası ~1–2 m kalır ve bütün harita o kadar kayar.</li>
-      <li><b>SUAS'ta:</b> baz 45 dakikanın içinde kurulup ölçüm yapmalı; telsiz bağlantısı koparsa doğruluk düşer. Fotogrametriyle dikişe katkısı yok. Ölçülen sayılar ve öneri: <a href="#/">Karşılaştırma</a>.</li></ul>
+      <li><b>SUAS'ta:</b> baz 45 dakikanın içinde kurulup ölçüm yapmalı; telsiz bağlantısı koparsa doğruluk düşer. Fotogrametri yazılımı kullanılıyorsa dikişe katkısı yok. Ölçülen sayılar ve öneri: <a href="#/">Karşılaştırma</a>.</li></ul>
   </section>
 
   <section class="card step" id="n-olcum">
     <h2>Nasıl ölçtük?</h2>
-    <ol class="facts"><li>Her gerçek uçuşun fotoğraflarından, <b>GPS kullanmadan</b> fotogrametri modeli kuruldu ve gerçek GPS'e oturtuldu. Bu model "gerçek geometri" kabul edildi.</li>
+    <ol class="facts"><li>Her gerçek uçuşun fotoğraflarından, <b>GPS kullanmadan</b> fotogrametri yazılımıyla bir model kuruldu ve gerçek GPS'e oturtuldu. Bu model "gerçek geometri" kabul edildi.</li>
       <li>Her GPS türünün tipik hatası (yavaş kayan sapma + titreşim) ve IMU'nun yön ve eğim hatası rastgele eklendi; her yöntem 5 farklı rastgele hatayla çalıştırıldı.</li>
       <li><b>Dikiş hatası:</b> örtüşen fotoğraflarda modelden bağımsız bulunan ortak noktalar, yöntemin haritasında iki fotoğraftan kaç cm ayrı düşüyor. Yalnız zemindeki noktalar sayıldı.</li>
-      <li><b>Çarpılma:</b> haritaya en iyi oturan döndürme, ölçek ve kaydırma çıkarıldıktan sonra kalan yer hatası.</li></ol>
-    <p class="small muted">Sınırlar: fotogrametri "gerçek geometri" olarak da kullanıldığı için fotogrametrinin kendi sonucu iyimserdir; bu yüzden Helenenschacht'ta ayrıca yerde ölçülmüş kontrol noktalarıyla denetlendi: fotogrametri haritasının şekil hatası orada ~10–15 cm çıktı.</p>
+      <li><b>Çarpılma:</b> haritaya en iyi oturan döndürme, ölçek ve kaydırma çıkarıldıktan sonra kalan yer hatası.</li>
+      <li><b>Fotogrametri yazılımının ortofotosu:</b> modelin noktalarından 2 m hücreli bir yüzey yapıldı ve fotoğraflar bu yüzeye izdüşürüldü (gerçek ortofotolar gibi). Her noktanın kendi gerçek yüksekliğine izdüşüm de ayrıca hesaplandı; bu ulaşılamaz bir alt sınır.</li></ol>
+    <p><b>Adil mi?</b> Bütün yöntemlere aynı fotoğraflar, aynı lens kalibrasyonu, aynı GPS ve IMU hataları ve aynı ölçüm noktaları verildi. Ama "gerçek geometri" fotogrametri yazılımının kurduğu modelin kendisi olduğu için yazılımın kendi hataları görünmez; toplu hizalama yanlış eşleşmesiz noktalar kullanır; canlı mozaikte fotoğraf–GPS zaman kayması yok sayıldı. Bu iyimserlik payları yöntemler arasındaki 10–100 katlık farkın çok altında; sıralamayı değiştirmez, ama fotogrametri yazılımının santimetre değeri gerçek ortofotoda daha yüksek çıkabilir. Fotogrametri yazılımının çıkardığı haritanın şekli Helenenschacht'ta yerde ölçülmüş kontrol noktalarıyla ayrıca denetlendi: ~10–15 cm. Ayrıntı: <a href="#/">Karşılaştırma</a>, "Karşılaştırma ne kadar adil?".</p>
   </section>`;
 
   const meta: Meta = await fetch(BASE + 'meta.json').then((r) => r.json());

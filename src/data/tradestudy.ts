@@ -12,17 +12,21 @@ export interface Dataset {
   images: number; registered: number; pairs: number; points: number; aglM: number; reliefM: number; gsdCm960: number; refFitM: number;
   sfm: { extract_s?: number; match_s?: number; map_s?: number; images?: number; registered?: number; reproj?: number };
   imu: { yawDeg: number; tiltDeg: number };
-  results: Record<G, Record<EvalMethod, MethodResult>>;
+  results: Record<G, Record<EvalMethod, MethodResult> & { sfm_ideal?: MethodResult }>;
+  /** Başvuru modeli GPS'e iyi oturdu mu; oturmadıysa çarpılma ortalamaya katılmaz. */
+  warpOk?: boolean;
+  /** Aynı uçuş, farklı IMU eğim hatalarıyla (0,3°: gimballi; 1° ve 3°: gimbalsız). */
+  imuRuns?: { tiltDeg: number; results: Record<G, Record<string, { seam: number; warp: number }>> }[];
 }
 export interface Study { datasets: Dataset[] }
 
 export interface GpsOpt { name: string; short: string; part: string; sigma: string; setupMin: [number, number]; siteParts: string[]; chain: string[]; why: string }
 export const GPS_OPTS: Record<G, GpsOpt> = {
-  siradan: { name: 'Sıradan GPS (tek frekans, ör. u-blox M10)', short: 'Sıradan GPS', part: 'm10', sigma: '~2–4 m', setupMin: [0, 0], siteParts: [], chain: ['GPS alıcısı'],
+  siradan: { name: 'Sıradan, tek frekanslı GPS (ör. u-blox M10)', short: 'Sıradan GPS', part: 'm10', sigma: '~2–4 m', setupMin: [0, 0], siteParts: [], chain: ['GPS alıcısı'],
     why: 'Uçakla birlikte gelir, sahada hiçbir şey kurulmaz.' },
-  cift: { name: 'Çift frekanslı GPS, düzeltmesiz (ör. ZED-F9P / UM980 tek başına)', short: 'Çift frekans', part: 'f9p_solo', sigma: '~1 m', setupMin: [0, 0], siteParts: [], chain: ['GPS alıcısı'],
+  cift: { name: 'Çift frekanslı GPS, düzeltme almadan tek başına çalışır (ör. ZED-F9P veya UM980)', short: 'Çift frekans', part: 'f9p_solo', sigma: '~1 m', setupMin: [0, 0], siteParts: [], chain: ['GPS alıcısı'],
     why: 'Sahada kurulum yok; anten biraz daha büyük ve pahalı.' },
-  rtk: { name: 'RTK, sahada kendi baz istasyonumuz (rover + baz + telsiz)', short: 'RTK + baz', part: 'f9p', sigma: '~2 cm (baza göre)', setupMin: [5, 15],
+  rtk: { name: 'RTK: uçaktaki alıcıya sahada kurduğumuz baz istasyonundan telsizle düzeltme gönderilir', short: 'RTK + baz', part: 'f9p', sigma: '~2 cm (baza göre)', setupMin: [5, 15],
     siteParts: ['baz GNSS alıcısı', 'baz anteni', 'tripod', 'düzeltme telsizi', 'baz için güç/batarya'], chain: ['GPS alıcısı', 'baz istasyonu (konumunu ölçmüş)', 'düzeltme telsiz bağlantısı'],
     why: 'Ek alıcı, anten, tripod ve telsiz: her biri ayrı bir hata yüzeyi. Baz istasyonu 45 dakikanın içinde kurulup ölçüm yapmalı; ekipman ABD\'ye taşınmalı, telsiz FCC kurallarına uymalı.' },
 };
@@ -30,16 +34,16 @@ export const GPS_OPTS: Record<G, GpsOpt> = {
 export interface ProcOpt { name: string; short: string; where: string; method: EvalMethod; pess?: EvalMethod; chain: string[]; why: string }
 const BASE_CHAIN = ['kamera', 'fotoğraf–GPS zaman eşlemesi', 'Jetson kayıt ve mozaik yazılımı'];
 export const PROC_OPTS: Record<P, ProcOpt> = {
-  canli: { name: 'Canlı GPS mozaiği: fotoğraflar GPS + IMU ile düz zemine yerleştirilir', short: 'Canlı GPS mozaiği', where: 'Jetson, uçarken', method: 'gps', chain: BASE_CHAIN,
+  canli: { name: 'Canlı GPS mozaiğinde her fotoğraf, GPS konumu ve IMU açısıyla düz kabul edilen zemine yerleştirilir.', short: 'Canlı GPS mozaiği', where: 'Jetson, uçarken', method: 'gps', chain: BASE_CHAIN,
     why: 'Eşleştirmeye bağlı değil; dikişler GPS hatası kadar kırık. Zemini düz kabul eder.' },
-  canli_dem: { name: 'Canlı mozaik + hazır arazi yükseklik modeli: fotoğraflar düz zemin yerine önceden indirilen arazi yüzeyine yerleştirilir', short: 'Canlı mozaik + yükseklik modeli', where: 'Jetson, uçarken', method: 'gps_dem',
+  canli_dem: { name: 'Canlı mozaik ve hazır arazi yükseklik modelinde fotoğraflar, düz zemin yerine önceden indirilen arazi yüzeyine yerleştirilir.', short: 'Canlı mozaik + yükseklik modeli', where: 'Jetson, uçarken', method: 'gps_dem',
     chain: [...BASE_CHAIN, 'önceden indirilen yükseklik modeli'], why: 'Tepeleri ve eğimi düzeltir; ağaç ve binaları düzeltmez. ABD için 1 m çözünürlüklü lidar yükseklik verisi (USGS 3DEP) ücretsiz.' },
-  toplu: { name: 'İki boyutlu toplu hizalama: komşu fotoğrafların ortak noktalarıyla düzeltilmiş mozaik', short: 'İki boyutlu toplu hizalama', where: 'Jetson, tarama biter bitmez', method: 'toplu',
+  toplu: { name: 'İki boyutlu toplu hizalamada mozaik, komşu fotoğrafların ortak noktalarıyla düzeltilir.', short: 'İki boyutlu toplu hizalama', where: 'Jetson, tarama biter bitmez', method: 'toplu',
     chain: [...BASE_CHAIN, 'fotoğraf eşleştirme'], why: 'Dikişleri kapatır ama harita çarpılabilir. Eşleşme bulunamazsa GPS mozaiğine geri düşer.' },
-  sfm_jetson: { name: 'Fotogrametri yazılımı (SfM + yüzey modeli + ortofoto; OpenDroneMap, ücretsiz) uçaktaki Jetson\'da; aynı kamera, ek sensör yok', short: 'Fotogrametri, Jetson', where: 'Jetson, uçuşun geri kalanında', method: 'sfm_dsm', pess: 'sfm_duz',
-    chain: [...BASE_CHAIN, 'fotoğraf eşleştirme', 'fotogrametri modelinin kurulması'], why: 'Uçak başka görevleri yaparken işleyebilir; dokusuz zeminde (çimen, tarla) model kurulamayabilir.' },
-  sfm_yer: { name: 'Fotogrametri yazılımı yerde, GPU\'lu dizüstünde (fotoğraflar inişte aktarılır); aynı kamera, ek sensör yok', short: 'Fotogrametri, dizüstü', where: 'Yer istasyonu, inişten sonra', method: 'sfm_dsm', pess: 'sfm_duz',
-    chain: [...BASE_CHAIN, 'fotoğraf eşleştirme', 'fotogrametri modelinin kurulması', 'dizüstüne aktarım', 'dizüstü bilgisayar'], why: 'Jetson\'dan hızlı ama ancak inişten sonra başlar; aktarım adımı ekler.' },
+  sfm_jetson: { name: 'Fotogrametri yazılımı uçaktaki Jetson\'da çalışır. OpenDroneMap gibi ücretsiz bir yazılım, aynı kameranın fotoğraflarından önce arazinin üç boyutlu yüzeyini, sonra dikişsiz ortofotoyu çıkarır; ek sensör gerekmez.', short: 'Fotogrametri yazılımı Jetson\'da', where: 'Jetson, uçuşun geri kalanında', method: 'sfm_dsm', pess: 'sfm_duz',
+    chain: [...BASE_CHAIN, 'fotoğraf eşleştirme', 'fotogrametri yazılımının modeli kurması'], why: 'Uçak başka görevleri yaparken işleyebilir; dokusuz zeminde (çimen, tarla) model kurulamayabilir.' },
+  sfm_yer: { name: 'Aynı fotogrametri yazılımı yerde, GPU\'lu bir dizüstünde çalışır. Fotoğraflar inişten sonra dizüstüne aktarılır; kamera aynıdır, ek sensör gerekmez.', short: 'Fotogrametri yazılımı dizüstünde', where: 'Yer istasyonu, inişten sonra', method: 'sfm_dsm', pess: 'sfm_duz',
+    chain: [...BASE_CHAIN, 'fotoğraf eşleştirme', 'fotogrametri yazılımının modeli kurması', 'dizüstüne aktarım', 'dizüstü bilgisayar'], why: 'Jetson\'dan hızlı ama ancak inişten sonra başlar; aktarım adımı ekler.' },
 };
 
 /** Ölçütler: hepsinde düşük değer iyi. Kaynak: ölçüldü (uçuşlardan), sayım (listeden sayılır), katalog (fiyat), tahmin (ölçülmedi). */

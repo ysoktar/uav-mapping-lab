@@ -11,10 +11,15 @@ import scenarios from '../../bench/scenarios.json';
 type Opt = [string, string];
 const CFG_KEY = 'uml.lab.cfg.v2', REAL_KEY = 'uml.lab.real.v1';
 
+/** Deney sayfasındaki gerçek uçuşlar. Yalnız kamerası yana yatmayan (gimballi) uçuşlar: sayfa kamerayı yön + öne eğim ile modelliyor. */
+const DATASETS: Record<RealConfig['dataset'], { name: string; info: string }> = {
+  helenenschacht: { name: 'Helenenschacht orman yolu', info: "Autel EVO II Pro RTK ile 50 m'den çekilmiş 176 fotoğraf; ağaçlık, eğimli orman yolu. Kesin konum: uçuştaki RTK kaydı ve gimbal açısı. Sondaki 10 eğik fotoğraf haritada kullanılmaz. OpenDroneMap helenenschacht, GPL-3.0. İlk çalıştırmada ~33 MB indirilir; yöntem başına yaklaşık bir dakika sürer." },
+  sheffield: { name: 'Sheffield Cross parkı', info: "DJI Phantom 3 ile 64 m'den, kamera 15° öne eğik çekilmiş 172 fotoğraf; düz park, yollar, ağaç kümeleri. Uçakta sıradan GPS var; kesin konum ve açı, GPS kullanmadan fotogrametri yazılımıyla kurulan modelden alındı (GPS'e oturtulmuş). Kamu malı (pierotofy/drone_dataset_sheffield_cross). İlk çalıştırmada ~34 MB indirilir." },
+};
 const REAL_SELECTS: { key: keyof RealConfig; label: string; opts: Opt[] }[] = [
   { key: 'width', label: 'Çözünürlük', opts: [['960', '960 px'], ['480', '480 px'], ['240', '240 px']] },
   { key: 'step', label: 'Fotoğraflar', opts: [['1', 'Hepsi (~%86 örtüşme)'], ['2', 'Her 2. (~%73)'], ['3', 'Her 3. (~%59)']] },
-  { key: 'gnssSigma', label: 'GPS', opts: [['0', 'RTK GPS (cm hassas, uçuştaki kayıt)'], ['1', 'Çift frekanslı GPS (~1 m hata eklenir)'], ['2.5', 'Sıradan GPS (~2,5 m hata eklenir)']] },
+  { key: 'gnssSigma', label: 'GPS', opts: [['0', 'Kesin konum (RTK)'], ['1', 'Çift frekanslı GPS (~1 m hata eklenir)'], ['2.5', 'Sıradan GPS (~2,5 m hata eklenir)']] },
   { key: 'fuse', label: 'Eşleştirici + GPS', opts: [['0', 'Ayrı ayrı (GPS\'siz zincir)'], ['1', 'GPS ile birleştir']] },
 ];
 
@@ -62,7 +67,8 @@ export function renderLab(root: HTMLElement) {
     <h2>1. Veri</h2>
     <div class="seg" id="src"><button data-m="gercek">Gerçek uçuş</button><button data-m="sentetik">Simülasyon</button></div>
     <div id="realBox">
-      <p class="small muted">Autel EVO II Pro RTK ile 50 m'den çekilmiş 176 fotoğraf (sondaki 10 eğik fotoğraf harita için kullanılmaz) (OpenDroneMap helenenschacht, GPL-3.0). İlk çalıştırmada ~33 MB indirilir; yöntem başına yaklaşık bir dakika sürer.</p>
+      <div class="seg" id="dsSel">${Object.entries(DATASETS).map(([id, d]) => `<button data-ds="${id}">${esc(d.name)}</button>`).join('')}</div>
+      <p class="small muted" id="dsInfo"></p>
       <div class="settings">${REAL_SELECTS.map((s) => `<label class="row"><span>${s.label}</span><select data-r="${s.key}">${s.opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>`).join('')}</div>
     </div>
     <div id="simBox">
@@ -104,10 +110,16 @@ export function renderLab(root: HTMLElement) {
     $('#realBox', root).hidden = mode !== 'gercek';
     $('#simBox', root).hidden = mode === 'gercek';
     $('#videoBox', root).hidden = mode === 'gercek';
+    $$('#dsSel button', root).forEach((b) => b.classList.toggle('on', b.dataset.ds === real.dataset));
+    $('#dsInfo', root).textContent = DATASETS[real.dataset].info;
     for (const s of REAL_SELECTS) $<HTMLSelectElement>(`select[data-r="${s.key}"]`, root).value = s.key === 'fuse' ? (real.fuse ? '1' : '0') : String(real[s.key]);
     localStorage.setItem(REAL_KEY, JSON.stringify(real));
   };
   $$('#src button', root).forEach((b) => b.addEventListener('click', () => { mode = b.dataset.m as 'gercek' | 'sentetik'; results.length = 0; cached.length = 0; renderResults(); syncSrc(); }));
+  $$('#dsSel button', root).forEach((b) => b.addEventListener('click', () => {
+    real = { ...real, dataset: b.dataset.ds as RealConfig['dataset'] };
+    liveReal = null; live.stop(); syncSrc();
+  }));
   $$<HTMLSelectElement>('select[data-r]', root).forEach((el) => el.addEventListener('change', () => {
     const k = el.dataset.r as keyof RealConfig, v = Number(el.value);
     real = k === 'fuse' ? { ...real, fuse: v === 1 } : { ...real, [k]: v, ...(k === 'gnssSigma' ? { imuSigmaDeg: v ? (v < 2 ? 1 : 1.5) : 0 } : {}) };
@@ -344,11 +356,11 @@ export function renderLab(root: HTMLElement) {
 }
 
 function loadReal(): RealConfig {
-  try { return { ...defaultReal, ...JSON.parse(localStorage.getItem(REAL_KEY) || '{}') }; } catch { return { ...defaultReal }; }
+  try { const r = { ...defaultReal, ...JSON.parse(localStorage.getItem(REAL_KEY) || '{}') }; return r.dataset in DATASETS ? r : { ...r, dataset: defaultReal.dataset }; } catch { return { ...defaultReal }; }
 }
 
 function describeReal(r: RealConfig): string {
-  return `Gerçek uçuş, ${r.width} px${r.step > 1 ? `, her ${r.step}. fotoğraf` : ''}, ${r.gnssSigma ? 'sıradan GPS' : 'RTK GPS'}`;
+  return `${DATASETS[r.dataset]?.name ?? 'Gerçek uçuş'}, ${r.width} px${r.step > 1 ? `, her ${r.step}. fotoğraf` : ''}, ${r.gnssSigma ? `GPS hatası ~${r.gnssSigma} m` : 'kesin konum'}`;
 }
 
 function describe(c: SimConfig): string {

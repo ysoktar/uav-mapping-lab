@@ -1,41 +1,11 @@
-// Karar sayfası (ana sayfa): SUAS 2027 alan haritası için donanımı adım adım seçtirir.
-// Akış: görev → 1. GPS → 2. harita nasıl/nerede yapılacak (yöntem; uçak bilgisayarı kesin: Orin NX 16 GB) → 3. kamera ve uçuş → 4. parça listesi.
-// Doğruluk sayıları gerçek uçuş kıyaslamasından (bench/results.json); cihaz süreleri kaba tahmindir.
-import type { AlgoId, Metrics } from '../lab/types';
+// Parçalar: kamera ve uçuş hesabı, parça listesi, fiyatlar. Uçak bilgisayarı kesin: Jetson Orin NX 16 GB.
+// GPS ve işleme yönteminin karşılaştırması ana sayfada (study.ts).
 import { PACKAGES, PARTS, Part, partById, priceKind, priceRange, Slot, SLOTS } from '../data/hardware';
-import { badge, judge, PHOTO_INTERVAL_MS } from '../data/verdict';
-import { term } from '../data/glossary';
+import { GRADE_INFO } from '../data/methods';
 import { $, $$, esc, fmt } from '../ui/dom';
 import { fmtRange, fmtTl, hwTotals, loadHw, saveHw, warnings, type HwState } from '../state';
 
-// ---------------------------------------------------------------- veri
-import { GRADES, GRADE_INFO, METHODS, SC, type Grade, type Method } from '../data/methods';
-
-/** Tarayıcıda (CI, x86, 4 iş parçacığı) ölçülen süreye çarpan. ÖLÇÜLMEDİ: genel kıyaslamalara dayanan kaba tahmin. */
-const DEVICE: Record<string, { short: string; onboard: boolean; cpu: number; dl: number; note: string }> = {
-  yer: { short: 'Uçakta bilgisayar yok', onboard: false, cpu: 0.7, dl: 1, note: 'Fotoğraflar kamerada/kartta kaydedilir, harita inişten sonra yer istasyonu dizüstünde yapılır.' },
-  pi5: { short: 'Raspberry Pi 5', onboard: true, cpu: 1.5, dl: 4, note: 'Hafif ve ucuz. Klasik yöntemler canlı yetişir; yapay zekâ yöntemleri yetişmez (GPU yok).' },
-  orin_nano_s: { short: 'Jetson Orin Nano Super', onboard: true, cpu: 1.3, dl: 0.1, note: 'GPU\'lu. Bütün yöntemler canlı yetişir (yapay zekâ TensorRT ile, ölçülmedi).' },
-  orin_nx16: { short: 'Jetson Orin NX 16 GB', onboard: true, cpu: 1.0, dl: 0.06, note: 'Daha güçlü ve pahalı Jetson. SUAS haritası için Orin Nano\'ya göre ek kazanç yok.' },
-};
-const GROUND = DEVICE.yer;
-
-interface Row { scenario: string; algo: AlgoId; metrics: Metrics }
-type MF = (sc: string, a: AlgoId) => Metrics | undefined;
-let results: Promise<Row[] | null> | null = null;
-const load = () => (results ??= fetch('bench/results.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((b) => b?.results ?? null).catch(() => null));
-
-const metOf = (M: MF, g: Grade, m: Method) => M(SC[g][m.from === 'base' ? 0 : 1], m.algo);
-const minutes = (met: Metrics | undefined, m: Method, dev: typeof GROUND) => (!met || m.kind === 'yok' ? 0 : met.msPerFrame * (m.kind === 'dl' ? dev.dl : dev.cpu) * met.frames / 60000);
-const gradeOf = (parts: HwState['parts']): Grade => partById(parts.gnss)?.grade ?? 'siradan';
-/** Bir GPS türü için en iyi yöntem: dikiş hatası en düşük; %5 içinde eşitse yerde en kısa süren. */
-function bestFor(M: MF, g: Grade) {
-  const c = METHODS.map((m) => { const met = metOf(M, g, m); return { m, met, v: met?.seamErr ?? NaN, t: minutes(met, m, GROUND) }; })
-    .filter((x) => Number.isFinite(x.v)).sort((a, b) => a.v - b.v);
-  return c.length ? c.filter((x) => x.v <= c[0].v * 1.05).sort((a, b) => a.t - b.t)[0] : undefined;
-}
-const m2 = (v: number | undefined) => `${fmt(v ?? NaN, 2)} m`;
-const seamBadge = (v: number | undefined, short = false) => badge(judge('seam', v ?? NaN), short);
+const gradeOf = (parts: HwState['parts']) => partById(parts.gnss)?.grade ?? 'siradan';
 const tlK = ([a, b]: [number, number]) => (Math.round(a / 1000) === Math.round(b / 1000) ? `${fmt(a / 1000, 0)} bin TL` : `${fmt(a / 1000, 0)}–${fmt(b / 1000, 0)} bin TL`);
 /** Uçak bilgisayarı kararlaştırıldı. */
 const PC = 'orin_nx16';
@@ -60,40 +30,14 @@ export function renderDecide(root: HTMLElement) {
   const cams = PARTS.filter((p) => p.slot === 'kamera');
   root.innerHTML = `
   <section class="intro">
-    <h1>Parçalar: GPS, yöntem, kamera ve liste</h1>
-    <p>Parça seçimi. Sistemlerin karşılaştırması: <a href="#/">Karşılaştırma</a>. Buradaki yöntemler uçakta canlı çalışan mozaik yöntemleri (fotogrametri değil); onlarda GPS sonucu çok değiştirir. Dört adım sırayla: önce GPS, sonra haritanın nasıl yapılacağı, sonra kamera, en sonda geri kalan parçalar. Her adımdaki sayılar gerçek bir drone uçuşunun 166 fotoğrafından ölçüldü (<a href="#/olcumler">Ölçümler</a>). Seçimleriniz tarayıcıda saklanır.</p>
-    <ol class="steps"><li><a href="#s-gps">GPS</a></li><li><a href="#s-yontem">Harita nasıl yapılacak</a></li><li><a href="#s-kamera">Kamera ve uçuş</a></li><li><a href="#s-liste">Parça listesi</a></li></ol>
-  </section>
-
-  <section class="card goal">
-    <h2>Görev ne istiyor?</h2>
-    <ul class="facts">
-      <li><b>~4 hektarlık alanın fotoğraf haritası</b>, 45 dakikalık görev süresi içinde USB ile teslim. Görev puanının %30'u.</li>
-      <li><b>Puan 0–150, hakemin gözüyle:</b> kapsama (boşluk yok), ${term('dikis', 'dikiş')} (kırık yol, çift görünen nesne yok), izdüşüm doğruluğu (harita çarpık değil), pozlama tutarlılığı. Hedef: Google Maps'ten ayırt edilemeyen harita. Metre cinsinden konum doğruluğu ölçülmüyor. Bu yüzden ana ölçütümüz <b>dikiş hatası</b>; kapsamayı 3. adımdaki tarama planı belirler.</li>
-      <li><b>Sahada yeri ölçülmüş işaret yok</b>; harita yalnızca drone'daki GPS, IMU ve kamerayla kurulur. İrtifa 150–400 ft (46–122 m).</li>
-      <li><b>Hafif uçak daha çok puan alıyor</b> (≤4,5 kg tam puan). Harita uçuştan sonra yerde işlenebilir.</li>
-    </ul>
-    <p class="small muted">Kuralların ayrıntısı ve kaynaklar: <a href="#/notlar">Notlar</a>.</p>
-  </section>
-
-  <section class="card step" id="s-gps">
-    <h2>GPS hangisi?</h2>
-    <p class="muted">Harita kalitesini en çok GPS değiştiriyor. Her kartta o GPS ile en iyi yöntemin sonucu var.</p>
-    <div class="options" id="gpsOpts"></div>
-    <details class="more"><summary>RTK götürülsün mü? Bütün bilgiler</summary><div id="rtkFacts"></div></details>
-  </section>
-
-  <section class="card step" id="s-yontem">
-    <h2>Harita nasıl ve nerede yapılacak?</h2>
-    <p class="muted">Fotoğraflar haritaya birkaç yöntemle birleştirilebilir: uçuş sırasında uçaktaki bilgisayarda ya da inişten sonra yer istasyonunda. SUAS'ta ikisi de serbest.</p>
-    <p class="note" id="pcNote"></p>
-    <h3>Seçtiğiniz GPS ile yöntemler</h3>
-    <div id="methods"><p class="muted small">Sonuçlar yükleniyor…</p></div>
+    <h1>Parçalar</h1>
+    <p>Kamera ve uçuş hesabı, parça listesi ve fiyatlar. Hangi GPS ve hangi işleme yöntemi: <a href="#/">Karşılaştırma</a>. Uçak bilgisayarı sabit: Jetson Orin NX 16 GB. Bütün İHA için bütçe 400 bin TL.</p>
+    <ol class="steps"><li><a href="#s-kamera">Kamera ve uçuş</a></li><li><a href="#s-liste">Parça listesi</a></li></ol>
   </section>
 
   <section class="card step" id="s-kamera">
     <h2>Kamera ve uçuş</h2>
-    <p class="muted">Kamera çözünürlüğü haritanın ne kadar ayrıntılı olacağını, görüş açısı da alanın kaç dakikada taranacağını belirler. Ölçümlerimizdeki dikiş hatası 960 px fotoğraflarla; daha yüksek çözünürlük haritayı keskinleştirir.</p>
+    <p class="muted">Kamera çözünürlüğü haritanın ne kadar ayrıntılı olacağını, görüş açısı da alanın kaç dakikada taranacağını belirler. Ölçümlerdeki dikiş hatası 960 px fotoğraflarla; daha yüksek çözünürlük haritayı keskinleştirir.</p>
     <div class="two">
       <div>
         <label class="row"><span>Kamera</span><select id="camSel">${cams.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label>
@@ -120,44 +64,10 @@ export function renderDecide(root: HTMLElement) {
     </details>
   </section>`;
 
-  let M: MF | null = null;
   const pkgOf = () => PACKAGES.find((p) => SLOTS.every((s) => s.id === 'bilgisayar' || p.parts[s.id] === st.parts[s.id]));
 
   function update() {
     saveHw(st);
-    const grade = gradeOf(st.parts);
-    const pc = partById(st.parts.bilgisayar)!;
-    const dev = DEVICE[pc.id] ?? GROUND;
-
-    // 1. GPS
-    $('#gpsOpts', root).innerHTML = GRADES.map((g) => {
-      const I = GRADE_INFO[g], b = M ? bestFor(M, g) : undefined, p = partById(I.part)!;
-      return `<button class="opt ${g === grade ? 'on' : ''}" data-grade="${g}">
-        <b>${I.name}</b><span class="small muted">${I.what}</span>
-        <span class="big">${b ? `${m2(b.v)} ${seamBadge(b.v)}` : '…'}</span><span class="small">dikiş hatası${b ? ` (${esc(b.m.short)})` : ''}</span>
-        <span class="small">Haritanın kayması: ${b ? m2(b.met?.gcpErr) : '…'}</span>
-        <span class="small">${tlK(priceRange(p, st.usdTry))}${g === 'rtk' ? ' (rover + baz)' : ''} · ${I.setup}</span>
-      </button>`;
-    }).join('');
-    $('#rtkFacts', root).innerHTML = M ? rtkFacts(M, st) : '';
-
-    // 2. bilgisayar ve yöntemler
-    $('#pcNote', root).innerHTML = `<b>Uçak bilgisayarı: ${esc(pc.name)}</b> (kararlaştırıldı; ~${fmt(pc.weightG, 0)} g, ${tlK(priceRange(pc, st.usdTry))}). GPU'lu olduğu için aşağıdaki canlı yöntemlerin hepsi uçuş sırasında yetişir; toplu hizalama yine inişten sonra yerde çalışır.`;
-    if (M) {
-      const best = bestFor(M, grade);
-      const where = (m: Method, met: Metrics | undefined) => {
-        if (m.kind === 'yok') return 'İner inmez hazır (hesap yok)';
-        const ms = met ? met.msPerFrame * (m.kind === 'dl' ? dev.dl : dev.cpu) : NaN;
-        if (!m.post && dev.onboard && ms <= PHOTO_INTERVAL_MS) return 'Uçuş sırasında kurulur, iner inmez hazır';
-        return `İnişten sonra yerde ~${fmt(minutes(met, m, GROUND), 1)} dk${!m.post && dev.onboard ? ` (${esc(dev.short)} canlı yetişmiyor)` : ''}`;
-      };
-      $('#methods', root).innerHTML = `<div class="tablewrap"><table class="metrics results"><thead><tr><th>Yöntem</th><th>Dikiş hatası<small>${esc(GRADE_INFO[grade].name)}, düşük iyi</small></th><th>Harita ne zaman hazır</th></tr></thead><tbody>
-        ${METHODS.map((m) => { const met = metOf(M!, grade, m), v = met?.seamErr ?? NaN; return `<tr class="${best && m === best.m ? 'best' : ''}"><td>${esc(m.name)}</td>
-          <td class="num v-${judge('seam', v)?.level ?? ''}">${Number.isFinite(v) ? `${fmt(v, 2)} ${seamBadge(v, true)}` : '—'}</td><td class="small">${where(m, met)}</td></tr>`; }).join('')}
-        </tbody></table></div>
-        <p class="small">${best ? `Bu GPS ile en düşük dikiş hatası: <b>${esc(best.m.name)}</b> (${m2(best.v)}).` : ''} Uçak bilgisayarı dikiş hatasını değiştirmez, yalnızca haritanın ne zaman hazır olacağını belirler.</p>
-        <p class="small muted">Süreler: tarayıcıda ölçülen süre × cihaz çarpanı (cihazlarda ölçülmedi, kaba tahmin). Drone 2 sn'de bir fotoğraf çekiyor; bundan hızlı işleyen yöntem uçuş sırasında yetişir.</p>`;
-    } else $('#methods', root).innerHTML = '<p class="small muted">Kıyaslama sonuçları bulunamadı (yerelde: npm run build && npm run bench).</p>';
 
     // 3. kamera
     const cam = partById(st.parts.kamera)!;
@@ -176,8 +86,8 @@ export function renderDecide(root: HTMLElement) {
 
     // 4. liste
     $('#parts', root).innerHTML = `<table class="metrics parts"><tbody>${SLOTS.map((s) => {
-      const p = partById(st.parts[s.id])!, from = s.id === 'gnss' ? '1' : s.id === 'bilgisayar' ? '2' : s.id === 'kamera' ? '3' : '';
-      return `<tr><td>${esc(s.name)}${from ? `<small class="muted"> · adım ${from}</small>` : ''}</td>
+      const p = partById(st.parts[s.id])!, from = s.id === 'kamera' ? 'yukarıda' : '';
+      return `<tr><td>${esc(s.name)}${from ? `<small class="muted"> · ${from}</small>` : ''}</td>
         <td>${s.id === 'bilgisayar' ? `${esc(p.name)} <small class="muted">(kesin)</small>` : `<select data-slot="${s.id}">${PARTS.filter((x) => x.slot === s.id).map((x) => `<option value="${x.id}" ${x.id === p.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>`}</td>
         <td class="num small">${p.weightG ? `${fmt(p.weightG, 0)} g` : '—'}</td><td class="num small"><span class="tag ${priceKind(p)}">${fmtRange(priceRange(p, st.usdTry))}</span></td></tr>`;
     }).join('')}</tbody></table>`;
@@ -185,19 +95,17 @@ export function renderDecide(root: HTMLElement) {
     $('#totals', root).innerHTML = `
       <div><span>Maliyet</span><b>${fmtRange(t.costTl)}</b></div>
       <div><span>Ağırlık (haritalama yükü)</span><b>~${fmt(t.weightG, 0)} g</b></div>
-      <div><span>Güç</span><b>~${fmt(t.powerW, 0)} W</b></div>
-      <div><span>Dikiş hatası (adım 1–2)</span><b>${M ? (() => { const b = bestFor(M!, grade); return b ? `${m2(b.v)} ${seamBadge(b.v, true)}` : '—'; })() : '…'}</b></div>`;
+      <div><span>Güç</span><b>~${fmt(t.powerW, 0)} W</b></div>`;
     const w = warnings(st);
     $('#warns', root).innerHTML = w.length ? `<ul class="warns">${w.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
     const cur = pkgOf();
     const rows = PACKAGES.map((p) => {
       const s2: HwState = { ...st, parts: { ...st.parts, ...p.parts, bilgisayar: PC } };
-      const g = gradeOf(s2.parts), b = M ? bestFor(M, g) : undefined, tt = hwTotals(s2), cc = cameraCalc(partById(s2.parts.kamera)!, 60, 8, 1);
-      return { p, g, b, tt, gsd: cc.gsd };
+      const g = gradeOf(s2.parts), tt = hwTotals(s2), cc = cameraCalc(partById(s2.parts.kamera)!, 60, 8, 1);
+      return { p, g, tt, gsd: cc.gsd };
     });
-    $('#pkgs', root).innerHTML = `<div class="tablewrap"><table class="metrics results"><thead><tr><th>Paket</th><th>GPS</th><th>Dikiş hatası<small>m, düşük iyi</small></th><th>Yerde 1 piksel<small>60 m'de</small></th><th>Ağırlık</th><th>Maliyet</th><th></th></tr></thead><tbody>
+    $('#pkgs', root).innerHTML = `<div class="tablewrap"><table class="metrics results"><thead><tr><th>Paket</th><th>GPS</th><th>Yerde 1 piksel<small>60 m'de</small></th><th>Ağırlık</th><th>Maliyet</th><th></th></tr></thead><tbody>
       ${rows.map((x) => `<tr class="${x.p === cur ? 'best' : ''}"><td title="${esc(x.p.desc)}">${esc(x.p.name)}</td><td>${GRADE_INFO[x.g].name}</td>
-        <td class="num v-${x.b ? judge('seam', x.b.v)?.level : ''}">${x.b ? `${fmt(x.b.v, 2)} ${seamBadge(x.b.v, true)}` : '—'}</td>
         <td class="num">${fmt(x.gsd * 100, 1)} cm</td><td class="num">${fmt(x.tt.weightG, 0)} g</td><td class="num">${tlK(x.tt.costTl)}</td>
         <td>${x.p === cur ? '<span class="small muted">seçili</span>' : `<button class="mini" data-pick="${x.p.id}">Bunu seç</button>`}</td></tr>`).join('')}
       </tbody></table></div>
@@ -206,10 +114,6 @@ export function renderDecide(root: HTMLElement) {
   }
 
   // olaylar (kapsayıcılara bir kez bağlanır; içerik her güncellemede yeniden çizilir)
-  $('#gpsOpts', root).addEventListener('click', (e) => {
-    const b = (e.target as Element).closest<HTMLButtonElement>('[data-grade]'); if (!b) return;
-    const g = b.dataset.grade as Grade; if (gradeOf(st.parts) !== g) st.parts.gnss = GRADE_INFO[g].part; update();
-  });
   $('#camSel', root).addEventListener('change', (e) => { st.parts.kamera = (e.target as HTMLSelectElement).value; update(); });
   $$<HTMLInputElement>('[data-f]', root).forEach((i) => i.addEventListener('input', () => { F[i.dataset.f as keyof typeof F] = Number(i.value); update(); }));
   $('#parts', root).addEventListener('change', (e) => { const s = (e.target as HTMLSelectElement); if (s.dataset.slot) { st.parts[s.dataset.slot as Slot] = s.value; update(); } });
@@ -218,32 +122,6 @@ export function renderDecide(root: HTMLElement) {
   $('#sellers', root).innerHTML = PARTS.flatMap((p) => p.prices.filter((x) => x.kind === 'satici').map((x) =>
     `<li>${esc(p.name)}: ${fmtTl(x.tl!)} · ${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.seller)}</a>` : esc(x.seller)}${x.stock ? ` · ${esc(x.stock)}` : ''}</li>`)).join('');
   // adım bağlantıları: hash yönlendirmesini bozmadan kaydır
-  $$<HTMLAnchorElement>('ol.steps a', root).forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); root.querySelector(a.getAttribute('href')!)?.scrollIntoView({ behavior: 'smooth' }); }));
 
   update();
-  load().then((rows) => { if (rows) M = (sc, a) => rows.find((r: Row) => r.scenario === sc && r.algo === a)?.metrics; update(); });
-}
-
-/** RTK kararı için bütün bilgiler, taraf tutmadan. */
-function rtkFacts(M: MF, st: HwState): string {
-  const bR = bestFor(M, 'rtk'), bC = bestFor(M, 'cift'), bS = bestFor(M, 'siradan');
-  const gR = M('gercek-960', 'gnss_imu')?.gcpErr, gC = M('gercek-960-cift', 'toplu')?.gcpErr, gS = M('gercek-960-gnss', 'toplu')?.gcpErr;
-  const tl = (id: string) => { const p = partById(id); return p ? tlK(priceRange(p, st.usdTry)) : '—'; };
-  const ratio = (x: number | undefined) => fmt((x ?? NaN) / (bR?.v ?? NaN), 1);
-  const rows: [string, string, string][] = [
-    ['Dikiş hatası (ölçüldü)', `${m2(bR?.v)} ${seamBadge(bR?.v, true)}`, `Çift frekanslı + toplu hizalama ${m2(bC?.v)} ${seamBadge(bC?.v, true)}; sıradan + toplu hizalama ${m2(bS?.v)} ${seamBadge(bS?.v, true)}`],
-    ['Haritanın kayması (ölçüldü)', `${m2(gR)}. <b>Dikkat:</b> bu veri setinde baz bilinen bir noktadaydı. Yarışmada baz kendi yerini birkaç dakikalık ölçümle (survey-in) bulur; harita bütünüyle tahminen 1–2 m kayar, dikişler yine santimetre düzeyinde kalır (ölçmedik).`, `Çift frekanslı ${m2(gC)}, sıradan ${m2(gS)}. SUAS'ta kayma metre cinsinden puanlanmıyor.`],
-    ['Uçaktaki parça', 'RTK alıcı kartı (~60 g)', 'Aynı kart düzeltmesiz (~50 g) veya sıradan GPS (~30 g); uçakta fark ihmal edilebilir'],
-    ['Yerde ek ekipman', 'İkinci GNSS kartı + anten + tripod/direk (≤15 ft) + powerbank. Düzeltme uçağa mevcut telemetriden (MAVLink) gider.', 'Yok'],
-    ['Maliyet (tahmin)', `Rover + baz ${tl('f9p')} (anten, tripod hariç)`, `Çift frekanslı ${tl('f9p_solo')}, sıradan ${tl('m10')}`],
-    ['Kurulum', "Tripod, bazı açmak, survey-in için birkaç dakika, uçakta RTK fix'i görmek; 45 dakikanın içinde. Ağaç/bina yakınında fix gecikebilir.", 'Yok'],
-    ["Türkiye'den taşıma", "Kart + anten ~300 g, bavulda. Sivil GNSS alıcıları ihracat kısıtlamasına girmez. Powerbank kabin bagajında. (Telemetri telsizi ABD'de 915 MHz olmalı; bu her durumda gerekli.)", 'Ek bir şey yok'],
-    ['Kurallar', "SUAS 2026 el kitabında ve 2027 Primer'da RTK, baz istasyonu veya düzeltme hakkında madde yok (ne yasak ne izin). Yerdeki direk ≤15 ft. Güvenlik açısından kritik işlevler internete bağlı olamaz, bu yüzden internetten düzeltme (NTRIP) yerine kendi baz istasyonunuz. 2027 el kitabı çıkınca kontrol edin.", 'Kural sorunu yok'],
-    ['Riskler', 'Baz oynarsa veya telemetri koparsa alıcı düzeltmesiz moda düşer (çift frekanslı gibi); harita bozulmaz, RTK avantajı gider. Kurulum görev süresinden yer.', `Dikiş hatası RTK'nın ~${ratio(bC?.v)} katı (çift frekanslı) veya ~${ratio(bS?.v)} katı (sıradan); toplu hizalama yazılımı yerde çalışmalı.`],
-    ['Ara seçenek: PPK', "Baz yine kurulur ama düzeltme uçuşta gönderilmez: uçak ve baz ham veriyi kaydeder, inişten sonra birleştirilir (ör. RTKLIB). Telemetri gerekmez, sonuç RTK'ya yakın. Ölçülmedi.", ''],
-  ];
-  return `<div class="tablewrap"><table class="metrics results rtkcmp"><thead><tr><th></th><th>RTK ile</th><th>RTK'sız</th></tr></thead><tbody>
-    ${rows.map(([k, a, b]) => `<tr><td><b>${k}</b></td><td class="small">${a}</td><td class="small">${b}</td></tr>`).join('')}
-    </tbody></table></div>
-    <p class="small muted">"Tahminen" ve "ölçmedik" yazan bilgiler doğrulanmadı. Ölçülen sayılar ağaçlık arazide; açık sahada hepsi küçülür.</p>`;
 }
