@@ -102,9 +102,14 @@ if not (work / 'seams.json').exists():
     feats = {n: sift.detectAndCompute(cv2.imread(str(imgdir / n), cv2.IMREAD_GRAYSCALE), None) for n in names}
     fidx = {fr['file']: k for k, fr in enumerate(meta['frames'])}
     pairs = []
+    # her fotoğrafın en yakın 8 komşusu (SfM merkezleri), en çok 6 adım uzaklıkta
+    cand = set()
     for x in range(len(names)):
-        for y in range(x + 1, len(names)):
-            if np.linalg.norm(C[x] - C[y]) > 6 * step: continue
+        dist = np.linalg.norm(C - C[x], axis=1)
+        for y in np.argsort(dist)[1:9]:
+            if dist[y] <= 6 * step: cand.add((min(x, int(y)), max(x, int(y))))
+    for x, y in sorted(cand):
+        if True:
             (ka, da), (kb, db_) = feats[names[x]], feats[names[y]]
             if da is None or db_ is None: continue
             good = [m for m, s in (q for q in bf.knnMatch(da, db_, k=2) if len(q) == 2) if m.distance < 0.75 * s.distance]
