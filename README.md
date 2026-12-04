@@ -7,7 +7,8 @@ Site: https://ysoktar.github.io/uav-mapping-lab/
 
 | Sayfa | Ne var |
 |---|---|
-| Karar | Ana sayfa. Görev özeti, sonra sırayla 1) GPS (RTK kararı için bütün bilgiler), 2) haritanın nasıl/nerede yapılacağı (yöntem + uçak bilgisayarı), 3) kamera ve uçuş, 4) parça listesi ve hazır paketlerle karşılaştırma |
+| Karar | Ana sayfa. Mühendislik karşılaştırması: 1) SUAS kurallarından gereksinimler, 2) seçenekler (GPS × işleme = 12 sistem), 3) birden çok gerçek uçuşta ölçülen kanıt, 4) RTK ve baz istasyonu (karar: RTK yok), 5) ağırlıkları ayarlanabilen karar matrisi ve duyarlılık, 6) sonuç |
+| Parçalar | Kamera ve uçuş hesabı (yerde piksel, tarama süresi, bulanıklık), parça listesi, fiyatlar, hazır paketler |
 | Ölçümler | Karar sayfasındaki sayıların kaynağı: bütün GPS × yöntem kombinasyonları, haritalar, kontrol noktası hataları, GPS'siz yöntemler, simülasyon |
 | Deney | Gerçek uçuş verisi veya simülasyonla, kendi ayarlarınızla tarayıcıda çalıştırma (OpenCV.js) veya kendi videonuzla deneme |
 | Notlar | SUAS 2027 kuralları ve kaynaklar, sözlük, ölçütler, sınırlar, açık sorular |
@@ -57,3 +58,14 @@ SuperPoint ağırlıkları yalnızca ticari olmayan kullanıma açıktır; DISK 
 ## Sınırlar
 
 Simülasyondaki arazi düzdür; gerçek veride haritalar düz zemin varsayar; toplu hizalama 2B'dir (3B arazi ve kamera kalibrasyonu çözen tam fotogrametri değil); tarayıcı süreleri Jetson sürelerini göstermez, satıcı dışı fiyatlar tahmindir (`src/data/hardware.ts`).
+
+## Çok uçuşlu değerlendirme (Karar sayfasının verisi)
+
+`scripts/eval` altındaki Python betikleri (pycolmap, OpenCV) açık drone veri setlerini değerlendirir:
+
+```bash
+pip install pycolmap opencv-python-headless numpy exifread pillow
+python scripts/eval/build.py <ad> <fotoğraf klasörü> <iş klasörü>   # küçült, GPS'siz SfM, bağımsız ortak noktalar
+python scripts/eval/evaluate.py <iş klasörü>/<ad> --seeds 5            # GPS türü × yöntem: dikiş, çarpıklık, kayma
+python scripts/eval/collect.py <iş klasörü>                            # public/data/tradestudy.json
+```
