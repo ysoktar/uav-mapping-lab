@@ -29,7 +29,7 @@ function loadSt(): St {
 }
 
 const cm = (m: number) => (m < 0.995 ? `${fmt(m * 100, m < 0.1 ? 1 : 0)} cm` : `${fmt(m, 2)} m`);
-/** Çarpılma ortalamasına katılan uçuşlar: başvuru modeli GPS'e iyi oturanlar. */
+/** Ortalamalara katılan uçuşlar: başvuru modeli GPS'e iyi oturanlar (oturmayanlarda başvuru geometrisinin kendisi şüpheli). */
 const warpDs = (ds: Dataset[]) => { const k = ds.filter((d) => d.warpOk !== false); return k.length ? k : ds; };
 const mean = (a: number[]) => a.reduce((s, v) => s + v, 0) / a.length;
 /** GPS ile ilgili parçaların fiyatı (katalogdaki aralığın ortası). RTK: rover + baz çifti + düzeltme telsizi çifti (telsiz ~60 USD × 2, tahmin). */
@@ -41,7 +41,7 @@ function combos(ds: Dataset[], st: St): Combo[] {
   const tJ = sfmMinutes(ds, st.photos, 'jetson'), tY = sfmMinutes(ds, st.photos, 'yer');
   const cs: Combo[] = GS.flatMap((g) => PS.map((p) => {
     const O = PROC_OPTS[p], m = st.pess && O.pess ? O.pess : O.method;
-    const seam = mean(ds.map((d) => d.results[g][m].seam)), warp = mean(warpDs(ds).map((d) => d.results[g][m].warp ?? d.results[g][m].shape));
+    const seam = mean(warpDs(ds).map((d) => d.results[g][m].seam)), warp = mean(warpDs(ds).map((d) => d.results[g][m].warp ?? d.results[g][m].shape));
     const tp = mean(ds.map((d) => d.results[g].toplu.secondsPython ?? 20)) / 60;
     const proc = p === 'canli' || p === 'canli_dem' ? 0 : p === 'toplu' ? tp : p === 'sfm_jetson' ? Math.max(0, tJ - st.airMin) : tY;
     const setup = mean(GPS_OPTS[g].setupMin);
@@ -114,9 +114,9 @@ function seamChart(ds: Dataset[]) {
         const tip = esc(`${d.title} · ${GPS_OPTS[g].short} · ${EM_NAME[m]}: ${cm(v)} (${fmt(r.seamPx, 1)} px)`);
         const shape = GSHAPE[g] === 'circle' ? `<circle cx="${cx}" cy="${y}" r="5"` : GSHAPE[g] === 'square' ? `<rect x="${cx - 4.5}" y="${y - 4.5}" width="9" height="9" rx="1.5"`
           : `<path d="M${cx} ${y - 6}L${cx + 6} ${y}L${cx} ${y + 6}L${cx - 6} ${y}Z"`;
-        s += `${shape} fill="${col}" stroke="var(--surface)" stroke-width="2" data-tip="${tip}"/>`;
+        s += `${shape} fill="${col}" stroke="var(--surface)" stroke-width="2"${d.warpOk === false ? ' fill-opacity="0.3"' : ''} data-tip="${tip}${d.warpOk === false ? ' · ortalamaya katılmadı' : ''}"/>`;
       }
-      const mv = mean(ds.map((d) => resOf(d, g, m)!.seam));
+      const mv = mean(warpDs(ds).map((d) => resOf(d, g, m)!.seam));
       s += `<line x1="${x(mv)}" x2="${x(mv)}" y1="${y - 7}" y2="${y + 7}" stroke="var(--text)" stroke-width="2" data-tip="${esc(`${GPS_OPTS[g].short} ortalaması: ${cm(mv)}`)}"/>`;
     });
   });
@@ -129,7 +129,7 @@ function evidenceTable(ds: Dataset[]) {
   const ms: EvalMethod[] = ['gps', 'gps_dem', 'toplu', 'sfm_duz', 'sfm_dsm'];
   return `<div class="tablewrap"><table class="metrics ev"><thead><tr><th rowspan="2">Uçuş</th><th rowspan="2">GPS</th>${ms.map((m) => `<th colspan="2">${EM_NAME[m]}</th>`).join('')}</tr>
     <tr>${ms.map(() => '<th>dikiş</th><th>çarpılma</th>').join('')}</tr></thead><tbody>
-    ${ds.map((d) => GS.map((g, i) => `<tr class="${i === 0 ? 'grp' : ''}">${i === 0 ? `<td rowspan="3"><b>${esc(d.title)}</b><small>${fmt(d.aglM, 0)} m irtifa · ${fmt(d.reliefM, 0)} m engebe</small></td>` : ''}<td>${GPS_OPTS[g].short}</td>
+    ${ds.map((d) => GS.map((g, i) => `<tr class="${i === 0 ? 'grp' : ''}">${i === 0 ? `<td rowspan="3"><b>${esc(d.title)}</b><small>${fmt(d.aglM, 0)} m irtifa · ${fmt(d.reliefM, 0)} m engebe${d.warpOk === false ? ' · ortalamaya katılmadı' : ''}</small></td>` : ''}<td>${GPS_OPTS[g].short}</td>
       ${ms.map((m) => { const r = d.results[g][m]; return `<td class="num">${cm(r.seam)}</td><td class="num muted">${d.warpOk === false ? `<s title="Başvuru modeli GPS'e iyi oturmadı; ortalamaya katılmadı">${cm(r.warp ?? r.shape)}</s>` : cm(r.warp ?? r.shape)}</td>`; }).join('')}</tr>`).join('')).join('')}
     </tbody></table></div>`;
 }
@@ -180,13 +180,13 @@ export async function renderStudy(root: HTMLElement) {
     <p class="muted">Her uçuşta fotoğraflardan GPS kullanmadan fotogrametri modeli kuruldu ve gerçek GPS'e oturtuldu; bu, "gerçek geometri" olarak kullanıldı. Sonra her GPS türünün hatası (ve 1° yön, 0,3° eğim IMU hatası) eklendi, her yöntem 5 farklı rastgele hatayla çalıştırıldı. Dikiş hatası, modelden bağımsız bulunan ortak noktalarla ve yalnız zemin noktalarında ölçüldü. Fotogrametri ortofotosu, modelin noktalarından 2 m hücreli bir yüzeye izdüşürüldü (gerçek ortofotoların yaptığı gibi). Ne kadar adil olduğu: <a href="#k-adil" class="jump">aşağıda</a>.</p>
     <div class="tablewrap"><table class="metrics"><thead><tr><th>Uçuş</th><th>Arazi</th><th>Uçak</th><th>İrtifa</th><th>Engebe</th><th>Fotoğraf</th><th>Model–GPS uyumu</th><th>Kaynak</th></tr></thead><tbody>
       ${ds.map((d) => `<tr><td><b>${esc(d.title)}</b></td><td>${esc(d.terrain)}</td><td class="small">${esc(d.platform)}</td><td class="num">${fmt(d.aglM, 0)} m</td><td class="num">${fmt(d.reliefM, 0)} m</td>
-        <td class="num">${d.registered}/${d.images}</td><td class="num${d.warpOk === false ? ' warn' : ''}" data-tip="${esc(d.warpOk === false ? 'GPS kaydı ile GPS kullanmadan kurulan model arasındaki fark, bu GPS türü için beklenenden büyük: model bükülmüş ya da GPS kaydı bozuk olabilir. Dikiş etkilenmez; çarpılma ortalamaya katılmadı.' : 'GPS kaydı ile GPS kullanmadan kurulan model arasındaki fark (medyan). Sıradan GPS için 2–4 m, RTK için birkaç cm beklenir.')}">${cm(d.refFitM)}${d.warpOk === false ? ' ⚠' : ''}</td><td class="small"><a href="${esc(d.source)}" target="_blank" rel="noopener">${esc(d.license)}</a></td></tr>`).join('')}
+        <td class="num">${d.registered}/${d.images}</td><td class="num${d.warpOk === false ? ' warn' : ''}" data-tip="${esc(d.warpOk === false ? 'GPS kaydı ile GPS kullanmadan kurulan model arasındaki fark, bu GPS türü için beklenenden büyük: model bükülmüş ya da GPS kaydı bozuk olabilir. Bu uçuş ortalamalara katılmadı.' : 'GPS kaydı ile GPS kullanmadan kurulan model arasındaki fark (medyan). Sıradan GPS için 2–4 m, RTK için birkaç cm beklenir.')}">${cm(d.refFitM)}${d.warpOk === false ? ' ⚠' : ''}</td><td class="small"><a href="${esc(d.source)}" target="_blank" rel="noopener">${esc(d.license)}</a></td></tr>`).join('')}
     </tbody></table></div>
     <h3>Dikiş hatası: her nokta bir uçuş</h3>
     <div id="seamChart">${seamChart(ds)}</div>
-    <div class="callout"><b>Ana bulgu.</b> Canlı GPS mozaiğinde dikiş hatası GPS'le birlikte büyüyor (RTK ${cm(mean(ds.map((d) => d.results.rtk.gps.seam)))}, sıradan ${cm(mean(ds.map((d) => d.results.siradan.gps.seam)))}). Fotogrametride (yüzey modeline) GPS türü dikişi değiştirmiyor: üç GPS ile de ${cm(mean(ds.map((d) => d.results.siradan.sfm_dsm.seam)))} civarı. Fotoğraflar birbirine kendi ortak noktalarıyla bağlanıyor; GPS yalnızca haritanın dünyadaki yerini belirliyor, o da puanlanmıyor.</div>
+    <div class="callout"><b>Ana bulgu.</b> Canlı GPS mozaiğinde dikiş hatası GPS'le birlikte büyüyor (RTK ${cm(mean(warpDs(ds).map((d) => d.results.rtk.gps.seam)))}, sıradan ${cm(mean(warpDs(ds).map((d) => d.results.siradan.gps.seam)))}). Fotogrametride (yüzey modeline) GPS türü dikişi değiştirmiyor: üç GPS ile de ${cm(mean(warpDs(ds).map((d) => d.results.siradan.sfm_dsm.seam)))} civarı. Fotoğraflar birbirine kendi ortak noktalarıyla bağlanıyor; GPS yalnızca haritanın dünyadaki yerini belirliyor, o da puanlanmıyor.</div>
     <details class="more"><summary>Bütün sayılar (dikiş ve çarpılma, uçuş × GPS × yöntem)</summary>${evidenceTable(ds)}
-      <p class="small muted">İki boyutlu toplu hizalama dikişi kapatır ama haritayı çarpıtır: GPS kötüleştikçe çarpılma büyür (izdüşüm doğruluğu bozulur). Fotogrametri, düz zemine: kötümser sınır (yüzey modeli yok). Yüzey modeline: 2 m hücreli yüzey, gerçek ortofotoya yakın. Kusursuz yüzey: her noktanın kendi yüksekliği; ulaşılamaz alt sınır. Üstü çizili çarpılma değerleri ortalamaya katılmadı (model GPS'e iyi oturmadı).</p></details>
+      <p class="small muted">İki boyutlu toplu hizalama dikişi kapatır ama haritayı çarpıtır: GPS kötüleştikçe çarpılma büyür (izdüşüm doğruluğu bozulur). Fotogrametri, düz zemine: kötümser sınır (yüzey modeli yok). Yüzey modeline: 2 m hücreli yüzey, gerçek ortofotoya yakın. Kusursuz yüzey: her noktanın kendi yüksekliği; ulaşılamaz alt sınır. Üstü çizili değerlerin uçuşları ortalamalara katılmadı: başvuru modeli GPS kaydına iyi oturmadı, yani o uçuşta "gerçek geometri"nin kendisi şüpheli.</p></details>
   </section>
 
   <section class="card step" id="k-imu">
@@ -292,7 +292,7 @@ export async function renderStudy(root: HTMLElement) {
         <li><b>Ağırlıktan bağımsız:</b> rastgele ağırlıkların %${fmt(top.pct, 0)}'ında birinci <b>${esc(label(top.c))}</b>${WR[1] ? `; sonra ${esc(label(WR[1].c))} (%${fmt(WR[1].pct, 0)})` : ''}. Elenmeyen sistemler: ${keep.map((x) => esc(label(x.c))).join(', ')}.</li>
         <li><b>Sizin ağırlıklarınızla:</b> ${esc(label(best))} (${fmt(best.total, 2)}/10).</li>
         <li><b>RTK:</b> tablodaki sayılar: RTK dikişi fotogrametride değiştirmiyor, sahaya ${GPS_OPTS.rtk.siteParts.length} ek parça ve ~${fmt(mean(GPS_OPTS.rtk.setupMin), 0)} dk kurulum, zincire ${GPS_OPTS.rtk.chain.length - 1} arıza noktası ekliyor.</li>
-        <li>Fotogrametri dokusuz zeminde kurulamayabilir; canlı GPS mozaiğini her durumda yedek olarak üretmek ek parça istemiyor.</li>
+        <li>Fotogrametri dokusuz zeminde kurulamayabilir${(() => { const sn = ds.find((d) => d.id === 'seneca'); return sn ? ` (az dokulu Seneca tarlasında model kuruldu: ${sn.registered}/${sn.images} fotoğraf)` : ''; })()}; canlı GPS mozaiğini her durumda yedek olarak üretmek ek parça istemiyor.</li>
         <li>En büyük belirsizlik fotogrametrinin Jetson'daki süresi (tahmin). İlk deney: ~200 fotoğraflık bir uçuşla Orin NX'te OpenDroneMap'i çalıştırıp süreyi ölçmek.</li>
       </ul>
       <p class="small muted">Yöntem ve sınırlar: <a href="#/notlar">Notlar</a>. Ölçüm betikleri: scripts/eval (Python, pycolmap).</p>`;
@@ -323,13 +323,13 @@ export async function renderStudy(root: HTMLElement) {
 
 // ---------------------------------------------------------------- RTK bölümü
 function rtkSection(ds: Dataset[]) {
-  const avg = (g: G, m: EvalMethod, k: 'seam' | 'shift' | 'warp') => mean((k === 'seam' ? ds : warpDs(ds)).map((d) => d.results[g][m][k] ?? d.results[g][m].shape));
+  const avg = (g: G, m: EvalMethod, k: 'seam' | 'shift' | 'warp') => mean(warpDs(ds).map((d) => d.results[g][m][k] ?? d.results[g][m].shape));
   const row = (name: string, cells: string[]) => `<tr><td>${name}</td>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`;
   return `
     <div class="callout"><b>Öneri: RTK kullanılmasın.</b> Gerekçe: 45 dakikalık kural. Süre başlamadan hiçbir cihaz açılamıyor, yani baz istasyonu bu 45 dakikanın içinde kurulup konumunu ölçmek zorunda. RTK sisteme ek karmaşıklık ve ek hata yüzeyi getiriyor (ikinci alıcı, anten, tripod, telsiz; her biri ayrı arıza noktası). Getirisi az: canlı mozaikte biraz daha iyi sonuç, fotogrametride ölçülen fark yok.</div>
     <p>RTK, GPS hatasını santimetreye indirir. Ama bunun için sahada, uçağın ~birkaç km yakınında, konumu sabit bir <b>baz istasyonu</b> çalışmalı ve düzeltmeleri telsizle uçağa göndermeli. Asıl soru: SUAS'ta bunun getirisi götürüsüne değer mi?</p>
     <h3>Getirisi: ölçülen</h3>
-    <div class="tablewrap"><table class="metrics rtkcmp"><thead><tr><th>${ds.length} uçuşun ortalaması</th><th>Sıradan GPS</th><th>Çift frekans</th><th>RTK</th></tr></thead><tbody>
+    <div class="tablewrap"><table class="metrics rtkcmp"><thead><tr><th>${warpDs(ds).length} uçuşun ortalaması</th><th>Sıradan GPS</th><th>Çift frekans</th><th>RTK</th></tr></thead><tbody>
       ${row('Dikiş, canlı GPS mozaiği', GS.map((g) => cm(avg(g, 'gps', 'seam'))))}
       ${row('Dikiş, fotogrametri', GS.map((g) => cm(avg(g, 'sfm_dsm', 'seam'))))}
       ${row('Çarpılma, fotogrametri', GS.map((g) => cm(avg(g, 'sfm_dsm', 'warp'))))}
@@ -362,7 +362,7 @@ function imuTable(ds: Dataset[]) {
   const runs = ds.filter((d) => (d.imuRuns?.length ?? 0) >= 3);
   if (!runs.length) return null;
   const tilts = runs[0].imuRuns!.map((r) => r.tiltDeg);
-  const v = (g: G, m: string, ti: number, k: 'seam' | 'warp') => mean((k === 'seam' ? runs : warpDs(runs)).map((d) => d.imuRuns![ti].results[g][m]?.[k] ?? NaN));
+  const v = (g: G, m: string, ti: number, k: 'seam' | 'warp') => mean(warpDs(runs).map((d) => d.imuRuns![ti].results[g][m]?.[k] ?? NaN));
   return { runs, tilts, v };
 }
 function imuSection(ds: Dataset[]) {
@@ -380,7 +380,7 @@ function imuSection(ds: Dataset[]) {
       <li><b>Canlı GPS mozaiği:</b> RTK ile dikiş ${cm(v('rtk', 'gps', 0, 'seam'))} → ${cm(v('rtk', 'gps', k, 'seam'))}. RTK'nin santimetre konumu, gimbal yoksa eğim hatasının altında kalır.</li>
       <li><b>Fotogrametri:</b> ${cm(v('siradan', 'sfm_dsm', 0, 'seam'))} → ${cm(v('siradan', 'sfm_dsm', k, 'seam'))}. Kamera açısını fotoğraflardan kendisi bulduğu için IMU hatasından etkilenmez.</li>
       <li><b>Hesaba katılmayanlar</b> (gimbalsız kamerada gerçekte ek kayıp): hareket bulanıklığı ve titreşim, eğik çekilen fotoğrafların farklı görünmesi (eşleştirme zorlaşır), rolling shutter bozulması. Bunlar eşleştirmeye dayanan yöntemleri (toplu hizalama, fotogrametri) etkiler; tablodaki sayılar bu yüzden gimbalsız durum için iyimser.</li>
-      <li>Gimbal ~150–300 g ve ~3–10 bin TL ekler (tahmin). ${runs.length} uçuşun ortalaması.</li>
+      <li>Gimbal ~150–300 g ve ~3–10 bin TL ekler (tahmin). ${warpDs(runs).length} uçuşun ortalaması.</li>
     </ul>`;
 }
 
@@ -427,21 +427,21 @@ function reportMd(ds: Dataset[], st: St) {
   L.push('## Ölçüm yöntemi', '', '- Her uçuşta GPS kullanmadan fotogrametri modeli kuruldu, GPS kaydına oturtuldu ve "gerçek geometri" kabul edildi.', '- Her GPS türünün tipik hatası (yavaş kayan sapma + gürültü; RTK σ 0,02 m, çift frekans σ 1 m, sıradan σ 2,5 m) ve IMU hatası (yön 1°, eğim 0,3°) eklendi; her yöntem 5 rastgele hata dizisiyle çalıştırıldı.', '- Dikiş hatası: örtüşen fotoğraflarda modelden bağımsız bulunan ortak zemin noktalarının, yöntemin haritasında iki fotoğraftan kaç cm ayrı düştüğü.', '- Çarpılma: haritaya en iyi oturan döndürme, ölçek ve kaydırma çıkarıldıktan sonra kalan yer hatası.', '- Fotogrametri ortofotosu modelin noktalarından 2 m hücreli bir yüzeye izdüşürüldü.', '');
   L.push('## Uçuşlar', '');
   t(['Uçuş', 'Arazi', 'Uçak', 'İrtifa (m)', 'Engebe (m)', 'Fotoğraf', 'Model–GPS uyumu', 'Kaynak'], ds.map((d) => [d.title, d.terrain, d.platform, fmt(d.aglM, 0), fmt(d.reliefM, 0), `${d.registered}/${d.images}`, `${cm(d.refFitM)}${d.warpOk === false ? ' (çarpılma ortalamaya katılmadı)' : ''}`, `${d.source} (${d.license})`]));
-  L.push(`## Dikiş ve çarpılma (${ds.length} uçuşun ortalaması)`, '');
+  L.push(`## Dikiş ve çarpılma (${warpDs(ds).length} uçuşun ortalaması)`, '', `Başvuru modeli GPS kaydına iyi oturmayan uçuşlar (${ds.filter((d) => d.warpOk === false).map((d) => d.title).join(', ') || 'yok'}) ortalamalara katılmadı; sayıları CSV'de.`, '');
   const ms: EM[] = ['gps', 'gps_dem', 'toplu', 'sfm_duz', 'sfm_dsm', 'sfm_ideal'];
   t(['Yöntem', ...GS.flatMap((g) => [`${GPS_OPTS[g].short} dikiş`, `${GPS_OPTS[g].short} çarpılma`])],
-    ms.filter((m) => ds.every((d) => resOf(d, 'rtk', m))).map((m) => [EM_NAME[m], ...GS.flatMap((g) => [cm(mean(ds.map((d) => resOf(d, g, m)!.seam))), cm(mean(warpDs(ds).map((d) => resOf(d, g, m)!.warp ?? resOf(d, g, m)!.shape)))])]));
+    ms.filter((m) => ds.every((d) => resOf(d, 'rtk', m))).map((m) => [EM_NAME[m], ...GS.flatMap((g) => [cm(mean(warpDs(ds).map((d) => resOf(d, g, m)!.seam))), cm(mean(warpDs(ds).map((d) => resOf(d, g, m)!.warp ?? resOf(d, g, m)!.shape)))])]));
   L.push('Uçuş başına bütün sayılar ekteki CSV dosyasında.', '');
   const T = imuTable(ds);
   if (T) {
-    L.push('## Gimbal ve IMU etkisi', '', `Aynı uçuşlar IMU eğim hatası büyütülerek yeniden hesaplandı (0,3°: gimballi, 1° ve 3°: gimbalsız). ${T.runs.length} uçuşun ortalaması. Gimbalsız kamerada ayrıca bulanıklık, eğik görüntü ve rolling shutter kayıpları olur; bunlar hesaba katılmadı.`, '');
+    L.push('## Gimbal ve IMU etkisi', '', `Aynı uçuşlar IMU eğim hatası büyütülerek yeniden hesaplandı (0,3°: gimballi, 1° ve 3°: gimbalsız). ${warpDs(T.runs).length} uçuşun ortalaması. Gimbalsız kamerada ayrıca bulanıklık, eğik görüntü ve rolling shutter kayıpları olur; bunlar hesaba katılmadı.`, '');
     t(['Yöntem', 'GPS', ...T.tilts.flatMap((x) => [`dikiş ${fmt(x, 1)}°`, `çarpılma ${fmt(x, 1)}°`])], IMU_MS.flatMap((m) => (['rtk', 'siradan'] as G[]).map((g) => [EM_NAME[m], GPS_OPTS[g].short, ...T.tilts.flatMap((_, ti) => [cm(T.v(g, m, ti, 'seam')), cm(T.v(g, m, ti, 'warp'))])])));
   }
   L.push('## 15 sistemin karşılaştırması', '', 'Ölçütler (hepsinde düşük iyi):', ...CRITERIA.map((c) => `- ${c.name} (${c.unit}, ${c.source}): ${c.help}`), '');
   t(['Sistem', ...CRITERIA.map((c) => `${c.name} (${c.unit})`)], cs.map((c) => [label(c), ...CRITERIA.map((k) => k.id === 'seam' || k.id === 'warp' ? cm(c.raw[k.id]) : k.id === 'cost' ? `${fmt(c.raw.cost / 1000, 1)} bin TL` : fmt(c.raw[k.id], k.id === 'time' ? 1 : 0))]));
   L.push(`Fotogrametri süresi tahmindir (${st0.photos} fotoğraf; x86'da ölçülen sürelerden ölçeklendi).`, '');
   L.push('### Ağırlıktan bağımsız sonuçlar', '', `- Pareto (başka bir sistem her ölçütte en az onun kadar iyi değilse elenmez; %10'dan küçük farklar eşit): ${P.filter((x) => !x.by).map((x) => label(x.c)).join(', ')}.`, `- 20 000 rastgele ağırlık setinde birincilik oranı: ${WR.map((x) => `${label(x.c)} %${fmt(x.pct, 0)}`).join(', ')}.`, '');
-  L.push('## RTK', '', `- Öneri: RTK kullanılmasın. Baz istasyonu 45 dakikanın içinde kurulup konumunu ölçmek zorunda; sahaya ${GPS_OPTS.rtk.siteParts.length} ek parça (${GPS_OPTS.rtk.siteParts.join(', ')}) ve ~${fmt(mean(GPS_OPTS.rtk.setupMin), 0)} dk kurulum, zincire ${GPS_OPTS.rtk.chain.length - 1} ek arıza noktası ekliyor.`, `- Fotogrametriyle dikiş RTK'siz ${cm(mean(ds.map((d) => d.results.siradan.sfm_dsm.seam)))}, RTK ile ${cm(mean(ds.map((d) => d.results.rtk.sfm_dsm.seam)))}.`, '');
+  L.push('## RTK', '', `- Öneri: RTK kullanılmasın. Baz istasyonu 45 dakikanın içinde kurulup konumunu ölçmek zorunda; sahaya ${GPS_OPTS.rtk.siteParts.length} ek parça (${GPS_OPTS.rtk.siteParts.join(', ')}) ve ~${fmt(mean(GPS_OPTS.rtk.setupMin), 0)} dk kurulum, zincire ${GPS_OPTS.rtk.chain.length - 1} ek arıza noktası ekliyor.`, `- Fotogrametriyle dikiş RTK'siz ${cm(mean(warpDs(ds).map((d) => d.results.siradan.sfm_dsm.seam)))}, RTK ile ${cm(mean(warpDs(ds).map((d) => d.results.rtk.sfm_dsm.seam)))}.`, '');
   L.push('## Sınırlar ve adillik', '', FAIR_INTRO, '', ...FAIR.map(([m, a, e]) => `- **${m}:** ${a} ${e}`), '', FAIR_END, '');
   return L.join('\n');
 }
