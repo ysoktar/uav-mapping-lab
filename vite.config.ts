@@ -63,6 +63,7 @@ Site tarayıcıda JavaScript ile çizilir; içeriği makine okunur olarak aşağ
 - [Karar](#/): mühendislik karşılaştırması ve karar matrisi.
 - [Parçalar](#/parcalar): kamera ve uçuş hesabı, parça listesi, fiyatlar.
 - [Ölçümler](#/olcumler): canlı yöntem kıyaslaması, haritalar.
+- [Nasıl çalışır](#/nasil): her yöntemin çizimli, gerçek fotoğraflı anlatımı.
 - [Notlar](#/notlar): kurallar, kaynaklar, sınırlar.
 - Kaynak kod: https://github.com/ysoktar/uav-mapping-lab (ölçüm betikleri: scripts/eval)
 `;

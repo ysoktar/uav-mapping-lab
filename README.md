@@ -10,7 +10,8 @@ Site: https://ysoktar.github.io/uav-mapping-lab/
 | Karar | Ana sayfa. Mühendislik karşılaştırması: 1) SUAS kurallarından gereksinimler, 2) seçenekler (GPS × işleme = 12 sistem), 3) birden çok gerçek uçuşta ölçülen kanıt, 4) RTK ve baz istasyonu (karar: RTK yok), 5) ağırlıkları ayarlanabilen karar matrisi ve duyarlılık, 6) sonuç |
 | Parçalar | Kamera ve uçuş hesabı (yerde piksel, tarama süresi, bulanıklık), parça listesi, fiyatlar, hazır paketler |
 | Ölçümler | Karar sayfasındaki sayıların kaynağı: bütün GPS × yöntem kombinasyonları, haritalar, kontrol noktası hataları, GPS'siz yöntemler, simülasyon |
-| Deney | Gerçek uçuş verisi veya simülasyonla, kendi ayarlarınızla tarayıcıda çalıştırma (OpenCV.js) veya kendi videonuzla deneme |
+| Deney | Canlı haritalama görünümü (uçak, iz, o ana kadar haritalanan kısım) ile; gerçek uçuş verisi veya simülasyonla, kendi ayarlarınızla tarayıcıda çalıştırma (OpenCV.js) veya kendi videonuzla deneme |
+| Nasıl çalışır | Her yaklaşımın (canlı GPS mozaiği, yükseklik modeli, eşleştirme, toplu hizalama, fotogrametri, RTK) çizimli ve gerçek fotoğraflı anlatımı |
 | Notlar | SUAS 2027 kuralları ve kaynaklar, sözlük, ölçütler, sınırlar, açık sorular |
 
 ## Geliştirme
