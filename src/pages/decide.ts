@@ -1,5 +1,5 @@
 // Karar sayfası (ana sayfa): SUAS 2027 alan haritası için donanımı adım adım seçtirir.
-// Akış: görev → 1. GPS → 2. harita nasıl/nerede yapılacak (yöntem + bilgisayar) → 3. kamera ve uçuş → 4. parça listesi.
+// Akış: görev → 1. GPS → 2. harita nasıl/nerede yapılacak (yöntem; uçak bilgisayarı kesin: Orin NX 16 GB) → 3. kamera ve uçuş → 4. parça listesi.
 // Doğruluk sayıları gerçek uçuş kıyaslamasından (bench/results.json); cihaz süreleri kaba tahmindir.
 import type { AlgoId, Metrics } from '../lab/types';
 import { PACKAGES, PARTS, Part, partById, priceKind, priceRange, Slot, SLOTS } from '../data/hardware';
@@ -9,26 +9,7 @@ import { $, $$, esc, fmt } from '../ui/dom';
 import { fmtRange, fmtTl, hwTotals, loadHw, saveHw, warnings, type HwState } from '../state';
 
 // ---------------------------------------------------------------- veri
-type Grade = 'rtk' | 'cift' | 'siradan';
-const GRADES: Grade[] = ['rtk', 'cift', 'siradan'];
-const SC: Record<Grade, [string, string]> = {
-  rtk: ['gercek-960', 'gercek-960-fuse'], cift: ['gercek-960-cift', 'gercek-960-cift-fuse'], siradan: ['gercek-960-gnss', 'gercek-960-gnss-fuse'],
-};
-const GRADE_INFO: Record<Grade, { name: string; part: string; what: string; setup: string }> = {
-  rtk: { name: 'RTK GPS', part: 'f9p', what: 'Santimetre düzeyi; yerde baz istasyonu ister', setup: 'Sahada baz istasyonu kurulur (45 dakikanın içinde)' },
-  cift: { name: 'Çift frekanslı GPS', part: 'f9p_solo', what: '~1 m; aynı kart, baz istasyonu yok', setup: 'Ek kurulum yok' },
-  siradan: { name: 'Sıradan GPS', part: 'm10', what: '~2–4 m; tek frekans', setup: 'Ek kurulum yok' },
-};
-
-interface Method { name: string; short: string; algo: AlgoId; from: 'base' | 'fuse'; kind: 'yok' | 'cpu' | 'dl'; post?: boolean }
-const METHODS: Method[] = [
-  { name: 'Yalnız GPS (fotoğraf eşleştirme yok)', short: 'yalnız GPS', algo: 'gnss_imu', from: 'base', kind: 'yok' },
-  { name: 'GPS + ORB', short: 'ORB', algo: 'fusion', from: 'base', kind: 'cpu' },
-  { name: 'GPS + AKAZE', short: 'AKAZE', algo: 'akaze', from: 'fuse', kind: 'cpu' },
-  { name: 'GPS + optik akış', short: 'optik akış', algo: 'lk', from: 'fuse', kind: 'cpu' },
-  { name: 'GPS + SuperPoint + LightGlue (yapay zekâ)', short: 'SuperPoint', algo: 'sp_lg', from: 'fuse', kind: 'dl' },
-  { name: 'Toplu hizalama (uçuştan sonra)', short: 'toplu hizalama', algo: 'toplu', from: 'base', kind: 'cpu', post: true },
-];
+import { GRADES, GRADE_INFO, METHODS, SC, type Grade, type Method } from '../data/methods';
 
 /** Tarayıcıda (CI, x86, 4 iş parçacığı) ölçülen süreye çarpan. ÖLÇÜLMEDİ: genel kıyaslamalara dayanan kaba tahmin. */
 const DEVICE: Record<string, { short: string; onboard: boolean; cpu: number; dl: number; note: string }> = {
@@ -55,7 +36,9 @@ function bestFor(M: MF, g: Grade) {
 }
 const m2 = (v: number | undefined) => `${fmt(v ?? NaN, 2)} m`;
 const seamBadge = (v: number | undefined, short = false) => badge(judge('seam', v ?? NaN), short);
-const tlK = ([a, b]: [number, number]) => `${fmt(a / 1000, 0)}–${fmt(b / 1000, 0)} bin TL`;
+const tlK = ([a, b]: [number, number]) => (Math.round(a / 1000) === Math.round(b / 1000) ? `${fmt(a / 1000, 0)} bin TL` : `${fmt(a / 1000, 0)}–${fmt(b / 1000, 0)} bin TL`);
+/** Uçak bilgisayarı kararlaştırıldı. */
+const PC = 'orin_nx16';
 
 /** Kamera ve uçuş: 60 m'de piksel, kapsama, %80 örtüşme için çekim hızı, bulanıklık, 4 ha tarama süresi. */
 function cameraCalc(cam: Part, h: number, v: number, expMs: number) {
@@ -72,6 +55,7 @@ function cameraCalc(cam: Part, h: number, v: number, expMs: number) {
 // ---------------------------------------------------------------- sayfa
 export function renderDecide(root: HTMLElement) {
   const st = loadHw();
+  st.parts.bilgisayar = PC;
   const F = { h: 60, v: 8, exp: 1 };
   const cams = PARTS.filter((p) => p.slot === 'kamera');
   root.innerHTML = `
@@ -85,7 +69,7 @@ export function renderDecide(root: HTMLElement) {
     <h2>Görev ne istiyor?</h2>
     <ul class="facts">
       <li><b>~4 hektarlık alanın fotoğraf haritası</b>, 45 dakikalık görev süresi içinde USB ile teslim. Görev puanının %30'u.</li>
-      <li><b>Hakem haritanın kendisine bakıyor:</b> kapsama, ${term('dikis', 'dikiş')} kalitesi, izdüşüm. Metre cinsinden konum doğruluğu yazmıyor. Bu yüzden ana ölçütümüz <b>dikiş hatası</b>.</li>
+      <li><b>Puan 0–150, hakemin gözüyle:</b> kapsama (boşluk yok), ${term('dikis', 'dikiş')} (kırık yol, çift görünen nesne yok), izdüşüm doğruluğu (harita çarpık değil), pozlama tutarlılığı. Hedef: Google Maps'ten ayırt edilemeyen harita. Metre cinsinden konum doğruluğu ölçülmüyor. Bu yüzden ana ölçütümüz <b>dikiş hatası</b>; kapsamayı 3. adımdaki tarama planı belirler.</li>
       <li><b>Sahada yeri ölçülmüş işaret yok</b>; harita yalnızca drone'daki GPS, IMU ve kamerayla kurulur. İrtifa 150–400 ft (46–122 m).</li>
       <li><b>Hafif uçak daha çok puan alıyor</b> (≤4,5 kg tam puan). Harita uçuştan sonra yerde işlenebilir.</li>
     </ul>
@@ -101,10 +85,8 @@ export function renderDecide(root: HTMLElement) {
 
   <section class="card step" id="s-yontem">
     <h2><span class="n">2</span>Harita nasıl ve nerede yapılacak?</h2>
-    <p class="muted">Fotoğraflar haritaya birkaç yöntemle birleştirilebilir. Uçakta bir bilgisayar varsa harita uçuş sırasında kurulabilir; yoksa inişten sonra yer istasyonunda. SUAS'ta ikisi de serbest.</p>
-    <h3>Uçakta bilgisayar</h3>
-    <div class="options compact" id="pcOpts"></div>
-    <p class="small" id="pcNote"></p>
+    <p class="muted">Fotoğraflar haritaya birkaç yöntemle birleştirilebilir: uçuş sırasında uçaktaki bilgisayarda ya da inişten sonra yer istasyonunda. SUAS'ta ikisi de serbest.</p>
+    <p class="note" id="pcNote"></p>
     <h3>Seçtiğiniz GPS ile yöntemler</h3>
     <div id="methods"><p class="muted small">Sonuçlar yükleniyor…</p></div>
   </section>
@@ -139,7 +121,7 @@ export function renderDecide(root: HTMLElement) {
   </section>`;
 
   let M: MF | null = null;
-  const pkgOf = () => PACKAGES.find((p) => SLOTS.every((s) => p.parts[s.id] === st.parts[s.id]));
+  const pkgOf = () => PACKAGES.find((p) => SLOTS.every((s) => s.id === 'bilgisayar' || p.parts[s.id] === st.parts[s.id]));
 
   function update() {
     saveHw(st);
@@ -160,11 +142,7 @@ export function renderDecide(root: HTMLElement) {
     $('#rtkFacts', root).innerHTML = M ? rtkFacts(M, st) : '';
 
     // 2. bilgisayar ve yöntemler
-    $('#pcOpts', root).innerHTML = Object.entries(DEVICE).map(([id, d]) => {
-      const p = partById(id)!;
-      return `<button class="opt ${id === pc.id ? 'on' : ''}" data-pc="${id}"><b>${esc(d.short)}</b><span class="small muted">${id === 'yer' ? '0 g' : `~${fmt(p.weightG, 0)} g · ${tlK(priceRange(p, st.usdTry))}`}</span></button>`;
-    }).join('');
-    $('#pcNote', root).textContent = dev.note;
+    $('#pcNote', root).innerHTML = `<b>Uçak bilgisayarı: ${esc(pc.name)}</b> (kararlaştırıldı; ~${fmt(pc.weightG, 0)} g, ${tlK(priceRange(pc, st.usdTry))}). GPU'lu olduğu için aşağıdaki canlı yöntemlerin hepsi uçuş sırasında yetişir; toplu hizalama yine inişten sonra yerde çalışır.`;
     if (M) {
       const best = bestFor(M, grade);
       const where = (m: Method, met: Metrics | undefined) => {
@@ -177,7 +155,7 @@ export function renderDecide(root: HTMLElement) {
         ${METHODS.map((m) => { const met = metOf(M!, grade, m), v = met?.seamErr ?? NaN; return `<tr class="${best && m === best.m ? 'best' : ''}"><td>${esc(m.name)}</td>
           <td class="num v-${judge('seam', v)?.level ?? ''}">${Number.isFinite(v) ? `${fmt(v, 2)} ${seamBadge(v, true)}` : '—'}</td><td class="small">${where(m, met)}</td></tr>`; }).join('')}
         </tbody></table></div>
-        <p class="small">${best ? `Bu GPS ile en düşük dikiş hatası: <b>${esc(best.m.name)}</b> (${m2(best.v)}).` : ''} Bilgisayar seçimi dikiş hatasını değiştirmez, yalnızca haritanın ne zaman hazır olacağını değiştirir.</p>
+        <p class="small">${best ? `Bu GPS ile en düşük dikiş hatası: <b>${esc(best.m.name)}</b> (${m2(best.v)}).` : ''} Uçak bilgisayarı dikiş hatasını değiştirmez, yalnızca haritanın ne zaman hazır olacağını belirler.</p>
         <p class="small muted">Süreler: tarayıcıda ölçülen süre × cihaz çarpanı (cihazlarda ölçülmedi, kaba tahmin). Drone 2 sn'de bir fotoğraf çekiyor; bundan hızlı işleyen yöntem uçuş sırasında yetişir.</p>`;
     } else $('#methods', root).innerHTML = '<p class="small muted">Kıyaslama sonuçları bulunamadı (yerelde: npm run build && npm run bench).</p>';
 
@@ -200,7 +178,7 @@ export function renderDecide(root: HTMLElement) {
     $('#parts', root).innerHTML = `<table class="metrics parts"><tbody>${SLOTS.map((s) => {
       const p = partById(st.parts[s.id])!, from = s.id === 'gnss' ? '1' : s.id === 'bilgisayar' ? '2' : s.id === 'kamera' ? '3' : '';
       return `<tr><td>${esc(s.name)}${from ? `<small class="muted"> · adım ${from}</small>` : ''}</td>
-        <td><select data-slot="${s.id}">${PARTS.filter((x) => x.slot === s.id).map((x) => `<option value="${x.id}" ${x.id === p.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></td>
+        <td>${s.id === 'bilgisayar' ? `${esc(p.name)} <small class="muted">(kesin)</small>` : `<select data-slot="${s.id}">${PARTS.filter((x) => x.slot === s.id).map((x) => `<option value="${x.id}" ${x.id === p.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>`}</td>
         <td class="num small">${p.weightG ? `${fmt(p.weightG, 0)} g` : '—'}</td><td class="num small"><span class="tag ${priceKind(p)}">${fmtRange(priceRange(p, st.usdTry))}</span></td></tr>`;
     }).join('')}</tbody></table>`;
     const t = hwTotals(st);
@@ -213,7 +191,7 @@ export function renderDecide(root: HTMLElement) {
     $('#warns', root).innerHTML = w.length ? `<ul class="warns">${w.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
     const cur = pkgOf();
     const rows = PACKAGES.map((p) => {
-      const s2: HwState = { ...st, parts: { ...st.parts, ...p.parts } };
+      const s2: HwState = { ...st, parts: { ...st.parts, ...p.parts, bilgisayar: PC } };
       const g = gradeOf(s2.parts), b = M ? bestFor(M, g) : undefined, tt = hwTotals(s2), cc = cameraCalc(partById(s2.parts.kamera)!, 60, 8, 1);
       return { p, g, b, tt, gsd: cc.gsd };
     });
@@ -222,7 +200,8 @@ export function renderDecide(root: HTMLElement) {
         <td class="num v-${x.b ? judge('seam', x.b.v)?.level : ''}">${x.b ? `${fmt(x.b.v, 2)} ${seamBadge(x.b.v, true)}` : '—'}</td>
         <td class="num">${fmt(x.gsd * 100, 1)} cm</td><td class="num">${fmt(x.tt.weightG, 0)} g</td><td class="num">${tlK(x.tt.costTl)}</td>
         <td>${x.p === cur ? '<span class="small muted">seçili</span>' : `<button class="mini" data-pick="${x.p.id}">Bunu seç</button>`}</td></tr>`).join('')}
-      </tbody></table></div>`;
+      </tbody></table></div>
+      <p class="small muted">Her pakette uçak bilgisayarı Jetson Orin NX 16 GB olarak hesaplandı.</p>`;
     $<HTMLInputElement>('#kur', root).value = String(st.usdTry);
   }
 
@@ -231,11 +210,10 @@ export function renderDecide(root: HTMLElement) {
     const b = (e.target as Element).closest<HTMLButtonElement>('[data-grade]'); if (!b) return;
     const g = b.dataset.grade as Grade; if (gradeOf(st.parts) !== g) st.parts.gnss = GRADE_INFO[g].part; update();
   });
-  $('#pcOpts', root).addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLButtonElement>('[data-pc]'); if (b) { st.parts.bilgisayar = b.dataset.pc!; update(); } });
   $('#camSel', root).addEventListener('change', (e) => { st.parts.kamera = (e.target as HTMLSelectElement).value; update(); });
   $$<HTMLInputElement>('[data-f]', root).forEach((i) => i.addEventListener('input', () => { F[i.dataset.f as keyof typeof F] = Number(i.value); update(); }));
   $('#parts', root).addEventListener('change', (e) => { const s = (e.target as HTMLSelectElement); if (s.dataset.slot) { st.parts[s.dataset.slot as Slot] = s.value; update(); } });
-  $('#pkgs', root).addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLButtonElement>('[data-pick]'); if (b) { Object.assign(st.parts, PACKAGES.find((p) => p.id === b.dataset.pick)!.parts); update(); } });
+  $('#pkgs', root).addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLButtonElement>('[data-pick]'); if (b) { Object.assign(st.parts, PACKAGES.find((p) => p.id === b.dataset.pick)!.parts, { bilgisayar: PC }); update(); } });
   $<HTMLInputElement>('#kur', root).addEventListener('change', (e) => { st.usdTry = Math.max(1, Number((e.target as HTMLInputElement).value) || 42); update(); });
   $('#sellers', root).innerHTML = PARTS.flatMap((p) => p.prices.filter((x) => x.kind === 'satici').map((x) =>
     `<li>${esc(p.name)}: ${fmtTl(x.tl!)} · ${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.seller)}</a>` : esc(x.seller)}${x.stock ? ` · ${esc(x.stock)}` : ''}</li>`)).join('');

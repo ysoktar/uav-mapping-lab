@@ -81,6 +81,9 @@ jobs:
       - name: Artımlı kıyaslama
         run: npm run bench -- ${{ inputs.force && '--force' || '' }}
 
+      - name: Yapay zekâ özeti (llms.txt yanındaki ai/results.md, summary.json)
+        run: node scripts/ai-summary.mjs
+
       - uses: actions/upload-artifact@v4
         with:
           name: bench-results

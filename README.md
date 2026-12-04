@@ -20,6 +20,12 @@ npm run dev
 npm run build && npm run bench   # Ölçümler sayfasındaki sonuçları üretir
 ```
 
+## Yapay zekâ araçları için
+
+Site JavaScript ile çizildiği için içerik makine okunur olarak da yayımlanır: `llms.txt` (amaç, karar akışı, dosyalar),
+`ai/catalog.json` (parçalar, paketler, kurallar, yöntem ↔ senaryo eşlemesi; derlemede `vite.config.ts` üretir),
+`ai/results.md` ve `ai/summary.json` (ölçüm tablosu; CI'da kıyaslamadan sonra `scripts/ai-summary.mjs` üretir).
+
 ## CI
 
 Her push'ta site derlenir ve `bench/scenarios.json` senaryoları çalıştırılır. Her (senaryo, yöntem) için bir girdi özeti tutulur;
