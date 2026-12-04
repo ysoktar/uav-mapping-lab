@@ -3,7 +3,7 @@ import { ALGO_COLOR, lineChart } from '../ui/charts';
 import { $, $$, esc, fmt } from '../ui/dom';
 import { bindMapTips, dotStrip, mapView, MapVisual, scatter, Zone } from '../ui/viz';
 import { badge, judge, legendCard } from '../data/verdict';
-import { glossaryBox, term } from '../data/glossary';
+import { term } from '../data/glossary';
 
 interface Row { scenario: string; algo: AlgoId; metrics: Metrics; errPerFrame?: (number | null)[]; visual?: MapVisual | null }
 interface Bundle { generatedAt: string; commit: string | null; scenarios: { id: string; label: string; group?: string; config: Record<string, unknown> }[]; results: Row[] }
@@ -58,7 +58,6 @@ export async function renderFindings(root: HTMLElement) {
 
   body.innerHTML = (real.length ? `
   ${legendCard(['seam', 'mapErr', 'drift', 'match', 'speed'])}
-  ${glossaryBox(['gnss', 'rtk', 'imu', 'gcp', 'eslestirme', 'dikis', 'toplu', 'derin', 'ortusme'])}
   <section class="card">
     <h2>Bütün kombinasyonlar</h2>
     <p class="muted">Satır: drone'daki GPS. Sütun: fotoğrafların nasıl birleştirildiği. Üstteki düğmeyle hangi ölçütün gösterileceğini seçin. Her hücre aynı 166 fotoğraftan kurulmuş ayrı bir harita.</p>

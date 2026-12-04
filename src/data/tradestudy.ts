@@ -12,7 +12,11 @@ export interface Dataset {
   images: number; registered: number; pairs: number; points: number; aglM: number; reliefM: number; gsdCm960: number; refFitM: number;
   sfm: { extract_s?: number; match_s?: number; map_s?: number; images?: number; registered?: number; reproj?: number };
   imu: { yawDeg: number; tiltDeg: number };
-  results: Record<G, Record<EvalMethod, MethodResult>>;
+  results: Record<G, Record<EvalMethod, MethodResult> & { sfm_ideal?: MethodResult }>;
+  /** Başvuru modeli GPS'e iyi oturdu mu; oturmadıysa çarpılma ortalamaya katılmaz. */
+  warpOk?: boolean;
+  /** Aynı uçuş, farklı IMU eğim hatalarıyla (0,3°: gimballi; 1° ve 3°: gimbalsız). */
+  imuRuns?: { tiltDeg: number; results: Record<G, Record<string, { seam: number; warp: number }>> }[];
 }
 export interface Study { datasets: Dataset[] }
 

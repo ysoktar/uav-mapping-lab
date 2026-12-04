@@ -10,7 +10,8 @@ Yöntemler (her biri fotoğraf pikseli -> zemin XY):
   gps_dem  Aynısı, düz zemin yerine hazır arazi yükseklik modeline izdüşüm (ağaç ve bina hariç)
   toplu    2B toplu hizalama: her fotoğrafa benzerlik düzeltmesi, komşu eşleşmeleri (SfM izleri) + GPS çapası (uçuş sonrası)
   sfm_duz  SfM (tam fotogrametri) + tek düz zemine ortofoto
-  sfm_dsm  SfM + yüzey modeline ortofoto (ODM/Metashape gibi)
+  sfm_dsm  SfM + yüzey modeline ortofoto (ODM/Metashape gibi): seyrek noktalardan 2 m hücreli yüzey
+  sfm_ideal Aynısı, kusursuz yüzeyle (her noktanın kendi yüksekliği): alt sınır
 GPS türleri: rtk (σ 0,02 m), cift (σ 1 m), siradan (σ 2,5 m); hata modeli sitedekiyle aynı (yavaş değişen sapma + beyaz gürültü).
 IMU (bütün türlerde aynı): yön σ 1°, eğim σ 0,3° (gimballi kamera).
 Kullanım: python evaluate.py <iş klasörü>/<ad> [--seeds 5]
@@ -20,7 +21,7 @@ from pathlib import Path
 import numpy as np
 import pycolmap
 
-ap = argparse.ArgumentParser(); ap.add_argument('dir'); ap.add_argument('--seeds', type=int, default=5)
+ap = argparse.ArgumentParser(); ap.add_argument('dir'); ap.add_argument('--seeds', type=int, default=5); ap.add_argument('--out', default='eval.json')
 ap.add_argument('--imu-yaw', type=float, default=1.0); ap.add_argument('--imu-tilt', type=float, default=0.3)
 a = ap.parse_args()
 D = Path(a.dir)
@@ -87,6 +88,21 @@ def ground_z(x, y):
     i, j = int(math.floor(x / cell)), int(math.floor(y / cell)); vals = [dtm[(i + u, j + v)] for u in (-1, 0, 1) for v in (-1, 0, 1) if (i + u, j + v) in dtm]
     return float(np.median(vals)) if vals else None
 zg_all = float(np.median(list(dtm.values())))
+# yüzey modeli (ortofoto yüzeyi, ağaç ve bina dahil): seyrek noktalardan 2 m hücrelerde medyan yükseklik, boşluklar komşulardan.
+# Gerçek ortofoto da yoğun nokta bulutundan hücreli bir yüzey kullanır; ağaç kenarlarında yüzey hatası dikişe yansır.
+dcell = 2.0
+dgx, dgy = np.floor(P3[:, 0] / dcell).astype(int), np.floor(P3[:, 1] / dcell).astype(int)
+dsm = {}
+o2 = np.lexsort((dgy, dgx)); Z2 = P3[o2, 2]; kx2, ky2 = dgx[o2], dgy[o2]
+for seg in np.split(np.arange(len(Z2)), np.flatnonzero(np.diff(kx2) | np.diff(ky2)) + 1):
+    dsm[(kx2[seg[0]], ky2[seg[0]])] = float(np.median(Z2[seg]))
+def surf_z(x, y):
+    i, j = int(math.floor(x / dcell)), int(math.floor(y / dcell))
+    if (i, j) in dsm: return dsm[(i, j)]
+    for r in (1, 2):
+        v = [dsm[(i + u, j + w)] for u in range(-r, r + 1) for w in range(-r, r + 1) if (i + u, j + w) in dsm]
+        if v: return float(np.median(v))
+    return ground_z(x, y)
 relief = float(np.percentile(list(dtm.values()), 95) - np.percentile(list(dtm.values()), 5))
 agl = float(np.median([REF[f][1][2] - (ground_z(*REF[f][1][:2]) or zg_all) for f in reg]))
 
@@ -184,7 +200,7 @@ def toplu(sens, sig, zplane):
 out = {'name': meta['name'], 'images': len(frames), 'registered': len(reg), 'pairs': len(S), 'points': sum(len(s[2]) for s in S),
        'aglM': agl, 'reliefM': relief, 'refFitM': ref_fit, 'sfm': sfm_log, 'imu': {'yawDeg': a.imu_yaw, 'tiltDeg': a.imu_tilt}, 'results': {}}
 for g, sig in GRADES.items():
-    acc = {m: [] for m in ('gps', 'gps_dem', 'toplu', 'sfm_duz', 'sfm_dsm')}; sh = {m: [] for m in acc}; tt = []
+    acc = {m: [] for m in ('gps', 'gps_dem', 'toplu', 'sfm_duz', 'sfm_dsm', 'sfm_ideal')}; sh = {m: [] for m in acc}; tt = []
     for seed in range(a.seeds):
         sens = sensor(sig, 1000 * seed + 17)
         zplane = float(np.median([sens[f][1][2] for f in reg])) - agl  # düz zemin: kalkış noktasına göre irtifadan
@@ -207,14 +223,22 @@ for g, sig in GRADES.items():
         zs = s1 * zg_all + t1[2]
         pd = lambda f, p, X: hit(*sray(f, p), zs)
         acc['sfm_duz'].append(seam_metric(pd)); sh['sfm_duz'].append(shift_metric(pd))
-        acc['sfm_dsm'].append(seam_metric(lambda f, p, X: hit(*sray(f, p), (s1 * R1 @ X + t1)[2])))
+        # alt sınır: her noktanın kendi gerçek yüksekliği (kusursuz yüzey modeli)
+        acc['sfm_ideal'].append(seam_metric(lambda f, p, X: hit(*sray(f, p), (s1 * R1 @ X + t1)[2])))
+        # gerçekçi: ışın 2 m hücreli yüzey modeliyle kesiştirilir (başvuru çerçevesinde), sonra GPS'e oturtulur
+        def psurf(f, p, X):
+            C, d = ray(*REF[f], *p); z = zg_all
+            for _ in range(8):
+                xy = hit(C, d, z); gz = surf_z(*xy); z = gz if gz is not None else z
+            q = np.r_[hit(C, d, z), z]; return (s1 * R1 @ q + t1)[:2]
+        acc['sfm_dsm'].append(seam_metric(psurf))
         def pc(f, p, X):
             C, d = sray(f, p); z0 = hit(C, d, zs); z = ground_z(*((np.linalg.inv(R1) @ (np.r_[z0, zs] - t1)) / s1)[:2])
             return hit(C, d, s1 * (z if z is not None else zg_all) + t1[2])
-        sh['sfm_dsm'].append(shift_metric(pc))
+        sh['sfm_dsm'].append(shift_metric(pc)); sh['sfm_ideal'].append(shift_metric(pc))
     out['results'][g] = {m: {'seam': float(np.mean([v[0] for v in vs])), 'seamSd': float(np.std([v[0] for v in vs])), 'seamP90': float(np.mean([v[1] for v in vs])),
                              'shift': float(np.mean([v[0] for v in sh[m]])), 'shape': float(np.mean([v[1] for v in sh[m]])), 'warp': float(np.mean([v[2] for v in sh[m]]))} for m, vs in acc.items()}
     out['results'][g]['toplu']['secondsPython'] = float(np.mean(tt))
-json.dump(out, open(D / 'eval.json', 'w'), indent=1)
+json.dump(out, open(D / a.out, 'w'), indent=1)
 print(json.dumps({k: v for k, v in out.items() if k != 'results'}, indent=1))
 for g, r in out['results'].items(): print(g, {m: (round(v['seam'], 3), round(v['warp'], 2), round(v['shape'], 2), round(v['shift'], 2)) for m, v in r.items()})

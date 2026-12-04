@@ -147,8 +147,9 @@ export async function renderHow(root: HTMLElement) {
     <ol class="facts"><li>Her gerçek uçuşun fotoğraflarından, <b>GPS kullanmadan</b> fotogrametri modeli kuruldu ve gerçek GPS'e oturtuldu. Bu model "gerçek geometri" kabul edildi.</li>
       <li>Her GPS türünün tipik hatası (yavaş kayan sapma + titreşim) ve IMU'nun yön ve eğim hatası rastgele eklendi; her yöntem 5 farklı rastgele hatayla çalıştırıldı.</li>
       <li><b>Dikiş hatası:</b> örtüşen fotoğraflarda modelden bağımsız bulunan ortak noktalar, yöntemin haritasında iki fotoğraftan kaç cm ayrı düşüyor. Yalnız zemindeki noktalar sayıldı.</li>
-      <li><b>Çarpılma:</b> haritaya en iyi oturan döndürme, ölçek ve kaydırma çıkarıldıktan sonra kalan yer hatası.</li></ol>
-    <p class="small muted">Sınırlar: fotogrametri "gerçek geometri" olarak da kullanıldığı için fotogrametrinin kendi sonucu iyimserdir; bu yüzden Helenenschacht'ta ayrıca yerde ölçülmüş kontrol noktalarıyla denetlendi: fotogrametri haritasının şekil hatası orada ~10–15 cm çıktı.</p>
+      <li><b>Çarpılma:</b> haritaya en iyi oturan döndürme, ölçek ve kaydırma çıkarıldıktan sonra kalan yer hatası.</li>
+      <li><b>Fotogrametri ortofotosu:</b> modelin noktalarından 2 m hücreli bir yüzey yapıldı ve fotoğraflar bu yüzeye izdüşürüldü (gerçek ortofotolar gibi). Her noktanın kendi gerçek yüksekliğine izdüşüm de ayrıca hesaplandı; bu ulaşılamaz bir alt sınır.</li></ol>
+    <p><b>Adil mi?</b> Bütün yöntemlere aynı fotoğraflar, aynı lens kalibrasyonu, aynı GPS ve IMU hataları ve aynı ölçüm noktaları verildi. Ama "gerçek geometri" fotogrametri modelinin kendisi olduğu için fotogrametrinin kendi hataları görünmez; toplu hizalama yanlış eşleşmesiz noktalar kullanır; canlı mozaikte fotoğraf–GPS zaman kayması yok sayıldı. Bu iyimserlik payları yöntemler arasındaki 10–100 katlık farkın çok altında; sıralamayı değiştirmez, ama fotogrametrinin santimetre değeri gerçek ortofotoda daha yüksek çıkabilir. Fotogrametrinin şekli Helenenschacht'ta yerde ölçülmüş kontrol noktalarıyla ayrıca denetlendi: ~10–15 cm. Ayrıntı: <a href="#/">Karşılaştırma</a>, "Karşılaştırma ne kadar adil?".</p>
   </section>`;
 
   const meta: Meta = await fetch(BASE + 'meta.json').then((r) => r.json());

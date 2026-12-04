@@ -57,8 +57,8 @@ export interface MatchViz {
 
 /** Gerçek uçuş verisi deneyi: fotoğraflar küçültülür, her `step`. fotoğraf kullanılır. */
 export interface RealConfig {
-  dataset: 'helenenschacht'; width: number; step: number; nFeatures: number;
-  gnssSigma: number;   // 0: kayıttaki RTK konumu; >0: RTK'ya yapay standart GNSS hatası eklenir (m)
+  dataset: 'helenenschacht' | 'sheffield'; width: number; step: number; nFeatures: number;
+  gnssSigma: number;   // 0: kesin konum (RTK kaydı ya da GPS'siz fotogrametri modeli); >0: RTK'ya yapay standart GNSS hatası eklenir (m)
   imuSigmaDeg: number; // 0: kayıttaki gimbal açısı; >0: yön açısına hata eklenir
   fuse?: boolean;      // görsel yöntemler GPS ile birleştirilir (füzyon)
 }

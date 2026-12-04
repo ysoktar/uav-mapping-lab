@@ -284,3 +284,4 @@ svg.fig .lbl { fill: var(--text-2); font-size: 13px; }
 .howrow figcaption { font-size: .85rem; color: var(--text-2); margin-top: 4px; }
 .demo canvas, #matchDemo { width: 100%; max-width: 980px; height: auto; border-radius: 8px; display: block; background: #1d2024; }
 .demo-ctl { max-width: 520px; }
+pre.report { font-family: inherit; white-space: pre-wrap; font-size: 0.82rem; line-height: 1.45; background: var(--surface-2); padding: 12px 14px; border-radius: 6px; max-height: 420px; overflow: auto; }

@@ -43,12 +43,15 @@ Site tarayıcıda JavaScript ile çizilir; içeriği makine okunur olarak aşağ
 
 ## Ne değerlendiriliyor (SUAS)
 - Harita 0–150 kayan puan, hakem gözüyle: kapsama, izdüşüm doğruluğu, dikiş, pozlama tutarlılığı. Metre cinsinden mutlak doğruluk puanlanmıyor.
+- Teslim edilen tek şey alanın 2B harita görüntüsü (PNG/JPEG). Üç boyutlu model istenmez; fotogrametrideki yüzey modeli yalnızca 2B haritayı dikişsiz yapmak için ara adımdır.
 - 45 dakika: kurulum + uçuş + PNG/JPEG'in USB ile teslimi. Süre başlamadan hiçbir cihaz açılamaz.
 
 ## Ana bulgular
 - Fotogrametride (SfM + yüzey modeli ortofoto) dikiş hatası GPS türünden bağımsız, birkaç cm. GPS yalnızca puanlanmayan mutlak kaymayı etkiler.
 - Canlı GPS mozaiğinde dikiş hatası GPS hatasıyla büyür (RTK <1 m, sıradan GPS birkaç m).
 - İki boyutlu toplu hizalama dikişi kapatır ama haritayı çarpıtır.
+- Gimbal: gimbalsız kamerada IMU eğim hatası (1–3°) canlı mozaiği RTK ile bile metrelerce bozar; fotogrametri kamera açısını fotoğraflardan bulduğu için etkilenmez (data/tradestudy.json, datasets[].imuRuns).
+- Adillik: başvuru geometrisi fotogrametri modelinin kendisi; fotogrametri ve toplu hizalama sayıları iyimser, ama yöntemler arası 10–100 kat farkın altında. Ayrıntı Karşılaştırma sayfasında "Karşılaştırma ne kadar adil?".
 - Öneri: RTK kullanılmasın; baz istasyonu 45 dakikanın içinde kurulmak zorunda, ek karmaşıklık ve hata yüzeyi.
 
 ## Karşılaştırma sayfası akışı
@@ -60,9 +63,10 @@ Site tarayıcıda JavaScript ile çizilir; içeriği makine okunur olarak aşağ
 - [ai/results.md](ai/results.md), [bench/results.json](bench/results.json): tarayıcıdaki canlı yöntem kıyaslaması (tek uçuş, ORB/AKAZE/SuperPoint vb.).
 
 ## Sayfalar
-- [Karşılaştırma](#/): mühendislik karşılaştırması ve sonuçlar.
+- [Karşılaştırma](#/): mühendislik karşılaştırması ve sonuçlar. Sayfanın sonundaki "Rapor için veriler" bölümü bütün sayıları Markdown özet ve CSV olarak indirir.
 - [Parçalar](#/parcalar): kamera ve uçuş hesabı, parça listesi, fiyatlar.
 - [Ölçümler](#/olcumler): canlı yöntem kıyaslaması, haritalar.
+- [Deney](#/deney): tarayıcıda canlı yöntemleri gerçek uçuşta (Helenenschacht, Sheffield) veya simülasyonda çalıştırma, canlı haritalama görünümü.
 - [Nasıl çalışır](#/nasil): her yöntemin çizimli, gerçek fotoğraflı anlatımı.
 - [Notlar](#/notlar): kurallar, kaynaklar, sınırlar.
 - Kaynak kod: https://github.com/ysoktar/uav-mapping-lab (ölçüm betikleri: scripts/eval)
