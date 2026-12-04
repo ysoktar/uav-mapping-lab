@@ -133,7 +133,7 @@ export async function renderHow(root: HTMLElement) {
     <p><b>Nasıl:</b> GPS hatasının büyük kısmı (atmosfer, uydu saati) birkaç kilometre içindeki iki alıcıda neredeyse aynıdır. Yerdeki baz istasyonu kendi konumunu bilir; uydulardan ölçtüğüyle arasındaki farkı her saniye hesaplar ve telsizle uçağa gönderir. Uçak aynı farkı kendi ölçümünden çıkarır ve baza göre santimetre doğruluğa iner.</p>
     ${FIG_RTK}
     <ul class="facts"><li><b>Baz kendi konumunu nereden biliyor?</b> Bilinen bir noktaya kurulmadıysa birkaç dakika ortalama alarak ölçer ("survey-in"). Kısa ölçümde bazın kendi hatası ~1–2 m kalır ve bütün harita o kadar kayar.</li>
-      <li><b>SUAS'ta:</b> baz 45 dakikanın içinde kurulup ölçüm yapmalı; telsiz bağlantısı koparsa doğruluk düşer. Fotogrametriyle dikişe katkısı yok. Bu yüzden takımın kararı RTK götürmemek (<a href="#/">Karar</a>).</li></ul>
+      <li><b>SUAS'ta:</b> baz 45 dakikanın içinde kurulup ölçüm yapmalı; telsiz bağlantısı koparsa doğruluk düşer. Fotogrametriyle dikişe katkısı yok. Sayılar ve hazırlayanın önerisi: <a href="#/">Karşılaştırma</a>.</li></ul>
   </section>
 
   <section class="card step" id="n-olcum">

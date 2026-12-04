@@ -1,5 +1,5 @@
-// Karar sayfası (ana sayfa): SUAS 2027 alan haritası için sistematik mühendislik karşılaştırması.
-// Akış: 1 gereksinimler (kurallardan) → 2 seçenekler → 3 kanıt (gerçek uçuşlar) → 4 RTK ve baz istasyonu → 5 karar matrisi (ağırlıklar ayarlanır) → 6 sonuç.
+// Karşılaştırma sayfası (ana sayfa): SUAS 2027 alan haritası için sistematik mühendislik karşılaştırması.
+// Akış: 1 gereksinimler (kurallardan) → 2 seçenekler → 3 kanıt (gerçek uçuşlar) → 4 RTK ve baz istasyonu → 5 karşılaştırma (ağırlıksız sonuçlar + ayarlanabilir ağırlıklar) → 6 sonuçların özeti.
 // Uçak bilgisayarı kesin: Jetson Orin NX 16 GB. Ölçülen ve tahmin edilen her sayı ayrı işaretlidir.
 import { partById, priceRange } from '../data/hardware';
 import { CRITERIA, GPS_OPTS, normalize, PROC_OPTS, sfmMinutes, type Dataset, type EvalMethod, type G, type P, type Study } from '../data/tradestudy';
@@ -123,9 +123,9 @@ function seamChart(ds: Dataset[]) {
 function evidenceTable(ds: Dataset[]) {
   const ms: EvalMethod[] = ['gps', 'gps_dem', 'toplu', 'sfm_duz', 'sfm_dsm'];
   return `<div class="tablewrap"><table class="metrics ev"><thead><tr><th rowspan="2">Uçuş</th><th rowspan="2">GPS</th>${ms.map((m) => `<th colspan="2">${EM_NAME[m]}</th>`).join('')}</tr>
-    <tr>${ms.map(() => '<th>dikiş</th><th>çarpıklık</th>').join('')}</tr></thead><tbody>
+    <tr>${ms.map(() => '<th>dikiş</th><th>çarpılma</th>').join('')}</tr></thead><tbody>
     ${ds.map((d) => GS.map((g, i) => `<tr class="${i === 0 ? 'grp' : ''}">${i === 0 ? `<td rowspan="3"><b>${esc(d.title)}</b><small>${fmt(d.aglM, 0)} m irtifa · ${fmt(d.reliefM, 0)} m engebe</small></td>` : ''}<td>${GPS_OPTS[g].short}</td>
-      ${ms.map((m) => { const r = d.results[g][m]; return `<td class="num">${cm(r.seam)}</td><td class="num muted">${cm(r.shape)}</td>`; }).join('')}</tr>`).join('')).join('')}
+      ${ms.map((m) => { const r = d.results[g][m]; return `<td class="num">${cm(r.seam)}</td><td class="num muted">${cm(r.warp ?? r.shape)}</td>`; }).join('')}</tr>`).join('')).join('')}
     </tbody></table></div>`;
 }
 
@@ -135,8 +135,8 @@ export async function renderStudy(root: HTMLElement) {
   root.innerHTML = `
   <section class="intro">
     <h1>SUAS 2027 haritası: hangi sistem?</h1>
-    <p>Bu sayfa bir mühendislik karşılaştırması: kurallardan gereksinimleri çıkarır, mantıklı her donanım ve algoritma seçeneğini <b>birden çok gerçek drone uçuşunda</b> (ormanlık, taş ocağı, tarla; farklı irtifalar) ölçer, sonra ağırlıklı bir karar matrisiyle sıralar. Ağırlıkları siz değiştirirsiniz; karar sizin. Sabit olanlar: uçak bilgisayarı <b>Jetson Orin NX 16 GB</b> ve bütün İHA için <b>400 bin TL bütçe</b>. Buradaki "fotogrametri" bir <b>yazılım</b> (OpenDroneMap, açık kaynak, ücretsiz): aynı ucuz kameranın fotoğraflarını işler, pahalı fotogrametri sensörü gerekmez.</p>
-    <ol class="steps"><li><a href="#k-ger">Gereksinimler</a></li><li><a href="#k-sec">Seçenekler</a></li><li><a href="#k-kanit">Kanıt: gerçek uçuşlar</a></li><li><a href="#k-rtk">RTK ve baz istasyonu</a></li><li><a href="#k-matris">Karşılaştırma</a></li><li><a href="#k-sonuc">Sonuç</a></li></ol>
+    <p>Bu sayfa bir mühendislik karşılaştırması: kurallardan gereksinimleri çıkarır, mantıklı her donanım ve algoritma seçeneğini <b>birden çok gerçek drone uçuşunda</b> (ormanlık, taş ocağı, tarla; farklı irtifalar) ölçer, sonra sonuçları yan yana koyar. Site karar vermez, sonuçları sunar; ağırlıkları siz değiştirirsiniz. Sabit olanlar: uçak bilgisayarı <b>Jetson Orin NX 16 GB</b> ve bütün İHA için <b>400 bin TL bütçe</b>. Buradaki "fotogrametri" bir <b>yazılım</b> (OpenDroneMap, açık kaynak, ücretsiz): aynı ucuz kameranın fotoğraflarını işler, pahalı fotogrametri sensörü gerekmez.</p>
+    <ol class="steps"><li><a href="#k-ger">Gereksinimler</a></li><li><a href="#k-sec">Seçenekler</a></li><li><a href="#k-kanit">Kanıt: gerçek uçuşlar</a></li><li><a href="#k-rtk">RTK ve baz istasyonu</a></li><li><a href="#k-matris">Karşılaştırma</a></li><li><a href="#k-sonuc">Sonuçların özeti</a></li></ol>
   </section>
   <div id="study"><p class="muted">Ölçümler yükleniyor…</p></div>`;
   const S = await load();
@@ -150,24 +150,24 @@ export async function renderStudy(root: HTMLElement) {
     <h2>Gereksinimler: SUAS ne puanlıyor, ne kısıtlıyor?</h2>
     <div class="tablewrap"><table class="metrics req"><thead><tr><th>Gereksinim</th><th>Kural</th><th>Nasıl ölçüyoruz</th></tr></thead><tbody>
       <tr><td><b>Dikişsiz harita</b>: yollar kırık, nesneler çift görünmemeli</td><td>3.5.2 (0–150 puan, hakem gözüyle)</td><td>${term('dikis', 'Dikiş hatası')}: aynı yer iki fotoğrafta haritada kaç cm ayrı düşüyor</td></tr>
-      <tr><td><b>Doğru izdüşüm</b>: harita çarpık olmamalı</td><td>3.5.2</td><td>Çarpıklık: haritanın ortak kayması çıkarıldıktan sonra kalan yer hatası</td></tr>
+      <tr><td><b>Doğru izdüşüm</b>: harita çarpık olmamalı</td><td>3.5.2</td><td>Çarpılma: haritaya en iyi oturan döndürme, ölçek ve kaydırma çıkarıldıktan sonra kalan yer hatası</td></tr>
       <tr><td><b>Kapsama</b>: alanın tamamı, boşluk yok</td><td>3.5.2</td><td>Tarama planı (<a href="#/parcalar">Parçalar</a> sayfasındaki hesap); seçeneklerden bağımsız</td></tr>
       <tr><td><b>45 dakika</b>: kurulum + uçuş + haritanın USB ile teslimi. Süre başlamadan uçak ve yer istasyonu açılamaz.</td><td>3.1.1, 3.5.2</td><td>Tarama bittikten sonra haritanın hazır olmasına kadar geçen süre + sahada kurulum</td></tr>
       <tr><td><b>Az operatör</b> (en çok 4); pilot ve yer istasyonu operatörü uçuşta başka iş yapamaz, operatör olmayanlar yardım edemez</td><td>3.3 (200 puan)</td><td>Saha yükü: kurulacak ekipman ve eli meşgul eden işler</td></tr>
       <tr><td><b>Telsizler FCC kurallarına uygun</b>; frekans yönetimi yok, herkes aynı bantları kullanıyor</td><td>Telsiz kuralları (bölüm 5)</td><td>Saha yükü (RTK düzeltme telsizi)</td></tr>
-      <tr><td>Mutlak konum doğruluğu (haritanın dünyada birkaç metre kayması)</td><td>puanlanmıyor</td><td>Ölçüyoruz ama karara katmıyoruz</td></tr>
+      <tr><td>Mutlak konum doğruluğu (haritanın dünyada birkaç metre kayması)</td><td>puanlanmıyor</td><td>Ölçüyoruz ama karşılaştırmaya katmıyoruz</td></tr>
     </tbody></table></div>
   </section>
 
   <section class="card step" id="k-sec">
     <h2>Seçenekler</h2>
-    <p class="muted">Haritayı belirleyen iki bağımsız karar var: konum nereden gelecek (GPS) ve fotoğraflar nasıl birleştirilecek (işleme). 3 × 5 = 15 sistem çıkıyor; hepsi karar matrisinde.</p>
+    <p class="muted">Haritayı belirleyen iki bağımsız karar var: konum nereden gelecek (GPS) ve fotoğraflar nasıl birleştirilecek (işleme). 3 × 5 = 15 sistem çıkıyor; hepsi karşılaştırmada.</p>
     <div class="two">
       <div><h3>GPS</h3><ul class="facts">${GS.map((g) => `<li><b>${esc(GPS_OPTS[g].name)}</b>: ${GPS_OPTS[g].sigma}. ${esc(GPS_OPTS[g].why)}</li>`).join('')}</ul>
         <p class="small muted">RTK'nin NTRIP (internet) ve PPK (sonradan düzeltme) türleri 4. bölümde.</p></div>
       <div><h3>İşleme</h3><ul class="facts">${PS.map((p) => `<li><b>${esc(PROC_OPTS[p].name)}</b> (${esc(PROC_OPTS[p].where)}). ${esc(PROC_OPTS[p].why)}</li>`).join('')}</ul></div>
     </div>
-    <p class="small muted">Kamera, irtifa ve parça listesi bu karardan sonra gelir: <a href="#/parcalar">Parçalar</a>. Uçaktaki yapay zekâ eşleştiriciler (SuperPoint vb.) canlı mozaiğin bir türü; ölçümleri <a href="#/olcumler">Ölçümler</a>'de.</p>
+    <p class="small muted">Kamera, irtifa ve parça listesi bu seçimden sonra gelir: <a href="#/parcalar">Parçalar</a>. Uçaktaki yapay zekâ eşleştiriciler (SuperPoint vb.) canlı mozaiğin bir türü; ölçümleri <a href="#/olcumler">Ölçümler</a>'de.</p>
   </section>
 
   <section class="card step" id="k-kanit">
@@ -180,8 +180,8 @@ export async function renderStudy(root: HTMLElement) {
     <h3>Dikiş hatası: her nokta bir uçuş</h3>
     <div id="seamChart">${seamChart(ds)}</div>
     <div class="callout"><b>Ana bulgu.</b> Canlı GPS mozaiğinde dikiş hatası GPS'le birlikte büyüyor (RTK ${cm(mean(ds.map((d) => d.results.rtk.gps.seam)))}, sıradan ${cm(mean(ds.map((d) => d.results.siradan.gps.seam)))}). Fotogrametride (yüzey modeline) GPS türü dikişi değiştirmiyor: üç GPS ile de ${cm(mean(ds.map((d) => d.results.siradan.sfm_dsm.seam)))} civarı. Fotoğraflar birbirine kendi ortak noktalarıyla bağlanıyor; GPS yalnızca haritanın dünyadaki yerini belirliyor, o da puanlanmıyor.</div>
-    <details class="more"><summary>Bütün sayılar (dikiş ve çarpıklık, uçuş × GPS × yöntem)</summary>${evidenceTable(ds)}
-      <p class="small muted">İki boyutlu toplu hizalama dikişi kapatır ama haritayı çarpıtır: GPS kötüleştikçe çarpıklık büyür (izdüşüm doğruluğu bozulur). Fotogrametri, düz zemine izdüşüm: kötümser sınır; yüzey modeline: iyimser sınır. OpenDroneMap gibi araçların ortofotoları bu ikisinin arasında, yüzey modeline yakın.</p></details>
+    <details class="more"><summary>Bütün sayılar (dikiş ve çarpılma, uçuş × GPS × yöntem)</summary>${evidenceTable(ds)}
+      <p class="small muted">İki boyutlu toplu hizalama dikişi kapatır ama haritayı çarpıtır: GPS kötüleştikçe çarpılma büyür (izdüşüm doğruluğu bozulur). Fotogrametri, düz zemine izdüşüm: kötümser sınır; yüzey modeline: iyimser sınır. OpenDroneMap gibi araçların ortofotoları bu ikisinin arasında, yüzey modeline yakın.</p></details>
   </section>
 
   <section class="card step" id="k-rtk">
@@ -220,7 +220,7 @@ export async function renderStudy(root: HTMLElement) {
   </section>
 
   <section class="card step" id="k-sonuc">
-    <h2>Sonuç</h2>
+    <h2>Sonuçların özeti</h2>
     <div id="sonuc"></div>
   </section>`;
 
@@ -268,7 +268,7 @@ export async function renderStudy(root: HTMLElement) {
     $('#sonuc', host).innerHTML = `<ul class="facts">
         <li><b>Ağırlıktan bağımsız:</b> rastgele ağırlıkların %${fmt(top.pct, 0)}'ında birinci <b>${esc(label(top.c))}</b>${WR[1] ? `; sonra ${esc(label(WR[1].c))} (%${fmt(WR[1].pct, 0)})` : ''}. Elenmeyen sistemler: ${keep.map((x) => esc(label(x.c))).join(', ')}.</li>
         <li><b>Sizin ağırlıklarınızla:</b> ${esc(label(best))} (${fmt(best.total, 2)}/10).</li>
-        <li><b>RTK:</b> takımın kararı, RTK götürülmüyor (bölüm "RTK ve baz istasyonu"). Tablodaki sayılar: RTK dikişi fotogrametride değiştirmiyor, sahaya ${GPS_OPTS.rtk.siteParts.length} ek parça ve ~${fmt(mean(GPS_OPTS.rtk.setupMin), 0)} dk kurulum, zincire ${GPS_OPTS.rtk.chain.length - 1} arıza noktası ekliyor.</li>
+        <li><b>RTK:</b> tablodaki sayılar: RTK dikişi fotogrametride değiştirmiyor, sahaya ${GPS_OPTS.rtk.siteParts.length} ek parça ve ~${fmt(mean(GPS_OPTS.rtk.setupMin), 0)} dk kurulum, zincire ${GPS_OPTS.rtk.chain.length - 1} arıza noktası ekliyor.</li>
         <li>Fotogrametri dokusuz zeminde kurulamayabilir; canlı GPS mozaiğini her durumda yedek olarak üretmek ek parça istemiyor.</li>
         <li>En büyük belirsizlik fotogrametrinin Jetson'daki süresi (tahmin). İlk deney: ~200 fotoğraflık bir uçuşla Orin NX'te OpenDroneMap'i çalıştırıp süreyi ölçmek.</li>
       </ul>
@@ -294,16 +294,16 @@ export async function renderStudy(root: HTMLElement) {
 
 // ---------------------------------------------------------------- RTK bölümü
 function rtkSection(ds: Dataset[]) {
-  const avg = (g: G, m: EvalMethod, k: 'seam' | 'shift' | 'shape') => mean(ds.map((d) => d.results[g][m][k]));
+  const avg = (g: G, m: EvalMethod, k: 'seam' | 'shift' | 'warp') => mean(ds.map((d) => d.results[g][m][k] ?? d.results[g][m].shape));
   const row = (name: string, cells: string[]) => `<tr><td>${name}</td>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`;
   return `
-    <div class="callout"><b>Karar: RTK yok.</b> 45 dakikalık kural tek başına yetiyor: süre başlamadan hiçbir cihaz açılamıyor, yani baz istasyonu bu 45 dakikanın içinde kurulup konumunu ölçmek zorunda. RTK sisteme gereksiz karmaşıklık ve ek hata yüzeyi getiriyor (ikinci alıcı, anten, tripod, telsiz; her biri ayrı arıza noktası). Getirisi az: yalnız canlı GPS mozaiğinde biraz daha iyi sonuç, fotogrametride ise hiç. Aşağıdaki ölçümler ve ayrıntılar bu kararın dayanağı.</div>
+    <div class="callout"><b>Hazırlayanın önerisi (takımın kararı değil): RTK kullanılmasın.</b> Gerekçe: 45 dakikalık kural. Süre başlamadan hiçbir cihaz açılamıyor, yani baz istasyonu bu 45 dakikanın içinde kurulup konumunu ölçmek zorunda. RTK sisteme ek karmaşıklık ve ek hata yüzeyi getiriyor (ikinci alıcı, anten, tripod, telsiz; her biri ayrı arıza noktası). Getirisi az: canlı mozaikte biraz daha iyi sonuç, fotogrametride ölçülen fark yok. Karar takımın; aşağıda bütün sayılar var.</div>
     <p>RTK, GPS hatasını santimetreye indirir. Ama bunun için sahada, uçağın ~birkaç km yakınında, konumu sabit bir <b>baz istasyonu</b> çalışmalı ve düzeltmeleri telsizle uçağa göndermeli. Asıl soru: SUAS'ta bunun getirisi götürüsüne değer mi?</p>
     <h3>Getirisi: ölçülen</h3>
     <div class="tablewrap"><table class="metrics rtkcmp"><thead><tr><th>${ds.length} uçuşun ortalaması</th><th>Sıradan GPS</th><th>Çift frekans</th><th>RTK</th></tr></thead><tbody>
       ${row('Dikiş, canlı GPS mozaiği', GS.map((g) => cm(avg(g, 'gps', 'seam'))))}
       ${row('Dikiş, fotogrametri', GS.map((g) => cm(avg(g, 'sfm_dsm', 'seam'))))}
-      ${row('Çarpıklık, fotogrametri', GS.map((g) => cm(avg(g, 'sfm_dsm', 'shape'))))}
+      ${row('Çarpılma, fotogrametri', GS.map((g) => cm(avg(g, 'sfm_dsm', 'warp'))))}
       ${row('Haritanın dünyadaki kayması, fotogrametri (puanlanmıyor)', GS.map((g) => cm(avg(g, 'sfm_dsm', 'shift'))))}
     </tbody></table></div>
     <p class="small">RTK yalnızca canlı GPS mozaiğinde dikişi gözle görülür biçimde iyileştiriyor. Fotogrametriyle dikiş zaten santimetre düzeyinde; RTK'nin farkı puanlanmayan mutlak kaymada kalıyor.</p>
@@ -324,5 +324,5 @@ function rtkSection(ds: Dataset[]) {
       <tr><td><b>PPK</b> (ham veri kaydı, uçuştan sonra düzeltme)</td><td>Kendi bazımız veya yakın sabit istasyon (CORS) verisi</td><td>Telsiz yok, ama düzeltme verisi görev süresi içinde gerekir; CORS dosyaları genellikle saatlik yayınlanır. 45 dakikaya sığmayabilir.</td></tr>
       <tr><td><b>Çift frekans, düzeltmesiz</b></td><td>Yok</td><td>RTK donanımı ama baz yok: ~1 m. Kurulum yükü sıfır.</td></tr>
     </tbody></table></div>
-    <p class="note">Özet: fotogrametriyle RTK'nin harita puanına ölçülen katkısı yok; canlı GPS mozaiğinde dikişi biraz iyileştirir. Bedeli: ek parçalar, ek hata yüzeyi, 45 dakikadan yiyen kurulum, taşıma ve telsiz riski. Karar matrisinde bu bedel "süre", "sağlamlık" ve "saha yükü" ölçütlerinde.</p>`;
+    <p class="note">Özet: fotogrametriyle RTK'nin harita puanına ölçülen katkısı yok; canlı GPS mozaiğinde dikişi biraz iyileştirir. Bedeli: ek parçalar, ek hata yüzeyi, 45 dakikadan yiyen kurulum, taşıma ve telsiz riski. Karşılaştırmada bu bedel "45 dakikadan yediği süre", "sahada kurulan ek parça" ve "çalışması şart olan parça" sütunlarında.</p>`;
 }

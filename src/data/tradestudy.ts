@@ -1,4 +1,4 @@
-// Mühendislik karşılaştırması (Karar sayfası) için seçenekler, ölçütler ve puanlama.
+// Mühendislik karşılaştırması (Karşılaştırma sayfası) için seçenekler, ölçütler ve puanlama.
 // Ölçülen sayılar public/data/tradestudy.json'dan gelir (scripts/eval/*.py, gerçek uçuşlar).
 // Ölçülmeyen her sayı burada "tahmin" olarak işaretlidir; aralıkları ve gerekçeleri yanında yazılıdır.
 

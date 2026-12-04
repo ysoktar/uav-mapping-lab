@@ -61,7 +61,7 @@ export function renderDecide(root: HTMLElement) {
   root.innerHTML = `
   <section class="intro">
     <h1>Parçalar: GPS, yöntem, kamera ve liste</h1>
-    <p>Sistem kararı <a href="#/">Karar</a> sayfasında; bu sayfa parçaları seçtirir. Buradaki yöntemler uçakta canlı çalışan mozaik yöntemleri (fotogrametri değil); onlarda GPS sonucu çok değiştirir. Dört adım sırayla: önce GPS, sonra haritanın nasıl yapılacağı, sonra kamera, en sonda geri kalan parçalar. Her adımdaki sayılar gerçek bir drone uçuşunun 166 fotoğrafından ölçüldü (<a href="#/olcumler">Ölçümler</a>). Seçimleriniz tarayıcıda saklanır.</p>
+    <p>Sistemlerin karşılaştırması <a href="#/">Karşılaştırma</a> sayfasında; bu sayfa parçaları seçtirir. Buradaki yöntemler uçakta canlı çalışan mozaik yöntemleri (fotogrametri değil); onlarda GPS sonucu çok değiştirir. Dört adım sırayla: önce GPS, sonra haritanın nasıl yapılacağı, sonra kamera, en sonda geri kalan parçalar. Her adımdaki sayılar gerçek bir drone uçuşunun 166 fotoğrafından ölçüldü (<a href="#/olcumler">Ölçümler</a>). Seçimleriniz tarayıcıda saklanır.</p>
     <ol class="steps"><li><a href="#s-gps">GPS</a></li><li><a href="#s-yontem">Harita nasıl yapılacak</a></li><li><a href="#s-kamera">Kamera ve uçuş</a></li><li><a href="#s-liste">Parça listesi</a></li></ol>
   </section>
 
