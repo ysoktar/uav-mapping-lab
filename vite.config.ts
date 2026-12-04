@@ -14,7 +14,7 @@ function aiExport(): Plugin {
         site: 'UAV Mapping Lab',
         purpose: 'SUAS 2027 alan haritası (Area Reconnaissance) için İHA donanımı ve haritalama yöntemi seçimi. TEKNOFEST kapsam dışı (haritalama görevi yok).',
         language: 'tr',
-        fixedDecisions: { onboardComputer: 'orin_nx16', rtk: 'yok: 45 dakikanın içinde baz istasyonu kurmak gereksiz karmaşıklık ve ek hata yüzeyi; fotogrametriyle dikişe ölçülen katkısı yok' },
+        fixedDecisions: { onboardComputer: 'orin_nx16', budgetTl: 400000, photogrammetry: 'yazılım (OpenDroneMap, ücretsiz), aynı kamera; özel fotogrametri sensörü yok', rtk: 'yok: 45 dakikanın içinde baz istasyonu kurmak gereksiz karmaşıklık ve ek hata yüzeyi; fotogrametriyle dikişe ölçülen katkısı yok' },
         tradeStudy: { data: 'data/tradestudy.json', gpsOptions: GPS_OPTS, processingOptions: PROC_OPTS, criteria: CRITERIA, how: 'Her (GPS, işleme) çifti için ölçütler 0–10 puana çevrilir, ağırlıklarla toplanır. Ölçülen sayılar data/tradestudy.json içindeki datasets[].results[gps][method] (seam, shape, shift metre). İşleme → yöntem: canli→gps, toplu→toplu, sfm_*→sfm_dsm (kötümser sınır sfm_duz).' },
         primaryMetric: { id: 'seamErr', unit: 'm', lowerIsBetter: true, meaning: 'Örtüşen iki fotoğrafta aynı yer noktasının haritada kaç metre ayrı düştüğü (SUAS hakeminin gördüğü dikiş kusuru).' },
         metrics: {
