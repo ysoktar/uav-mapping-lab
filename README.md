@@ -7,17 +7,17 @@ Site: https://ysoktar.github.io/uav-mapping-lab/
 
 | Sayfa | Ne var |
 |---|---|
-| Donanım seç | 1) Paket / parça seçimi, maliyet, ağırlık, güç, kamera yeterliliği; 2) bu donanımla yöntemlerin dikiş hatası (GPS türleri yan yana); 3) paketlerin karşılaştırması |
-| Karşılaştırma | Bütün GPS × yöntem kombinasyonları, haritalar, kontrol noktası hataları, simülasyon |
+| Karar | Ana sayfa. Görev özeti, sonra sırayla 1) GPS (RTK kararı için bütün bilgiler), 2) haritanın nasıl/nerede yapılacağı (yöntem + uçak bilgisayarı), 3) kamera ve uçuş, 4) parça listesi ve hazır paketlerle karşılaştırma |
+| Ölçümler | Karar sayfasındaki sayıların kaynağı: bütün GPS × yöntem kombinasyonları, haritalar, kontrol noktası hataları, GPS'siz yöntemler, simülasyon |
 | Deney | Gerçek uçuş verisi veya simülasyonla, kendi ayarlarınızla tarayıcıda çalıştırma (OpenCV.js) veya kendi videonuzla deneme |
-| Notlar | Ölçütler, yöntem aileleri, sınırlar, açık sorular |
+| Notlar | SUAS 2027 kuralları ve kaynaklar, sözlük, ölçütler, sınırlar, açık sorular |
 
 ## Geliştirme
 
 ```bash
 npm install
 npm run dev
-npm run build && npm run bench   # Karşılaştırma sayfasındaki sonuçları üretir
+npm run build && npm run bench   # Ölçümler sayfasındaki sonuçları üretir
 ```
 
 ## CI

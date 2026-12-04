@@ -1,22 +1,25 @@
 // Kısa referans: sözlük, ne ölçüyoruz, hangi yöntem aileleri var, sınırlar, açık sorular.
 import { GLOSSARY } from '../data/glossary';
 import { esc } from '../ui/dom';
+import { competitionCard } from '../data/competitions';
 
 export function renderNotes(root: HTMLElement) {
   root.innerHTML = `
-  <section class="intro"><h1>Notlar</h1></section>
+  <section class="intro"><h1>Notlar</h1><p>Başvuru bilgileri: yarışma kuralları, terimler, ne ölçtüğümüz, sınırlar ve açık sorular.</p></section>
+
+  ${competitionCard()}
 
   <section class="card glossary"><h2>Sözlük</h2><dl>${Object.values(GLOSSARY).map((g) => `<div><dt>${esc(g.name)}</dt><dd>${esc(g.short)}</dd></div>`).join('')}</dl></section>
 
   <section class="card"><h2>Ne ölçüyoruz?</h2>
     <dl class="defs">
-      <dt>Konum hatası</dt><dd>Haritadaki her karenin olması gereken yerden ortalama kaç metre saptığı (RMSE). Asıl ölçüt.</dd>
-      <dt>Son karedeki sapma</dt><dd>Hatanın uçuş boyunca birikip birikmediğini gösterir.</dd>
-      <dt>Kapsama</dt><dd>Haritanın, gerçekte görüntülenen alanla ne kadar örtüştüğü.</dd>
-      <dt>Kayıp kare</dt><dd>Görüntü eşleştirmenin başarısız olduğu kareler. Sağlamlığı gösterir.</dd>
-      <dt>Süre</dt><dd>Kare başına işlem süresi. Tarayıcıda ölçülür; Jetson için ayrıca ölçmek gerekir.</dd>
+      <dt>Dikiş hatası</dt><dd>Örtüşen iki fotoğrafta aynı yer noktası haritada kaç metre ayrı düşüyor. SUAS hakeminin gördüğü kusur; ana ölçüt. Noktalar SIFT ile ayrıca bulundu, hiçbir yöntem onları kullanmıyor.</dd>
+      <dt>Haritanın kayması (konum hatası)</dt><dd>Arazide yeri ölçülmüş 5 kontrol noktası haritada kaç metre yanlış yerde. Yalnızca ölçüm için; yarışmada böyle nokta yok.</dd>
+      <dt>Şekil hatası</dt><dd>Konum hatası, bütün haritanın ortak kayması çıkarılınca: harita kendi içinde ne kadar doğru.</dd>
+      <dt>GPS'siz sapma</dt><dd>GPS hiç kullanılmadan yalnızca fotoğraflarla ilerlenirse 100 m'de biriken hata.</dd>
+      <dt>Süre</dt><dd>Fotoğraf başına işlem süresi, tarayıcıda. Cihazlardaki (Pi 5, Jetson) süreler ölçülmedi, tahmin.</dd>
     </dl>
-    <p class="small muted">Görüntünün "güzel" görünmesi ölçüt değildir. Gerçek uçuşta arazide ölçülmüş kontrol noktaları, simülasyonda her karenin bilinen gerçek konumu kullanılıyor.</p>
+    <p class="small muted">Haritanın "güzel" görünmesi ölçüt değildir; düzgün görünen harita yanlış yerde olabilir.</p>
   </section>
 
   <section class="card"><h2>Yöntem aileleri</h2>
@@ -42,13 +45,13 @@ export function renderNotes(root: HTMLElement) {
     </ul>
   </section>
 
-  <section class="card"><h2>Donanımı netleştirmek için cevaplanması gerekenler</h2>
+  <section class="card"><h2>Açık sorular</h2>
     <ol>
-      <li>Harita uçuş sırasında mı lazım, uçuş sonrası yeterli mi?</li>
-      <li>Harita üzerinde ölçüm yapılacak mı (RTK gerekir mi)?</li>
-      <li>Uçuş irtifası, hızı ve alan büyüklüğü?</li>
-      <li>GNSS yokken konum bulmak görev kapsamında mı?</li>
-      <li>Haritalama ekipmanına ayrılabilecek ağırlık, güç ve bütçe?</li>
+      <li>SUAS 2027 el kitabı RTK, baz istasyonu veya harita doğruluğu hakkında yeni bir kural getirecek mi?</li>
+      <li>Yöntemler Pi 5 ve Jetson'da gerçekte ne kadar sürüyor? (Şu an tahmin.)</li>
+      <li>Açık, düz bir sahada sayılar ne kadar küçülüyor? (Elimizdeki veri ağaçlık arazi.)</li>
+      <li>Survey-in ile kurulan RTK bazı haritayı ne kadar kaydırıyor; PPK ne kazandırır?</li>
+      <li>Tam fotogrametri (OpenDroneMap) 45 dakikaya sığar mı, toplu hizalamadan ne kadar iyi?</li>
     </ol>
   </section>`;
 }

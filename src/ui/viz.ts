@@ -1,4 +1,4 @@
-// Karşılaştırma sayfasının grafikleri: özet kutuları, nokta şeridi, saçılım, harita görünümü, ısı tablosu.
+// Ölçümler sayfasının grafikleri: özet kutuları, nokta şeridi, saçılım, harita görünümü, ısı tablosu.
 // Hepsi düz SVG/HTML; her işaretin üzerine gelince ipucu çıkar. Renkler CSS değişkenlerinden gelir.
 import { esc, fmt } from './dom';
 import { hideTip, niceMax, showTip } from './charts';
