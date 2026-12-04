@@ -141,15 +141,15 @@ export const PARTS: Part[] = [
 export interface Package { id: string; name: string; desc: string; parts: Partial<Record<Slot, string>>; }
 
 export const PACKAGES: Package[] = [
-  { id: 'A', name: 'A · Minimum haritalama', desc: 'Yüksek çözünürlüklü RGB + mevcut FC + GNSS + kayıt. Uçuş sonrası ODM.',
+  { id: 'A', name: 'Minimum haritalama', desc: 'Yüksek çözünürlüklü kamera, mevcut uçuş kontrolcüsü, sıradan GPS, kayıt. Harita uçuştan sonra fotogrametriyle.',
     parts: { kamera: 'rpi_hq', gimbal: 'sabit', imu: 'fc_imu', gnss: 'm10', bilgisayar: 'pi5', fc: 'mevcut_fc', lidar: 'lidar_yok', mesafe: 'mesafe_yok', depolama: 'microsd' } },
-  { id: 'B', name: 'B · Hassas fotogrametri', desc: 'Yüksek çözünürlüklü kamera + RTK + donanımsal tetik + 2 eksenli gimbal.',
+  { id: 'B', name: 'Hassas fotogrametri', desc: 'Yüksek çözünürlüklü kamera + RTK + donanımsal tetik + 2 eksenli gimbal.',
     parts: { kamera: 'rpi_hq', gimbal: 'g2', imu: 'fc_imu', gnss: 'f9p', bilgisayar: 'pi5', fc: 'px6c', lidar: 'lidar_yok', mesafe: 'tf_luna', depolama: 'nvme' } },
-  { id: 'C', name: 'C · Gerçek zamanlı görsel haritalama', desc: 'Global shutter + kameraya bağlı IMU + Jetson Orin NX 16 GB.',
+  { id: 'C', name: 'Gerçek zamanlı görsel haritalama', desc: 'Global shutter kamera + kameraya bağlı IMU; canlı mozaik için.',
     parts: { kamera: 'rpi_gs', gimbal: 'sabit', imu: 'bmi088', gnss: 'm10', bilgisayar: 'orin_nx16', fc: 'px6c', lidar: 'lidar_yok', mesafe: 'tf_luna', depolama: 'nvme' } },
-  { id: 'D', name: 'D · Çok sensörlü', desc: 'Üç boyutlu LiDAR + RGB + IMU + RTK + Jetson.',
+  { id: 'D', name: 'Çok sensörlü', desc: 'Üç boyutlu LiDAR + kamera + IMU + RTK.',
     parts: { kamera: 'rpi_hq', gimbal: 'sabit', imu: 'adis16470', gnss: 'f9p', bilgisayar: 'orin_nx16', fc: 'px6x', lidar: 'mid360', mesafe: 'sf11c', depolama: 'nvme' } },
-  { id: 'E', name: 'E · Yarışma (RTK\'sız)', desc: 'Sahada baz istasyonu kurmadan: çift frekanslı GPS + 12 MP kamera gimbalde + Jetson Orin Nano. Harita uçuştan sonra toplu hizalamayla.',
+  { id: 'E', name: 'Yarışma (RTK\'sız)', desc: 'Sahada baz istasyonu kurmadan: çift frekanslı GPS + 12 MP kamera gimbalde. Harita fotogrametriyle.',
     parts: { kamera: 'rpi_hq', gimbal: 'g2', imu: 'fc_imu', gnss: 'f9p_solo', bilgisayar: 'orin_nano_s', fc: 'px6c', lidar: 'lidar_yok', mesafe: 'tf_luna', depolama: 'nvme' } },
 ];
 
