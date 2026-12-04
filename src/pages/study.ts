@@ -1,5 +1,5 @@
 // Karar sayfası (ana sayfa): SUAS 2027 alan haritası için sistematik mühendislik karşılaştırması.
-// Akış: 1 gereksinimler (kurallardan) → 2 seçenekler → 3 kanıt (6 gerçek uçuş) → 4 RTK ve baz istasyonu → 5 karar matrisi (ağırlıklar ayarlanır) → 6 sonuç.
+// Akış: 1 gereksinimler (kurallardan) → 2 seçenekler → 3 kanıt (gerçek uçuşlar) → 4 RTK ve baz istasyonu → 5 karar matrisi (ağırlıklar ayarlanır) → 6 sonuç.
 // Uçak bilgisayarı kesin: Jetson Orin NX 16 GB. Ölçülen ve tahmin edilen her sayı ayrı işaretlidir.
 import { partById, priceRange } from '../data/hardware';
 import { CRITERIA, GPS_OPTS, logScore, PROC_OPTS, sfmMinutes, type Dataset, type EvalMethod, type G, type P, type Study } from '../data/tradestudy';
@@ -114,8 +114,8 @@ export async function renderStudy(root: HTMLElement) {
   root.innerHTML = `
   <section class="intro">
     <h1>SUAS 2027 haritası: hangi sistem?</h1>
-    <p>Bu sayfa bir mühendislik karşılaştırması: kurallardan gereksinimleri çıkarır, mantıklı her donanım ve algoritma seçeneğini <b>6 gerçek drone uçuşunda</b> ölçer, sonra ağırlıklı bir karar matrisiyle sıralar. Ağırlıkları siz değiştirirsiniz; karar sizin. Sabit olan tek şey uçak bilgisayarı: <b>Jetson Orin NX 16 GB</b>.</p>
-    <ol class="steps"><li><a href="#k-ger">Gereksinimler</a></li><li><a href="#k-sec">Seçenekler</a></li><li><a href="#k-kanit">Kanıt: 6 uçuş</a></li><li><a href="#k-rtk">RTK ve baz istasyonu</a></li><li><a href="#k-matris">Karar matrisi</a></li><li><a href="#k-sonuc">Sonuç</a></li></ol>
+    <p>Bu sayfa bir mühendislik karşılaştırması: kurallardan gereksinimleri çıkarır, mantıklı her donanım ve algoritma seçeneğini <b>birden çok gerçek drone uçuşunda</b> (ormanlık, taş ocağı, tarla; farklı irtifalar) ölçer, sonra ağırlıklı bir karar matrisiyle sıralar. Ağırlıkları siz değiştirirsiniz; karar sizin. Sabit olan tek şey uçak bilgisayarı: <b>Jetson Orin NX 16 GB</b>.</p>
+    <ol class="steps"><li><a href="#k-ger">Gereksinimler</a></li><li><a href="#k-sec">Seçenekler</a></li><li><a href="#k-kanit">Kanıt: gerçek uçuşlar</a></li><li><a href="#k-rtk">RTK ve baz istasyonu</a></li><li><a href="#k-matris">Karar matrisi</a></li><li><a href="#k-sonuc">Sonuç</a></li></ol>
   </section>
   <div id="study"><p class="muted">Ölçümler yükleniyor…</p></div>`;
   const S = await load();
@@ -126,7 +126,7 @@ export async function renderStudy(root: HTMLElement) {
 
   host.innerHTML = `
   <section class="card step" id="k-ger">
-    <h2><span class="n">1</span>Gereksinimler: SUAS ne puanlıyor, ne kısıtlıyor?</h2>
+    <h2>Gereksinimler: SUAS ne puanlıyor, ne kısıtlıyor?</h2>
     <div class="tablewrap"><table class="metrics req"><thead><tr><th>#</th><th>Gereksinim</th><th>Kural</th><th>Nasıl ölçüyoruz</th></tr></thead><tbody>
       <tr><td>G1</td><td><b>Dikişsiz harita</b>: yollar kırık, nesneler çift görünmemeli</td><td>3.5.2 (0–150 puan, hakem gözüyle)</td><td>${term('dikis', 'Dikiş hatası')}: aynı yer iki fotoğrafta haritada kaç cm ayrı düşüyor</td></tr>
       <tr><td>G2</td><td><b>Doğru izdüşüm</b>: harita çarpık olmamalı</td><td>3.5.2</td><td>Çarpıklık: haritanın ortak kayması çıkarıldıktan sonra kalan yer hatası</td></tr>
@@ -139,7 +139,7 @@ export async function renderStudy(root: HTMLElement) {
   </section>
 
   <section class="card step" id="k-sec">
-    <h2><span class="n">2</span>Seçenekler</h2>
+    <h2>Seçenekler</h2>
     <p class="muted">Haritayı belirleyen iki bağımsız karar var: konum nereden gelecek (GPS) ve fotoğraflar nasıl birleştirilecek (işleme). 3 × 4 = 12 sistem çıkıyor; hepsi karar matrisinde.</p>
     <div class="two">
       <div><h3>GPS</h3><ul class="facts">${GS.map((g) => `<li><b>${esc(GPS_OPTS[g].name)}</b>: ${GPS_OPTS[g].sigma}. ${esc(GPS_OPTS[g].why)}</li>`).join('')}</ul>
@@ -150,7 +150,7 @@ export async function renderStudy(root: HTMLElement) {
   </section>
 
   <section class="card step" id="k-kanit">
-    <h2><span class="n">3</span>Kanıt: ${ds.length} gerçek uçuş, ${nImg} fotoğraf</h2>
+    <h2>Kanıt: ${ds.length} gerçek uçuş, ${nImg} fotoğraf</h2>
     <p class="muted">Her uçuşta fotoğraflardan GPS kullanmadan fotogrametri modeli kuruldu ve gerçek GPS'e oturtuldu; bu, "gerçek geometri" olarak kullanıldı. Sonra her GPS türünün hatası (ve 1° yön, 0,3° eğim IMU hatası) eklendi, her yöntem 5 farklı rastgele hatayla çalıştırıldı. Dikiş hatası, modelden bağımsız bulunan ortak noktalarla ve yalnız zemin noktalarında ölçüldü.</p>
     <div class="tablewrap"><table class="metrics"><thead><tr><th>Uçuş</th><th>Arazi</th><th>Uçak</th><th>İrtifa</th><th>Engebe</th><th>Fotoğraf</th><th>Kaynak</th></tr></thead><tbody>
       ${ds.map((d) => `<tr><td><b>${esc(d.title)}</b></td><td>${esc(d.terrain)}</td><td class="small">${esc(d.platform)}</td><td class="num">${fmt(d.aglM, 0)} m</td><td class="num">${fmt(d.reliefM, 0)} m</td>
@@ -164,13 +164,13 @@ export async function renderStudy(root: HTMLElement) {
   </section>
 
   <section class="card step" id="k-rtk">
-    <h2><span class="n">4</span>RTK ve baz istasyonu</h2>
+    <h2>RTK ve baz istasyonu</h2>
     <div id="rtk"></div>
   </section>
 
   <section class="card step" id="k-matris">
-    <h2><span class="n">5</span>Karar matrisi</h2>
-    <p class="muted">Her ölçüt 0–10 puana çevrilir, ağırlıklarla toplanır. Ağırlıkları değiştirin; sıralama ve duyarlılık hemen yenilenir. <span class="tag satici">ölçüldü</span> 6 uçuştan, <span class="tag tahmin">tahmin</span> gerekçesi altta.</p>
+    <h2>Karar matrisi</h2>
+    <p class="muted">Her ölçüt 0–10 puana çevrilir, ağırlıklarla toplanır. Ağırlıkları değiştirin; sıralama ve duyarlılık hemen yenilenir. <span class="tag satici">ölçüldü</span> ${ds.length} uçuştan, <span class="tag tahmin">tahmin</span> gerekçesi altta.</p>
     <div class="two">
       <div id="weights"></div>
       <div>
@@ -187,7 +187,7 @@ export async function renderStudy(root: HTMLElement) {
   </section>
 
   <section class="card step" id="k-sonuc">
-    <h2><span class="n">6</span>Sonuç</h2>
+    <h2>Sonuç</h2>
     <div id="sonuc"></div>
   </section>`;
 
@@ -256,7 +256,7 @@ function rtkSection(ds: Dataset[]) {
     <div class="callout"><b>Karar: RTK yok.</b> 45 dakikalık kural tek başına yetiyor: süre başlamadan hiçbir cihaz açılamıyor, yani baz istasyonu bu 45 dakikanın içinde kurulup konumunu ölçmek zorunda. RTK sisteme gereksiz karmaşıklık ve ek hata yüzeyi getiriyor (ikinci alıcı, anten, tripod, telsiz; her biri ayrı arıza noktası). Getirisi az: yalnız canlı GPS mozaiğinde biraz daha iyi sonuç, fotogrametride ise hiç. Aşağıdaki ölçümler ve ayrıntılar bu kararın dayanağı.</div>
     <p>RTK, GPS hatasını santimetreye indirir. Ama bunun için sahada, uçağın ~birkaç km yakınında, konumu sabit bir <b>baz istasyonu</b> çalışmalı ve düzeltmeleri telsizle uçağa göndermeli. Asıl soru: SUAS'ta bunun getirisi götürüsüne değer mi?</p>
     <h3>Getirisi: ölçülen</h3>
-    <div class="tablewrap"><table class="metrics rtkcmp"><thead><tr><th>6 uçuşun ortalaması</th><th>Sıradan GPS</th><th>Çift frekans</th><th>RTK</th></tr></thead><tbody>
+    <div class="tablewrap"><table class="metrics rtkcmp"><thead><tr><th>${ds.length} uçuşun ortalaması</th><th>Sıradan GPS</th><th>Çift frekans</th><th>RTK</th></tr></thead><tbody>
       ${row('Dikiş, canlı GPS mozaiği', GS.map((g) => cm(avg(g, 'gps', 'seam'))))}
       ${row('Dikiş, fotogrametri', GS.map((g) => cm(avg(g, 'sfm_dsm', 'seam'))))}
       ${row('Çarpıklık, fotogrametri', GS.map((g) => cm(avg(g, 'sfm_dsm', 'shape'))))}

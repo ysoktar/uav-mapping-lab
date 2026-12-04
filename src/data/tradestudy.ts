@@ -1,5 +1,5 @@
 // Mühendislik karşılaştırması (Karar sayfası) için seçenekler, ölçütler ve puanlama.
-// Ölçülen sayılar public/data/tradestudy.json'dan gelir (scripts/eval/*.py, 6 gerçek uçuş).
+// Ölçülen sayılar public/data/tradestudy.json'dan gelir (scripts/eval/*.py, gerçek uçuşlar).
 // Ölçülmeyen her sayı burada "tahmin" olarak işaretlidir; aralıkları ve gerekçeleri yanında yazılıdır.
 
 export type G = 'rtk' | 'cift' | 'siradan';
@@ -38,7 +38,7 @@ export const PROC_OPTS: Record<P, { name: string; short: string; where: string; 
 
 export interface Criterion { id: string; name: string; rule: string; unit: string; weight: number; measured: boolean; help: string }
 export const CRITERIA: Criterion[] = [
-  { id: 'seam', name: 'Dikiş kalitesi', rule: '3.5.2 stitching', unit: 'cm', weight: 30, measured: true, help: 'Aynı yer iki fotoğrafta haritada kaç cm ayrı düşüyor. 6 uçuşun ortalaması. Logaritmik puan: 2 cm → 10, 300 cm → 0.' },
+  { id: 'seam', name: 'Dikiş kalitesi', rule: '3.5.2 stitching', unit: 'cm', weight: 30, measured: true, help: 'Aynı yer iki fotoğrafta haritada kaç cm ayrı düşüyor. Uçuşların ortalaması. Logaritmik puan: 2 cm → 10, 300 cm → 0.' },
   { id: 'shape', name: 'İzdüşüm doğruluğu', rule: '3.5.2 projection accuracy', unit: 'm', weight: 20, measured: true, help: 'Harita çarpık mı: ortak kayma çıkarıldıktan sonra kalan yer hatası. Logaritmik puan: 5 cm → 10, 10 m → 0.' },
   { id: 'time', name: 'Süreye sığma', rule: '3.1.1 45 dakika', unit: 'dk', weight: 20, measured: false, help: 'Tarama bittikten sonra haritanın hazır olmasına kadar geçen süre + baz istasyonu kurulumu. 0 dk → 10, 25 dk → 0. Tahmin.' },
   { id: 'risk', name: 'Sağlamlık', rule: 'harita hiç çıkmazsa 0 puan', unit: '/10', weight: 15, measured: false, help: 'Haritanın hiç çıkmama riski (eşleştirme başarısızlığı, bağlantı kopması, fazla parça). Mühendislik yargısı; gerekçeler tabloda.' },
