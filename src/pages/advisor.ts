@@ -88,7 +88,7 @@ export function bindAdvisor(root: HTMLElement, getState: () => HwState, pick: (i
     const better = GRADES.filter((g) => GRADES.indexOf(g) < GRADES.indexOf(grade)).map((g) => ({ g, b: bestFor(M, g) })).filter((x) => x.b && best && x.b.v < best.v * 0.85);
     const notes: string[] = [];
     if (better.length) notes.push(`GPS'i değiştirmek yöntemden daha çok kazandırıyor: ${better.map((x) => `${GRADE_NAME[x.g]} GPS ile en iyi ${fmt(x.b!.v, 2)} m`).join(', ')}.`);
-    if (grade === 'rtk') notes.push('RTK için sahada baz istasyonu (veya internetten düzeltme) gerekir ve 45 dakikalık görev süresinin içinde kurulmalı. Baz kurulmazsa alıcı "çift frekanslı" sütunu gibi davranır.');
+    if (grade === 'rtk') notes.push('RTK için sahada baz istasyonu gerekir ve 45 dakikalık görev süresinin içinde kurulmalı (küçük bir GNSS kartı + anten; Türkiye\'den bavulda götürülür, düzeltme mevcut telemetriden gider). Baz kurulmazsa alıcı "çift frekanslı" sütunu gibi davranır.');
     notes.push(dev.onboard ? `Uçaktaki ${esc(dev.name)} haritayı canlı kurabilir (iner inmez hazır), ama en iyi sonuç yine uçuş sonrası toplu hizalamada.` : 'Uçakta bilgisayar yok: canlı yöntemler de uçuştan sonra yer istasyonunda çalıştırılır. SUAS haritası için bu yeterli.');
     host.innerHTML = `
       <p>${best ? `<b>Önerilen:</b> ${esc(best.m.name)}, dikiş hatası ${fmt(best.v, 2)} m ${badge(judge('seam', best.v))}` : '<b>Sonuç yok.</b>'}
