@@ -3,6 +3,7 @@ import { renderFindings } from './pages/findings';
 import { renderLab } from './pages/lab';
 import { renderDecide } from './pages/decide';
 import { renderStudy } from './pages/study';
+import { renderHow } from './pages/how';
 import { renderNotes } from './pages/notes';
 import { hideTip, showTip } from './ui/charts';
 
@@ -11,6 +12,7 @@ const ROUTES: Record<string, { title: string; render: (el: HTMLElement) => void 
   parcalar: { title: 'Parçalar', render: renderDecide },
   olcumler: { title: 'Ölçümler', render: renderFindings },
   deney: { title: 'Deney', render: renderLab },
+  nasil: { title: 'Nasıl çalışır', render: renderHow },
   notlar: { title: 'Notlar', render: renderNotes },
 };
 

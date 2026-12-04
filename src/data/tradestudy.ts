@@ -3,8 +3,8 @@
 // Ölçülmeyen her sayı burada "tahmin" olarak işaretlidir; aralıkları ve gerekçeleri yanında yazılıdır.
 
 export type G = 'rtk' | 'cift' | 'siradan';
-export type P = 'canli' | 'toplu' | 'sfm_jetson' | 'sfm_yer';
-export type EvalMethod = 'gps' | 'toplu' | 'sfm_duz' | 'sfm_dsm';
+export type P = 'canli' | 'canli_dem' | 'toplu' | 'sfm_jetson' | 'sfm_yer';
+export type EvalMethod = 'gps' | 'gps_dem' | 'toplu' | 'sfm_duz' | 'sfm_dsm';
 
 export interface MethodResult { seam: number; seamSd: number; seamP90: number; shift: number; shape: number; warp?: number; seamPx: number; secondsPython?: number }
 export interface Dataset {
@@ -31,7 +31,9 @@ export interface ProcOpt { name: string; short: string; where: string; method: E
 const BASE_CHAIN = ['kamera', 'fotoğraf–GPS zaman eşlemesi', 'Jetson kayıt ve mozaik yazılımı'];
 export const PROC_OPTS: Record<P, ProcOpt> = {
   canli: { name: 'Canlı GPS mozaiği: fotoğraflar GPS + IMU ile düz zemine yerleştirilir', short: 'Canlı GPS mozaiği', where: 'Jetson, uçarken', method: 'gps', chain: BASE_CHAIN,
-    why: 'Eşleştirmeye bağlı değil; dikişler GPS hatası kadar kırık.' },
+    why: 'Eşleştirmeye bağlı değil; dikişler GPS hatası kadar kırık. Zemini düz kabul eder.' },
+  canli_dem: { name: 'Canlı mozaik + hazır arazi yükseklik modeli: fotoğraflar düz zemin yerine önceden indirilen arazi yüzeyine yerleştirilir', short: 'Canlı mozaik + yükseklik modeli', where: 'Jetson, uçarken', method: 'gps_dem',
+    chain: [...BASE_CHAIN, 'önceden indirilen yükseklik modeli'], why: 'Tepeleri ve eğimi düzeltir; ağaç ve binaları düzeltmez. ABD için 1 m çözünürlüklü lidar yükseklik verisi (USGS 3DEP) ücretsiz.' },
   toplu: { name: 'İki boyutlu toplu hizalama: komşu fotoğrafların ortak noktalarıyla düzeltilmiş mozaik', short: 'İki boyutlu toplu hizalama', where: 'Jetson, tarama biter bitmez', method: 'toplu',
     chain: [...BASE_CHAIN, 'fotoğraf eşleştirme'], why: 'Dikişleri kapatır ama harita çarpılabilir. Eşleşme bulunamazsa GPS mozaiğine geri düşer.' },
   sfm_jetson: { name: 'Fotogrametri (SfM + yüzey modeli + ortofoto, ör. OpenDroneMap) uçaktaki Jetson\'da', short: 'Fotogrametri, Jetson', where: 'Jetson, uçuşun geri kalanında', method: 'sfm_dsm', pess: 'sfm_duz',
@@ -50,7 +52,7 @@ export const CRITERIA: Criterion[] = [
   { id: 'chain', name: 'Çalışması şart olan parça', rule: 'Harita çıkmazsa 0 puan', unit: 'adet', source: 'sayım', help: 'Haritanın çıkması için hepsi çalışmak zorunda olan parça ve adımlar; her biri bir arıza noktası.' },
   { id: 'cost', name: 'Maliyet', rule: '—', unit: 'TL', source: 'katalog', help: 'GPS ile ilgili parçaların fiyatı (bilgisayar herkes için aynı).' },
 ];
-/** Normalleştirme: 12 sistemin içinde en iyi 10, en kötü 0; arası doğrusal (dikiş ve çarpılmada logaritmik: her 10 kat eşit sayılır). Eşik veya puan tablosu yok. */
+/** Normalleştirme: bütün sistemlerin içinde en iyi 10, en kötü 0; arası doğrusal (dikiş ve çarpılmada logaritmik: her 10 kat eşit sayılır). Eşik veya puan tablosu yok. */
 export function normalize(vals: number[], log = false) {
   const f = (v: number) => (log ? Math.log(Math.max(v, 1e-4)) : v);
   const xs = vals.map(f), lo = Math.min(...xs), hi = Math.max(...xs);

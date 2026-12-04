@@ -7,6 +7,7 @@ kaç metre ayrı düştüğü; yalnızca zemin noktaları (SfM yüzey modeline 1
 
 Yöntemler (her biri fotoğraf pikseli -> zemin XY):
   gps      Yalnız GPS + IMU, düz zemine izdüşüm (uçuşta canlı, hesap yok)
+  gps_dem  Aynısı, düz zemin yerine hazır arazi yükseklik modeline izdüşüm (ağaç ve bina hariç)
   toplu    2B toplu hizalama: her fotoğrafa benzerlik düzeltmesi, komşu eşleşmeleri (SfM izleri) + GPS çapası (uçuş sonrası)
   sfm_duz  SfM (tam fotogrametri) + tek düz zemine ortofoto
   sfm_dsm  SfM + yüzey modeline ortofoto (ODM/Metashape gibi)
@@ -183,12 +184,19 @@ def toplu(sens, sig, zplane):
 out = {'name': meta['name'], 'images': len(frames), 'registered': len(reg), 'pairs': len(S), 'points': sum(len(s[2]) for s in S),
        'aglM': agl, 'reliefM': relief, 'refFitM': ref_fit, 'sfm': sfm_log, 'imu': {'yawDeg': a.imu_yaw, 'tiltDeg': a.imu_tilt}, 'results': {}}
 for g, sig in GRADES.items():
-    acc = {m: [] for m in ('gps', 'toplu', 'sfm_duz', 'sfm_dsm')}; sh = {m: [] for m in acc}; tt = []
+    acc = {m: [] for m in ('gps', 'gps_dem', 'toplu', 'sfm_duz', 'sfm_dsm')}; sh = {m: [] for m in acc}; tt = []
     for seed in range(a.seeds):
         sens = sensor(sig, 1000 * seed + 17)
         zplane = float(np.median([sens[f][1][2] for f in reg])) - agl  # düz zemin: kalkış noktasına göre irtifadan
         pg = lambda f, p, X: hit(*ray(*sens[f][:3], *p), zplane)
         acc['gps'].append(seam_metric(pg)); sh['gps'].append(shift_metric(pg))
+        # canlı mozaik + hazır arazi yükseklik modeli (zemin; ağaç/bina yok). Gerçekte ör. USGS 3DEP 1 m; burada SfM'in zemin modeli.
+        def pdem(f, p, X):
+            C, d = ray(*sens[f][:3], *p); z = zplane
+            for _ in range(6):
+                xy = hit(C, d, z); gz = ground_z(*xy); z = gz if gz is not None else z  # uçağın kendi ölçtüğü yükseklikle (GPS dikey hatası dahil)
+            return hit(C, d, z)
+        acc['gps_dem'].append(seam_metric(pdem)); sh['gps_dem'].append(shift_metric(pdem))
         t0 = time.time(); proj = toplu(sens, sig, zplane); tt.append(time.time() - t0)
         acc['toplu'].append(seam_metric(proj)); sh['toplu'].append(shift_metric(proj))
         # SfM: göreli geometri SfM'den, dünyaya oturtma gürültülü GPS ile (benzerlik dönüşümü)

@@ -8,10 +8,10 @@ import { $, $$, esc, fmt } from '../ui/dom';
 import { hideTip, showTip } from '../ui/charts';
 
 const GS: G[] = ['siradan', 'cift', 'rtk'];
-const PS: P[] = ['canli', 'toplu', 'sfm_jetson', 'sfm_yer'];
+const PS: P[] = ['canli', 'canli_dem', 'toplu', 'sfm_jetson', 'sfm_yer'];
 const GCOL: Record<G, string> = { rtk: 'var(--s1)', cift: 'var(--s2)', siradan: 'var(--s3)' };
 const GSHAPE: Record<G, string> = { rtk: 'circle', cift: 'square', siradan: 'diamond' };
-const EM_NAME: Record<EvalMethod, string> = { gps: 'Canlı GPS mozaiği', toplu: 'İki boyutlu toplu hizalama', sfm_duz: 'Fotogrametri, düz zemine', sfm_dsm: 'Fotogrametri, yüzey modeline' };
+const EM_NAME: Record<EvalMethod, string> = { gps: 'Canlı GPS mozaiği', gps_dem: 'Canlı mozaik + yükseklik modeli', toplu: 'İki boyutlu toplu hizalama', sfm_duz: 'Fotogrametri, düz zemine', sfm_dsm: 'Fotogrametri, yüzey modeline' };
 const USD = 42;
 const KEY = 'uml.study.v2';
 
@@ -39,11 +39,11 @@ function combos(ds: Dataset[], st: St): Combo[] {
     const O = PROC_OPTS[p], m = st.pess && O.pess ? O.pess : O.method;
     const seam = mean(ds.map((d) => d.results[g][m].seam)), warp = mean(ds.map((d) => d.results[g][m].warp ?? d.results[g][m].shape));
     const tp = mean(ds.map((d) => d.results[g].toplu.secondsPython ?? 20)) / 60;
-    const proc = p === 'canli' ? 0 : p === 'toplu' ? tp : p === 'sfm_jetson' ? Math.max(0, tJ - st.airMin) : tY;
+    const proc = p === 'canli' || p === 'canli_dem' ? 0 : p === 'toplu' ? tp : p === 'sfm_jetson' ? Math.max(0, tJ - st.airMin) : tY;
     const setup = mean(GPS_OPTS[g].setupMin);
     const chain = [...O.chain, ...GPS_OPTS[g].chain];
     const raw = { seam, warp, time: proc + setup, site: GPS_OPTS[g].siteParts.length, chain: chain.length, cost: cost(g) };
-    const note = `${p === 'canli' ? 'işlem yok' : `işlem ~${fmt(proc, proc < 1 ? 1 : 0)} dk`}${setup ? ` + baz kurulumu ~${fmt(setup, 0)} dk` : ''}`;
+    const note = `${p === 'canli' || p === 'canli_dem' ? 'işlem yok' : `işlem ~${fmt(proc, proc < 1 ? 1 : 0)} dk`}${setup ? ` + baz kurulumu ~${fmt(setup, 0)} dk` : ''}`;
     return { g, p, raw, sc: {}, total: 0, chain, note };
   }));
   for (const k of CRITERIA) { const n = normalize(cs.map((c) => c.raw[k.id]), k.log); cs.forEach((c, i) => (c.sc[k.id] = n[i])); }
@@ -93,7 +93,7 @@ function sensitivity(cs: Combo[], st: St) {
 
 // ---------------------------------------------------------------- grafik: veri seti başına dikiş hatası (log ölçek)
 function seamChart(ds: Dataset[]) {
-  const ms: EvalMethod[] = ['gps', 'toplu', 'sfm_duz', 'sfm_dsm'];
+  const ms: EvalMethod[] = ['gps', 'gps_dem', 'toplu', 'sfm_duz', 'sfm_dsm'];
   const W = 1000, l = 230, r = 30, rowH = 64, t = 14, b = 40, H = t + ms.length * rowH + b;
   const lo = 0.01, hi = 10, x = (v: number) => l + (Math.log(Math.max(lo, Math.min(hi, v)) / lo) / Math.log(hi / lo)) * (W - l - r);
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Veri seti başına dikiş hatası, yönteme ve GPS türüne göre">`;
@@ -121,7 +121,7 @@ function seamChart(ds: Dataset[]) {
 }
 
 function evidenceTable(ds: Dataset[]) {
-  const ms: EvalMethod[] = ['gps', 'toplu', 'sfm_duz', 'sfm_dsm'];
+  const ms: EvalMethod[] = ['gps', 'gps_dem', 'toplu', 'sfm_duz', 'sfm_dsm'];
   return `<div class="tablewrap"><table class="metrics ev"><thead><tr><th rowspan="2">Uçuş</th><th rowspan="2">GPS</th>${ms.map((m) => `<th colspan="2">${EM_NAME[m]}</th>`).join('')}</tr>
     <tr>${ms.map(() => '<th>dikiş</th><th>çarpıklık</th>').join('')}</tr></thead><tbody>
     ${ds.map((d) => GS.map((g, i) => `<tr class="${i === 0 ? 'grp' : ''}">${i === 0 ? `<td rowspan="3"><b>${esc(d.title)}</b><small>${fmt(d.aglM, 0)} m irtifa · ${fmt(d.reliefM, 0)} m engebe</small></td>` : ''}<td>${GPS_OPTS[g].short}</td>
@@ -161,7 +161,7 @@ export async function renderStudy(root: HTMLElement) {
 
   <section class="card step" id="k-sec">
     <h2>Seçenekler</h2>
-    <p class="muted">Haritayı belirleyen iki bağımsız karar var: konum nereden gelecek (GPS) ve fotoğraflar nasıl birleştirilecek (işleme). 3 × 4 = 12 sistem çıkıyor; hepsi karar matrisinde.</p>
+    <p class="muted">Haritayı belirleyen iki bağımsız karar var: konum nereden gelecek (GPS) ve fotoğraflar nasıl birleştirilecek (işleme). 3 × 5 = 15 sistem çıkıyor; hepsi karar matrisinde.</p>
     <div class="two">
       <div><h3>GPS</h3><ul class="facts">${GS.map((g) => `<li><b>${esc(GPS_OPTS[g].name)}</b>: ${GPS_OPTS[g].sigma}. ${esc(GPS_OPTS[g].why)}</li>`).join('')}</ul>
         <p class="small muted">RTK'nin NTRIP (internet) ve PPK (sonradan düzeltme) türleri 4. bölümde.</p></div>
@@ -191,7 +191,7 @@ export async function renderStudy(root: HTMLElement) {
 
   <section class="card step" id="k-matris">
     <h2>Karşılaştırma</h2>
-    <p class="muted">12 sistemin her biri için 6 sayı. Hiçbirinde benim verdiğim puan yok: sayılar ya uçuşlardan <b>ölçüldü</b>, ya listeden <b>sayıldı</b> (sahada kurulan parça, çalışması şart olan parça), ya katalog fiyatı, ya da açıkça <b>tahmin</b> (yalnız süre). Hepsinde düşük değer iyi.</p>
+    <p class="muted">15 sistemin her biri için 6 sayı. Hiçbirinde benim verdiğim puan yok: sayılar ya uçuşlardan <b>ölçüldü</b>, ya listeden <b>sayıldı</b> (sahada kurulan parça, çalışması şart olan parça), ya katalog fiyatı, ya da açıkça <b>tahmin</b> (yalnız süre). Hepsinde düşük değer iyi.</p>
     <div class="tablewrap" id="raw"></div>
 
     <h3>Ağırlık gerektirmeyen sonuç 1: geride kalan sistemler</h3>
@@ -203,7 +203,7 @@ export async function renderStudy(root: HTMLElement) {
     <div id="wins"></div>
 
     <h3>Kendi ağırlıklarınızla</h3>
-    <p class="small muted">Her ölçüt 12 sistemin içinde en iyiye 10, en kötüye 0 olacak şekilde ölçeklenir (dikiş ve çarpılmada logaritmik: 10 kat iyileşme hep aynı puan). Başlangıçta bütün ağırlıklar eşit.</p>
+    <p class="small muted">Her ölçüt 15 sistemin içinde en iyiye 10, en kötüye 0 olacak şekilde ölçeklenir (dikiş ve çarpılmada logaritmik: 10 kat iyileşme hep aynı puan). Başlangıçta bütün ağırlıklar eşit.</p>
     <div class="two">
       <div id="weights"></div>
       <div>

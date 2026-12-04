@@ -55,7 +55,7 @@ export class LiveMap {
       const fwd = f.relAlt * Math.tan(tilt);
       return { x: f.east + Math.sin(yaw) * fwd, y: f.north + Math.cos(yaw) * fwd, cx: f.east, cy: f.north, yaw, mpp: f.relAlt / meta.focalPx / Math.cos(tilt) };
     });
-    const w = meta.width, h = Math.round(w * 0.75);
+    const w = meta.width, h = Math.round(w * 2 / 3);
     const half = Math.hypot(w, h) / 2 * Math.max(...geo.map((q) => q.mpp));
     const xs = geo.map((q) => q.x), ys = geo.map((q) => q.y);
     const x0 = Math.min(...xs) - half, x1 = Math.max(...xs) + half, y0 = Math.min(...ys) - half, y1 = Math.max(...ys) + half;
