@@ -25,7 +25,7 @@ export const COMPETITIONS: Competition[] = [
       'Yük bırakma: yürüyüşçüye 50 ft (≈15 m) içinde, en az 150 ft (≈46 m) yükseklikten.',
       'Hafif uçak daha çok puan alıyor (10 lb ≈ 4,5 kg ve altı tam puan).',
     ],
-    rtk: 'Okuduğumuz kurallarda RTK yasağı yok (2027 el kitabı henüz yayımlanmadı). Yerdeki direk/anten 15 ft\'i (≈4,5 m) geçemez; güvenlik açısından kritik işlevler internete bağlı olamaz. Yani RTK baz istasyonu kurulabilir, ama 45 dakikanın içinde kurulup çalışması gerekir.',
+    rtk: 'Okuduğumuz kurallarda RTK yasağı yok (2027 el kitabı henüz yayımlanmadı). Yerdeki direk/anten 15 ft\'i (≈4,5 m) geçemez; güvenlik açısından kritik işlevler internete bağlı olamaz. Yani RTK baz istasyonu kurulabilir, ama 45 dakikanın içinde kurulup çalışması gerekir. Türkiye\'den götürmek: baz istasyonu küçük bir GNSS kartı + anten (~300 g), bavulda taşınır; sivil GNSS alıcıları ihracat kısıtlamasına girmez. Düzeltme verisi uçağın mevcut telemetri bağlantısından gönderilebilir, ayrı telsiz gerekmez; ABD\'de 915 MHz telsiz yasal, Türkiye\'de kullanılan 433/868 MHz değil.',
     meaning: 'Hakem haritanın kendisine bakıyor: dikişsiz, eksiksiz, düzgün. Haritanın dünyada 2–3 m kayık olması büyük ihtimalle görünmez; fotoğraflar arası dikiş hatası ise hemen görünür. Asıl ölçüt "dikiş hatası". Harita görev süresi içinde bitmeli; işleme süresi önemli.',
     sources: [['SUAS 2027 Primer & Task Ideas (6 Kasım 2026)', 'https://suas-competition.org/competitions'], ['SUAS 2026 el kitabı: Risk Mapping', 'https://robonation.gitbook.io/suas-resources/section-3-mission-demonstration/3.5-risk-mapping.md'], ['SUAS 2026 el kitabı: İHA gereksinimleri', 'https://robonation.gitbook.io/suas-resources/section-5-rules-and-requirements/5.3-uas-requirements.md']],
   },
