@@ -11,7 +11,7 @@ const GS: G[] = ['siradan', 'cift', 'rtk'];
 const PS: P[] = ['canli', 'toplu', 'sfm_jetson', 'sfm_yer'];
 const GCOL: Record<G, string> = { rtk: 'var(--s1)', cift: 'var(--s2)', siradan: 'var(--s3)' };
 const GSHAPE: Record<G, string> = { rtk: 'circle', cift: 'square', siradan: 'diamond' };
-const EM_NAME: Record<EvalMethod, string> = { gps: 'Canlı GPS mozaiği', toplu: '2B toplu hizalama', sfm_duz: 'Fotogrametri, düz zemine', sfm_dsm: 'Fotogrametri, yüzey modeline' };
+const EM_NAME: Record<EvalMethod, string> = { gps: 'Canlı GPS mozaiği', toplu: 'İki boyutlu toplu hizalama', sfm_duz: 'Fotogrametri, düz zemine', sfm_dsm: 'Fotogrametri, yüzey modeline' };
 const USD = 42;
 const KEY = 'uml.study.v1';
 
@@ -127,14 +127,14 @@ export async function renderStudy(root: HTMLElement) {
   host.innerHTML = `
   <section class="card step" id="k-ger">
     <h2>Gereksinimler: SUAS ne puanlıyor, ne kısıtlıyor?</h2>
-    <div class="tablewrap"><table class="metrics req"><thead><tr><th>#</th><th>Gereksinim</th><th>Kural</th><th>Nasıl ölçüyoruz</th></tr></thead><tbody>
-      <tr><td>G1</td><td><b>Dikişsiz harita</b>: yollar kırık, nesneler çift görünmemeli</td><td>3.5.2 (0–150 puan, hakem gözüyle)</td><td>${term('dikis', 'Dikiş hatası')}: aynı yer iki fotoğrafta haritada kaç cm ayrı düşüyor</td></tr>
-      <tr><td>G2</td><td><b>Doğru izdüşüm</b>: harita çarpık olmamalı</td><td>3.5.2</td><td>Çarpıklık: haritanın ortak kayması çıkarıldıktan sonra kalan yer hatası</td></tr>
-      <tr><td>G3</td><td><b>Kapsama</b>: alanın tamamı, boşluk yok</td><td>3.5.2</td><td>Tarama planı (<a href="#/parcalar">Parçalar</a> sayfasındaki hesap); seçeneklerden bağımsız</td></tr>
-      <tr><td>G4</td><td><b>45 dakika</b>: kurulum + uçuş + haritanın USB ile teslimi. Süre başlamadan uçak ve yer istasyonu açılamaz.</td><td>3.1.1, 3.5.2</td><td>Tarama bittikten sonra haritanın hazır olmasına kadar geçen süre + sahada kurulum</td></tr>
-      <tr><td>G5</td><td><b>Az operatör</b> (en çok 4); pilot ve yer istasyonu operatörü uçuşta başka iş yapamaz, operatör olmayanlar yardım edemez</td><td>3.3 (200 puan)</td><td>Saha yükü: kurulacak ekipman ve eli meşgul eden işler</td></tr>
-      <tr><td>G6</td><td><b>Telsizler FCC kurallarına uygun</b>; frekans yönetimi yok, herkes aynı bantları kullanıyor</td><td>5.x RF</td><td>Saha yükü (RTK düzeltme telsizi)</td></tr>
-      <tr><td>—</td><td>Mutlak konum doğruluğu (haritanın dünyada birkaç metre kayması)</td><td>puanlanmıyor</td><td>Ölçüyoruz ama karara katmıyoruz</td></tr>
+    <div class="tablewrap"><table class="metrics req"><thead><tr><th>Gereksinim</th><th>Kural</th><th>Nasıl ölçüyoruz</th></tr></thead><tbody>
+      <tr><td><b>Dikişsiz harita</b>: yollar kırık, nesneler çift görünmemeli</td><td>3.5.2 (0–150 puan, hakem gözüyle)</td><td>${term('dikis', 'Dikiş hatası')}: aynı yer iki fotoğrafta haritada kaç cm ayrı düşüyor</td></tr>
+      <tr><td><b>Doğru izdüşüm</b>: harita çarpık olmamalı</td><td>3.5.2</td><td>Çarpıklık: haritanın ortak kayması çıkarıldıktan sonra kalan yer hatası</td></tr>
+      <tr><td><b>Kapsama</b>: alanın tamamı, boşluk yok</td><td>3.5.2</td><td>Tarama planı (<a href="#/parcalar">Parçalar</a> sayfasındaki hesap); seçeneklerden bağımsız</td></tr>
+      <tr><td><b>45 dakika</b>: kurulum + uçuş + haritanın USB ile teslimi. Süre başlamadan uçak ve yer istasyonu açılamaz.</td><td>3.1.1, 3.5.2</td><td>Tarama bittikten sonra haritanın hazır olmasına kadar geçen süre + sahada kurulum</td></tr>
+      <tr><td><b>Az operatör</b> (en çok 4); pilot ve yer istasyonu operatörü uçuşta başka iş yapamaz, operatör olmayanlar yardım edemez</td><td>3.3 (200 puan)</td><td>Saha yükü: kurulacak ekipman ve eli meşgul eden işler</td></tr>
+      <tr><td><b>Telsizler FCC kurallarına uygun</b>; frekans yönetimi yok, herkes aynı bantları kullanıyor</td><td>Telsiz kuralları (bölüm 5)</td><td>Saha yükü (RTK düzeltme telsizi)</td></tr>
+      <tr><td>Mutlak konum doğruluğu (haritanın dünyada birkaç metre kayması)</td><td>puanlanmıyor</td><td>Ölçüyoruz ama karara katmıyoruz</td></tr>
     </tbody></table></div>
   </section>
 
@@ -160,7 +160,7 @@ export async function renderStudy(root: HTMLElement) {
     <div id="seamChart">${seamChart(ds)}</div>
     <div class="callout"><b>Ana bulgu.</b> Canlı GPS mozaiğinde dikiş hatası GPS'le birlikte büyüyor (RTK ${cm(mean(ds.map((d) => d.results.rtk.gps.seam)))}, sıradan ${cm(mean(ds.map((d) => d.results.siradan.gps.seam)))}). Fotogrametride (yüzey modeline) GPS türü dikişi değiştirmiyor: üç GPS ile de ${cm(mean(ds.map((d) => d.results.siradan.sfm_dsm.seam)))} civarı. Fotoğraflar birbirine kendi ortak noktalarıyla bağlanıyor; GPS yalnızca haritanın dünyadaki yerini belirliyor, o da puanlanmıyor.</div>
     <details class="more"><summary>Bütün sayılar (dikiş ve çarpıklık, uçuş × GPS × yöntem)</summary>${evidenceTable(ds)}
-      <p class="small muted">2B toplu hizalama dikişi kapatır ama haritayı çarpıtır: GPS kötüleştikçe çarpıklık büyür (G2). Fotogrametri, düz zemine izdüşüm: kötümser sınır; yüzey modeline: iyimser sınır. OpenDroneMap gibi araçların ortofotoları bu ikisinin arasında, yüzey modeline yakın.</p></details>
+      <p class="small muted">İki boyutlu toplu hizalama dikişi kapatır ama haritayı çarpıtır: GPS kötüleştikçe çarpıklık büyür (izdüşüm doğruluğu bozulur). Fotogrametri, düz zemine izdüşüm: kötümser sınır; yüzey modeline: iyimser sınır. OpenDroneMap gibi araçların ortofotoları bu ikisinin arasında, yüzey modeline yakın.</p></details>
   </section>
 
   <section class="card step" id="k-rtk">
@@ -276,7 +276,7 @@ function rtkSection(ds: Dataset[]) {
 
     <h3>RTK'nin diğer türleri</h3>
     <div class="tablewrap"><table class="metrics rtkcmp"><thead><tr><th>Tür</th><th>Sahada baz?</th><th>SUAS'ta durum</th></tr></thead><tbody>
-      <tr><td><b>NTRIP</b> (internetten bölgesel referans ağı)</td><td>Yok</td><td>Sahada mobil internet ve o eyaletin ağına üyelik gerekir; kapsama doğrulanmalı. Güvenlik işlevleri internete bağlı olamaz (5.x) ama harita güvenlik işlevi değil.</td></tr>
+      <tr><td><b>NTRIP</b> (internetten bölgesel referans ağı)</td><td>Yok</td><td>Sahada mobil internet ve o eyaletin ağına üyelik gerekir; kapsama doğrulanmalı. Güvenlik işlevleri internete bağlı olamaz (bölüm 5) ama harita güvenlik işlevi değil.</td></tr>
       <tr><td><b>PPK</b> (ham veri kaydı, uçuştan sonra düzeltme)</td><td>Kendi bazımız veya yakın sabit istasyon (CORS) verisi</td><td>Telsiz yok, ama düzeltme verisi görev süresi içinde gerekir; CORS dosyaları genellikle saatlik yayınlanır. 45 dakikaya sığmayabilir.</td></tr>
       <tr><td><b>Çift frekans, düzeltmesiz</b></td><td>Yok</td><td>RTK donanımı ama baz yok: ~1 m. Kurulum yükü sıfır.</td></tr>
     </tbody></table></div>

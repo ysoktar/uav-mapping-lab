@@ -28,7 +28,7 @@ export const GPS_OPTS: Record<G, { name: string; short: string; part: string; si
 export const PROC_OPTS: Record<P, { name: string; short: string; where: string; method: EvalMethod; pess?: EvalMethod; risk: number; minutes: string; why: string }> = {
   canli: { name: 'Canlı GPS mozaiği: fotoğraflar GPS + IMU ile düz zemine yerleştirilir', short: 'Canlı GPS mozaiği', where: 'Jetson, uçarken', method: 'gps', risk: 9,
     minutes: 'İnişte hazır', why: 'Eşleştirmeye bağlı değil; asla "başarısız" olmaz ama dikişler GPS hatası kadar kırık.' },
-  toplu: { name: '2B toplu hizalama: komşu fotoğrafların ortak noktalarıyla düzeltilmiş mozaik', short: '2B toplu hizalama', where: 'Jetson, tarama biter bitmez', method: 'toplu', risk: 8,
+  toplu: { name: 'İki boyutlu toplu hizalama: komşu fotoğrafların ortak noktalarıyla düzeltilmiş mozaik', short: 'İki boyutlu toplu hizalama', where: 'Jetson, tarama biter bitmez', method: 'toplu', risk: 8,
     minutes: '~1 dk (tahmin)', why: 'Dikişleri kapatır ama harita çarpılabilir (izdüşüm). Eşleşme bulunamazsa GPS mozaiğine geri düşer.' },
   sfm_jetson: { name: 'Fotogrametri (SfM + yüzey modeli + ortofoto, ör. OpenDroneMap) uçaktaki Jetson\'da', short: 'Fotogrametri, Jetson', where: 'Jetson, uçuşun geri kalanında', method: 'sfm_dsm', pess: 'sfm_duz', risk: 5,
     minutes: 'süre aşağıda tahmin', why: 'En iyi harita. Uçak başka görevleri yaparken işler; dokusuz zeminde (çimen, tarla) kurulamayabilir.' },
@@ -42,7 +42,7 @@ export const CRITERIA: Criterion[] = [
   { id: 'shape', name: 'İzdüşüm doğruluğu', rule: '3.5.2 projection accuracy', unit: 'm', weight: 20, measured: true, help: 'Harita çarpık mı: ortak kayma çıkarıldıktan sonra kalan yer hatası. Logaritmik puan: 5 cm → 10, 10 m → 0.' },
   { id: 'time', name: 'Süreye sığma', rule: '3.1.1 45 dakika', unit: 'dk', weight: 20, measured: false, help: 'Tarama bittikten sonra haritanın hazır olmasına kadar geçen süre + baz istasyonu kurulumu. 0 dk → 10, 25 dk → 0. Tahmin.' },
   { id: 'risk', name: 'Sağlamlık', rule: 'harita hiç çıkmazsa 0 puan', unit: '/10', weight: 15, measured: false, help: 'Haritanın hiç çıkmama riski (eşleştirme başarısızlığı, bağlantı kopması, fazla parça). Mühendislik yargısı; gerekçeler tabloda.' },
-  { id: 'logistics', name: 'Saha ve lojistik yükü', rule: '3.3 operatör, 5.x FCC', unit: '/10', weight: 10, measured: false, help: 'Sahada kurulacak ekipman, operatörün eli, ABD\'ye taşıma, telsiz izni. Yargı.' },
+  { id: 'logistics', name: 'Saha ve lojistik yükü', rule: '3.3 operatör, telsiz kuralları', unit: '/10', weight: 10, measured: false, help: 'Sahada kurulacak ekipman, operatörün eli, ABD\'ye taşıma, telsiz izni. Yargı.' },
   { id: 'cost', name: 'Maliyet', rule: '—', unit: 'TL', weight: 5, measured: false, help: 'GPS parçasının fiyatı (bilgisayar herkes için aynı: Orin NX 16 GB). En ucuz → 10.' },
 ];
 

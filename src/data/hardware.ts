@@ -12,7 +12,7 @@ export const SLOTS: { id: Slot; name: string; optional: boolean }[] = [
   { id: 'gnss', name: 'GPS (GNSS)', optional: false },
   { id: 'bilgisayar', name: 'İşlem bilgisayarı', optional: false },
   { id: 'fc', name: 'Uçuş kontrolcüsü', optional: false },
-  { id: 'lidar', name: '3B LiDAR', optional: true },
+  { id: 'lidar', name: 'Üç boyutlu LiDAR', optional: true },
   { id: 'mesafe', name: 'İrtifa / mesafe sensörü', optional: true },
   { id: 'depolama', name: 'Depolama', optional: false },
 ];
@@ -96,7 +96,7 @@ export const PARTS: Part[] = [
   // ---- GNSS ----
   { id: 'm10', slot: 'gnss', name: 'u-blox M10 tabanlı GNSS + pusula', specs: 'Standart GNSS, tipik yatay hata birkaç metre', weightG: 30, powerW: 0.3,
     prices: [T([25, 60])], sim: { gnssSigma: 2.5 }, grade: 'siradan' },
-  { id: 'f9p_solo', slot: 'gnss', name: 'Çift frekanslı GNSS, düzeltmesiz (ör. ZED-F9P / UM980 tek başına)', specs: 'L1+L5/L2 alıcı, baz istasyonu yok; tipik yatay hata ~1 m. Sahada kurulum gerektirmez', weightG: 50, powerW: 0.7,
+  { id: 'f9p_solo', slot: 'gnss', name: 'Çift frekanslı GNSS, düzeltmesiz (ör. ZED-F9P / UM980 tek başına)', specs: 'İki frekans bandını birden alan alıcı, baz istasyonu yok; tipik yatay hata ~1 m. Sahada kurulum gerektirmez', weightG: 50, powerW: 0.7,
     prices: [T([150, 300], 'Yalnızca rover')], sim: { gnssSigma: 1.0 }, grade: 'cift' },
   { id: 'f9p', slot: 'gnss', name: 'u-blox ZED-F9P RTK (rover + baz)', specs: 'RTK fix ile santimetre düzeyi konum (açık gökyüzü, düzeltme bağlantısı gerekli)', weightG: 60, powerW: 0.7,
     prices: [T([400, 700], 'Rover + baz istasyonu çifti')], sim: { gnssSigma: 0.05 }, grade: 'rtk', needs: ['Baz istasyonu veya NTRIP', 'Telemetri bağlantısı'] },
@@ -136,7 +136,7 @@ export const PARTS: Part[] = [
   { id: 'sf11c', slot: 'mesafe', name: 'LightWare SF11/C', specs: '~120 m menzil, irtifa tutma', weightG: 35, powerW: 1, prices: [T([250, 350])] },
 
   // ---- depolama ----
-  { id: 'microsd', slot: 'depolama', name: 'Yüksek hızlı microSD (128 GB, V30/A2)', specs: 'Kayıt hızı fotoğraf modunda yeterli; video/yoğun kayıtta darboğaz olabilir', weightG: 1, powerW: 0.2, prices: [T([15, 30])] },
+  { id: 'microsd', slot: 'depolama', name: 'Yüksek hızlı microSD (128 GB, sürekli 30 MB/s yazabilen)', specs: 'Kayıt hızı fotoğraf modunda yeterli; video/yoğun kayıtta darboğaz olabilir', weightG: 1, powerW: 0.2, prices: [T([15, 30])] },
   { id: 'nvme', slot: 'depolama', name: 'NVMe SSD 256–512 GB', specs: 'Yüksek yazma hızı; Jetson / Pi 5 HAT ile', weightG: 8, powerW: 2.5, prices: [T([30, 70])], needs: ['M.2 yuvası veya HAT'] },
 ];
 
@@ -149,7 +149,7 @@ export const PACKAGES: Package[] = [
     parts: { kamera: 'rpi_hq', gimbal: 'g2', imu: 'fc_imu', gnss: 'f9p', bilgisayar: 'pi5', fc: 'px6c', lidar: 'lidar_yok', mesafe: 'tf_luna', depolama: 'nvme' } },
   { id: 'C', name: 'C · Gerçek zamanlı görsel haritalama', desc: 'Global shutter + kameraya bağlı IMU + Jetson Orin NX 16 GB.',
     parts: { kamera: 'rpi_gs', gimbal: 'sabit', imu: 'bmi088', gnss: 'm10', bilgisayar: 'orin_nx16', fc: 'px6c', lidar: 'lidar_yok', mesafe: 'tf_luna', depolama: 'nvme' } },
-  { id: 'D', name: 'D · Çok sensörlü', desc: '3B LiDAR + RGB + IMU + RTK + Jetson.',
+  { id: 'D', name: 'D · Çok sensörlü', desc: 'Üç boyutlu LiDAR + RGB + IMU + RTK + Jetson.',
     parts: { kamera: 'rpi_hq', gimbal: 'sabit', imu: 'adis16470', gnss: 'f9p', bilgisayar: 'orin_nx16', fc: 'px6x', lidar: 'mid360', mesafe: 'sf11c', depolama: 'nvme' } },
   { id: 'E', name: 'E · Yarışma (RTK\'sız)', desc: 'Sahada baz istasyonu kurmadan: çift frekanslı GPS + 12 MP kamera gimbalde + Jetson Orin Nano. Harita uçuştan sonra toplu hizalamayla.',
     parts: { kamera: 'rpi_hq', gimbal: 'g2', imu: 'fc_imu', gnss: 'f9p_solo', bilgisayar: 'orin_nano_s', fc: 'px6c', lidar: 'lidar_yok', mesafe: 'tf_luna', depolama: 'nvme' } },

@@ -48,7 +48,7 @@ Site tarayıcıda JavaScript ile çizilir; içeriği makine okunur olarak aşağ
 ## Ana bulgular
 - Fotogrametride (SfM + yüzey modeli ortofoto) dikiş hatası GPS türünden bağımsız, birkaç cm. GPS yalnızca puanlanmayan mutlak kaymayı etkiler.
 - Canlı GPS mozaiğinde dikiş hatası GPS hatasıyla büyür (RTK <1 m, sıradan GPS birkaç m).
-- 2B toplu hizalama dikişi kapatır ama haritayı çarpıtır.
+- İki boyutlu toplu hizalama dikişi kapatır ama haritayı çarpıtır.
 - RTK yok: baz istasyonu 45 dakikanın içinde kurulmak zorunda; gereksiz karmaşıklık ve ek hata yüzeyi.
 
 ## Karar sayfası akışı
