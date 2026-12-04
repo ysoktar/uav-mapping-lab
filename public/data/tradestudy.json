@@ -365,6 +365,184 @@
      }
     }
    }
+  },
+  {
+   "id": "wietrznia",
+   "title": "Wietrznia ta\u015f oca\u011f\u0131",
+   "terrain": "Engebeli ta\u015f oca\u011f\u0131, kayal\u0131k, a\u011fa\u00e7",
+   "platform": "\u00c7ok rotorlu (DJI Phantom 3)",
+   "gps": "S\u0131radan",
+   "source": "https://github.com/merkato/odm_wietrznia",
+   "license": "MIT",
+   "gcp": false,
+   "images": 225,
+   "registered": 225,
+   "pairs": 988,
+   "points": 24211,
+   "aglM": 97.3,
+   "reliefM": 34.8,
+   "gsdCm960": 13.42,
+   "refFitM": 3.468,
+   "sfm": {
+    "extract_s": 144.19721961021423,
+    "match_s": 731.6586875915527,
+    "map_s": 334.1598930358887,
+    "models": 1,
+    "registered": 225,
+    "images": 225,
+    "points": 126395,
+    "reproj": 0.7634121755051699
+   },
+   "imu": {
+    "yawDeg": 1.0,
+    "tiltDeg": 0.3
+   },
+   "results": {
+    "rtk": {
+     "gps": {
+      "seam": 3.154,
+      "seamSd": 0.0293,
+      "seamP90": 5.792,
+      "shift": 1.0607,
+      "shape": 0.9005,
+      "warp": 0.8973,
+      "seamPx": 23.5
+     },
+     "gps_dem": {
+      "seam": 1.143,
+      "seamSd": 0.0769,
+      "seamP90": 1.8363,
+      "shift": 0.653,
+      "shape": 0.4878,
+      "warp": 0.4763,
+      "seamPx": 8.52
+     },
+     "toplu": {
+      "seam": 1.6738,
+      "seamSd": 0.0087,
+      "seamP90": 3.3962,
+      "shift": 2.1319,
+      "shape": 2.0511,
+      "warp": 1.9116,
+      "secondsPython": 20.018,
+      "seamPx": 12.47
+     },
+     "sfm_duz": {
+      "seam": 2.9244,
+      "seamSd": 0.0022,
+      "seamP90": 5.735,
+      "shift": 0.7448,
+      "shape": 0.7481,
+      "warp": 0.7489,
+      "seamPx": 21.79
+     },
+     "sfm_dsm": {
+      "seam": 0.0961,
+      "seamSd": 0.0,
+      "seamP90": 0.141,
+      "shift": 0.0152,
+      "shape": 0.0061,
+      "warp": 0.0018,
+      "seamPx": 0.72
+     }
+    },
+    "cift": {
+     "gps": {
+      "seam": 3.4842,
+      "seamSd": 0.0403,
+      "seamP90": 6.1421,
+      "shift": 1.6086,
+      "shape": 1.4452,
+      "warp": 1.4283,
+      "seamPx": 25.96
+     },
+     "gps_dem": {
+      "seam": 1.8814,
+      "seamSd": 0.0942,
+      "seamP90": 3.0924,
+      "shift": 1.4336,
+      "shape": 1.2882,
+      "warp": 1.2628,
+      "seamPx": 14.02
+     },
+     "toplu": {
+      "seam": 1.5536,
+      "seamSd": 0.0153,
+      "seamP90": 3.0828,
+      "shift": 5.6627,
+      "shape": 5.6337,
+      "warp": 4.31,
+      "secondsPython": 20.5781,
+      "seamPx": 11.58
+     },
+     "sfm_duz": {
+      "seam": 2.9415,
+      "seamSd": 0.1093,
+      "seamP90": 5.8384,
+      "shift": 1.0833,
+      "shape": 0.8032,
+      "warp": 0.7512,
+      "seamPx": 21.92
+     },
+     "sfm_dsm": {
+      "seam": 0.096,
+      "seamSd": 0.0001,
+      "seamP90": 0.1409,
+      "shift": 0.7546,
+      "shape": 0.2949,
+      "warp": 0.08,
+      "seamPx": 0.72
+     }
+    },
+    "siradan": {
+     "gps": {
+      "seam": 4.8135,
+      "seamSd": 0.1195,
+      "seamP90": 8.0616,
+      "shift": 3.345,
+      "shape": 3.0241,
+      "warp": 2.9776,
+      "seamPx": 35.87
+     },
+     "gps_dem": {
+      "seam": 3.8601,
+      "seamSd": 0.1896,
+      "seamP90": 6.41,
+      "shift": 3.3082,
+      "shape": 3.0001,
+      "warp": 2.9387,
+      "seamPx": 28.76
+     },
+     "toplu": {
+      "seam": 1.3565,
+      "seamSd": 0.02,
+      "seamP90": 2.6222,
+      "shift": 17.4069,
+      "shape": 17.3254,
+      "warp": 6.9665,
+      "secondsPython": 20.2078,
+      "seamPx": 10.11
+     },
+     "sfm_duz": {
+      "seam": 3.0188,
+      "seamSd": 0.2829,
+      "seamP90": 6.1119,
+      "shift": 2.0481,
+      "shape": 1.0237,
+      "warp": 0.7684,
+      "seamPx": 22.49
+     },
+     "sfm_dsm": {
+      "seam": 0.0959,
+      "seamSd": 0.0003,
+      "seamP90": 0.1407,
+      "shift": 1.8996,
+      "shape": 0.7324,
+      "warp": 0.1995,
+      "seamPx": 0.71
+     }
+    }
+   }
   }
  ]
 }

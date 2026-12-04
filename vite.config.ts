@@ -14,7 +14,7 @@ function aiExport(): Plugin {
         site: 'UAV Mapping Lab',
         purpose: 'SUAS 2027 alan haritası (Area Reconnaissance) için İHA donanımı ve haritalama yöntemi seçimi. TEKNOFEST kapsam dışı (haritalama görevi yok).',
         language: 'tr',
-        fixedDecisions: { onboardComputer: 'orin_nx16', budgetTl: 400000, photogrammetry: 'yazılım (OpenDroneMap, ücretsiz), aynı kamera; özel fotogrametri sensörü yok', rtk: 'yok: 45 dakikanın içinde baz istasyonu kurmak gereksiz karmaşıklık ve ek hata yüzeyi; fotogrametriyle dikişe ölçülen katkısı yok' },
+        fixedDecisions: { onboardComputer: 'orin_nx16', budgetTl: 400000, photogrammetry: 'yazılım (OpenDroneMap, ücretsiz), aynı kamera; özel fotogrametri sensörü yok', rtkRecommendation: 'Öneri: RTK kullanılmasın (45 dakika içinde baz kurulumu, ek hata yüzeyi; fotogrametriyle dikişe ölçülen katkısı yok)' },
         tradeStudy: { data: 'data/tradestudy.json', gpsOptions: GPS_OPTS, processingOptions: PROC_OPTS, criteria: CRITERIA, how: 'Her (GPS, işleme) çifti için ölçütler 0–10 puana çevrilir, ağırlıklarla toplanır. Ölçülen sayılar data/tradestudy.json içindeki datasets[].results[gps][method] (seam, shape, shift metre). İşleme → yöntem: canli→gps, toplu→toplu, sfm_*→sfm_dsm (kötümser sınır sfm_duz).' },
         primaryMetric: { id: 'seamErr', unit: 'm', lowerIsBetter: true, meaning: 'Örtüşen iki fotoğrafta aynı yer noktasının haritada kaç metre ayrı düştüğü (SUAS hakeminin gördüğü dikiş kusuru).' },
         metrics: {
@@ -37,7 +37,7 @@ function aiExport(): Plugin {
       this.emitFile({ type: 'asset', fileName: 'ai/catalog.json', source: JSON.stringify(catalog, null, 1) });
       const llms = `# UAV Mapping Lab
 
-> SUAS 2027 alan haritası (Area Reconnaissance, görev puanının %30'u) için sistem kararı: hangi GPS, hangi işleme yöntemi. Birden çok gerçek drone uçuşunda (OpenDroneMap ve diğer açık veri setleri; ormanlık, taş ocağı, düz tarla, farklı irtifalar) ölçüldü. Uçak bilgisayarı sabit: Jetson Orin NX 16 GB. Dil: Türkçe.
+> SUAS 2027 alan haritası (Area Reconnaissance, görev puanının %30'u) için sistem karşılaştırması: hangi GPS, hangi işleme yöntemi. Birden çok gerçek drone uçuşunda (OpenDroneMap ve diğer açık veri setleri; ormanlık, taş ocağı, düz tarla, farklı irtifalar) ölçüldü. Uçak bilgisayarı sabit: Jetson Orin NX 16 GB. Dil: Türkçe.
 
 Site tarayıcıda JavaScript ile çizilir; içeriği makine okunur olarak aşağıdaki dosyalardan okuyun.
 
@@ -49,10 +49,10 @@ Site tarayıcıda JavaScript ile çizilir; içeriği makine okunur olarak aşağ
 - Fotogrametride (SfM + yüzey modeli ortofoto) dikiş hatası GPS türünden bağımsız, birkaç cm. GPS yalnızca puanlanmayan mutlak kaymayı etkiler.
 - Canlı GPS mozaiğinde dikiş hatası GPS hatasıyla büyür (RTK <1 m, sıradan GPS birkaç m).
 - İki boyutlu toplu hizalama dikişi kapatır ama haritayı çarpıtır.
-- RTK yok: baz istasyonu 45 dakikanın içinde kurulmak zorunda; gereksiz karmaşıklık ve ek hata yüzeyi.
+- Öneri: RTK kullanılmasın; baz istasyonu 45 dakikanın içinde kurulmak zorunda, ek karmaşıklık ve hata yüzeyi.
 
-## Karar sayfası akışı
-1. Gereksinimler (kurallardan) 2. Seçenekler: GPS (${Object.values(GPS_OPTS).map((g) => g.short).join(', ')}) × işleme (${Object.values(PROC_OPTS).map((p) => p.short).join(', ')}) 3. Kanıt (veri setleri) 4. RTK ve baz istasyonu 5. Ağırlıklı karar matrisi (${CRITERIA.map((c) => `${c.name} ${c.weight}`).join(', ')}) ve duyarlılık 6. Sonuç.
+## Karşılaştırma sayfası akışı
+1. Gereksinimler (kurallardan) 2. Seçenekler: GPS (${Object.values(GPS_OPTS).map((g) => g.short).join(', ')}) × işleme (${Object.values(PROC_OPTS).map((p) => p.short).join(', ')}) 3. Kanıt (veri setleri) 4. RTK ve baz istasyonu 5. Ağırlıklı karar matrisi (${CRITERIA.map((c) => `${c.name} ${c.weight}`).join(', ')}) ve duyarlılık 6. Sonuçların özeti.
 
 ## Dosyalar
 - [data/tradestudy.json](data/tradestudy.json): veri seti başına ölçümler (dikiş, çarpıklık, kayma; GPS × yöntem).
@@ -60,7 +60,7 @@ Site tarayıcıda JavaScript ile çizilir; içeriği makine okunur olarak aşağ
 - [ai/results.md](ai/results.md), [bench/results.json](bench/results.json): tarayıcıdaki canlı yöntem kıyaslaması (tek uçuş, ORB/AKAZE/SuperPoint vb.).
 
 ## Sayfalar
-- [Karar](#/): mühendislik karşılaştırması ve karar matrisi.
+- [Karşılaştırma](#/): mühendislik karşılaştırması ve sonuçlar.
 - [Parçalar](#/parcalar): kamera ve uçuş hesabı, parça listesi, fiyatlar.
 - [Ölçümler](#/olcumler): canlı yöntem kıyaslaması, haritalar.
 - [Nasıl çalışır](#/nasil): her yöntemin çizimli, gerçek fotoğraflı anlatımı.

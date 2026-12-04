@@ -7,9 +7,9 @@ Site: https://ysoktar.github.io/uav-mapping-lab/
 
 | Sayfa | Ne var |
 |---|---|
-| Karar | Ana sayfa. Mühendislik karşılaştırması: 1) SUAS kurallarından gereksinimler, 2) seçenekler (GPS × işleme = 12 sistem), 3) birden çok gerçek uçuşta ölçülen kanıt, 4) RTK ve baz istasyonu (karar: RTK yok), 5) ağırlıkları ayarlanabilen karar matrisi ve duyarlılık, 6) sonuç |
+| Karşılaştırma | Ana sayfa. Mühendislik karşılaştırması: 1) SUAS kurallarından gereksinimler, 2) seçenekler (GPS × işleme = 15 sistem), 3) birden çok gerçek uçuşta ölçülen kanıt, 4) RTK ve baz istasyonu (öneri: RTK kullanılmasın), 5) ağırlıktan bağımsız sonuçlar, ayarlanabilir ağırlıklar ve duyarlılık, 6) sonuçların özeti |
 | Parçalar | Kamera ve uçuş hesabı (yerde piksel, tarama süresi, bulanıklık), parça listesi, fiyatlar, hazır paketler |
-| Ölçümler | Karar sayfasındaki sayıların kaynağı: bütün GPS × yöntem kombinasyonları, haritalar, kontrol noktası hataları, GPS'siz yöntemler, simülasyon |
+| Ölçümler | Parçalar sayfasındaki canlı yöntem sayılarının kaynağı: bütün GPS × yöntem kombinasyonları, haritalar, kontrol noktası hataları, GPS'siz yöntemler, simülasyon |
 | Deney | Canlı haritalama görünümü (uçak, iz, o ana kadar haritalanan kısım) ile; gerçek uçuş verisi veya simülasyonla, kendi ayarlarınızla tarayıcıda çalıştırma (OpenCV.js) veya kendi videonuzla deneme |
 | Nasıl çalışır | Her yaklaşımın (canlı GPS mozaiği, yükseklik modeli, eşleştirme, toplu hizalama, fotogrametri, RTK) çizimli ve gerçek fotoğraflı anlatımı |
 | Notlar | SUAS 2027 kuralları ve kaynaklar, sözlük, ölçütler, sınırlar, açık sorular |
@@ -60,7 +60,7 @@ SuperPoint ağırlıkları yalnızca ticari olmayan kullanıma açıktır; DISK 
 
 Simülasyondaki arazi düzdür; gerçek veride haritalar düz zemin varsayar; toplu hizalama 2B'dir (3B arazi ve kamera kalibrasyonu çözen tam fotogrametri değil); tarayıcı süreleri Jetson sürelerini göstermez, satıcı dışı fiyatlar tahmindir (`src/data/hardware.ts`).
 
-## Çok uçuşlu değerlendirme (Karar sayfasının verisi)
+## Çok uçuşlu değerlendirme (Karşılaştırma sayfasının verisi)
 
 `scripts/eval` altındaki Python betikleri (pycolmap, OpenCV) açık drone veri setlerini değerlendirir:
 

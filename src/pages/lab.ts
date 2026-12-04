@@ -56,7 +56,7 @@ export function renderLab(root: HTMLElement) {
   root.innerHTML = `
   <section class="intro">
     <h1>Deney</h1>
-    <p>Bir koşul seçin, isterseniz ayarları değiştirin, çalıştırın. Hesaplama tarayıcıda yapılır (OpenCV, WebAssembly) ve sonuç bu tarayıcıda saklanır.</p>
+    <p>Bir koşul seçin, isterseniz ayarları değiştirin, çalıştırın.</p>
   </section>
   <section class="card">
     <h2>1. Veri</h2>

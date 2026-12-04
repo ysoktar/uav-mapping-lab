@@ -36,7 +36,7 @@ export async function renderFindings(root: HTMLElement) {
   root.innerHTML = `
   <section class="intro">
     <h1>Ölçümler</h1>
-    <p>Uçakta canlı çalışan mozaik yöntemlerinin ayrıntılı kıyaslaması (Parçalar sayfasındaki sayılar buradan; Karar sayfası ise birden çok uçuşu Python ile değerlendiriyor). Gerçek bir drone uçuşunun dik açıyla çekilmiş 166 fotoğrafını 3 GPS türü × 6 yöntemle haritaya çevirdik; her haritada fotoğrafların birleştiği yerlerde aynı noktanın kaç metre ayrı düştüğünü (<b>dikiş hatası</b>, SUAS hakeminin gördüğü), haritanın dünyada ne kadar kaydığını ve şeklinin ne kadar doğru olduğunu ölçtük.
+    <p>Uçakta canlı çalışan mozaik yöntemlerinin ayrıntılı kıyaslaması. Gerçek bir drone uçuşunun dik açıyla çekilmiş 166 fotoğrafını 3 GPS türü × 6 yöntemle haritaya çevirdik; her haritada fotoğrafların birleştiği yerlerde aynı noktanın kaç metre ayrı düştüğünü (<b>dikiş hatası</b>, SUAS hakeminin gördüğü), haritanın dünyada ne kadar kaydığını ve şeklinin ne kadar doğru olduğunu ölçtük.
     Gerçek verisi olmayan durumlar (kamera gövdeye sabit, titreşim, kum zemin) en altta simülasyonla. Altı çizili terimlerin üzerine gelin veya dokunun, açıklaması çıkar.</p>
   </section>
   <div id="body"><p class="muted">Yükleniyor…</p></div>`;

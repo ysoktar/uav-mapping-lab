@@ -8,7 +8,7 @@ import { renderNotes } from './pages/notes';
 import { hideTip, showTip } from './ui/charts';
 
 const ROUTES: Record<string, { title: string; render: (el: HTMLElement) => void | Promise<void> }> = {
-  '': { title: 'Karar', render: renderStudy },
+  '': { title: 'Karşılaştırma', render: renderStudy },
   parcalar: { title: 'Parçalar', render: renderDecide },
   olcumler: { title: 'Ölçümler', render: renderFindings },
   deney: { title: 'Deney', render: renderLab },
