@@ -49,7 +49,17 @@
       "seamP90": 1.5176,
       "shift": 1.0864,
       "shape": 1.0466,
+      "warp": 1.0446,
       "seamPx": 12.41
+     },
+     "gps_dem": {
+      "seam": 0.5343,
+      "seamSd": 0.0315,
+      "seamP90": 0.8827,
+      "shift": 0.411,
+      "shape": 0.3465,
+      "warp": 0.3451,
+      "seamPx": 8.11
      },
      "toplu": {
       "seam": 0.2317,
@@ -57,7 +67,8 @@
       "seamP90": 0.337,
       "shift": 1.5112,
       "shape": 1.4552,
-      "secondsPython": 18.1471,
+      "warp": 1.2282,
+      "secondsPython": 18.9753,
       "seamPx": 3.52
      },
      "sfm_duz": {
@@ -66,6 +77,7 @@
       "seamP90": 1.0577,
       "shift": 0.96,
       "shape": 0.9821,
+      "warp": 0.98,
       "seamPx": 6.93
      },
      "sfm_dsm": {
@@ -74,6 +86,7 @@
       "seamP90": 0.0425,
       "shift": 0.023,
       "shape": 0.0054,
+      "warp": 0.0033,
       "seamPx": 0.39
      }
     },
@@ -84,7 +97,17 @@
       "seamP90": 3.0112,
       "shift": 1.7669,
       "shape": 1.6038,
+      "warp": 1.5842,
       "seamPx": 26.88
+     },
+     "gps_dem": {
+      "seam": 1.6319,
+      "seamSd": 0.1005,
+      "seamP90": 2.7925,
+      "shift": 1.4287,
+      "shape": 1.2123,
+      "warp": 1.1929,
+      "seamPx": 24.78
      },
      "toplu": {
       "seam": 0.1983,
@@ -92,7 +115,8 @@
       "seamP90": 0.2956,
       "shift": 5.4758,
       "shape": 5.4194,
-      "secondsPython": 15.8558,
+      "warp": 1.4457,
+      "secondsPython": 18.1978,
       "seamPx": 3.01
      },
      "sfm_duz": {
@@ -101,6 +125,7 @@
       "seamP90": 0.9801,
       "shift": 1.6607,
       "shape": 1.038,
+      "warp": 0.9917,
       "seamPx": 6.71
      },
      "sfm_dsm": {
@@ -109,6 +134,7 @@
       "seamP90": 0.0425,
       "shift": 1.1546,
       "shape": 0.2747,
+      "warp": 0.1706,
       "seamPx": 0.39
      }
     },
@@ -119,7 +145,17 @@
       "seamP90": 6.6808,
       "shift": 3.5026,
       "shape": 3.0137,
+      "warp": 2.9582,
       "seamPx": 59.1
+     },
+     "gps_dem": {
+      "seam": 3.8235,
+      "seamSd": 0.2642,
+      "seamP90": 6.6242,
+      "shift": 3.3856,
+      "shape": 2.8454,
+      "warp": 2.8056,
+      "seamPx": 58.06
      },
      "toplu": {
       "seam": 0.176,
@@ -127,7 +163,8 @@
       "seamP90": 0.2651,
       "shift": 9.0272,
       "shape": 8.8537,
-      "secondsPython": 17.5602,
+      "warp": 1.4666,
+      "secondsPython": 19.1309,
       "seamPx": 2.67
      },
      "sfm_duz": {
@@ -136,6 +173,7 @@
       "seamP90": 0.9669,
       "shift": 3.2777,
       "shape": 1.2281,
+      "warp": 1.0324,
       "seamPx": 7.14
      },
      "sfm_dsm": {
@@ -144,7 +182,186 @@
       "seamP90": 0.0423,
       "shift": 2.8955,
       "shape": 0.6843,
+      "warp": 0.434,
       "seamPx": 0.39
+     }
+    }
+   }
+  },
+  {
+   "id": "waterbury",
+   "title": "Waterbury",
+   "terrain": "Kasaba kenar\u0131, yol, bina, a\u011fa\u00e7",
+   "platform": "Sabit kanat (senseFly eBee, Sony WX220)",
+   "gps": "RTK",
+   "source": "https://github.com/OpenDroneMap/odm_data_waterbury",
+   "license": "ODMData",
+   "gcp": false,
+   "images": 248,
+   "registered": 236,
+   "pairs": 495,
+   "points": 10221,
+   "aglM": 161.8,
+   "reliefM": 37.4,
+   "gsdCm960": 22.52,
+   "refFitM": 5.935,
+   "sfm": {
+    "extract_s": 98.98088097572327,
+    "match_s": 625.1569290161133,
+    "map_s": 55.022358655929565,
+    "models": 1,
+    "registered": 236,
+    "images": 248,
+    "points": 31330,
+    "reproj": 0.5525596762114774
+   },
+   "imu": {
+    "yawDeg": 1.0,
+    "tiltDeg": 0.3
+   },
+   "results": {
+    "rtk": {
+     "gps": {
+      "seam": 3.8672,
+      "seamSd": 0.085,
+      "seamP90": 7.2078,
+      "shift": 1.972,
+      "shape": 1.7617,
+      "warp": 1.7673,
+      "seamPx": 17.17
+     },
+     "gps_dem": {
+      "seam": 2.1357,
+      "seamSd": 0.0938,
+      "seamP90": 3.4333,
+      "shift": 1.2808,
+      "shape": 1.0357,
+      "warp": 1.0352,
+      "seamPx": 9.48
+     },
+     "toplu": {
+      "seam": 1.7426,
+      "seamSd": 0.0163,
+      "seamP90": 3.3936,
+      "shift": 6.1983,
+      "shape": 6.142,
+      "warp": 6.0751,
+      "secondsPython": 17.0728,
+      "seamPx": 7.74
+     },
+     "sfm_duz": {
+      "seam": 3.2132,
+      "seamSd": 0.0002,
+      "seamP90": 6.5468,
+      "shift": 1.0775,
+      "shape": 1.227,
+      "warp": 1.2562,
+      "seamPx": 14.27
+     },
+     "sfm_dsm": {
+      "seam": 0.0922,
+      "seamSd": 0.0,
+      "seamP90": 0.1467,
+      "shift": 0.0185,
+      "shape": 0.0046,
+      "warp": 0.0031,
+      "seamPx": 0.41
+     }
+    },
+    "cift": {
+     "gps": {
+      "seam": 4.3213,
+      "seamSd": 0.0344,
+      "seamP90": 7.6199,
+      "shift": 2.3984,
+      "shape": 2.2009,
+      "warp": 2.1942,
+      "seamPx": 19.19
+     },
+     "gps_dem": {
+      "seam": 2.8162,
+      "seamSd": 0.0588,
+      "seamP90": 4.5568,
+      "shift": 1.8659,
+      "shape": 1.6614,
+      "warp": 1.6484,
+      "seamPx": 12.5
+     },
+     "toplu": {
+      "seam": 1.6828,
+      "seamSd": 0.0178,
+      "seamP90": 3.1633,
+      "shift": 8.3325,
+      "shape": 8.3099,
+      "warp": 8.0097,
+      "secondsPython": 16.1227,
+      "seamPx": 7.47
+     },
+     "sfm_duz": {
+      "seam": 3.2134,
+      "seamSd": 0.0131,
+      "seamP90": 6.5693,
+      "shift": 1.7039,
+      "shape": 1.2499,
+      "warp": 1.2509,
+      "seamPx": 14.27
+     },
+     "sfm_dsm": {
+      "seam": 0.0923,
+      "seamSd": 0.0,
+      "seamP90": 0.1467,
+      "shift": 0.9434,
+      "shape": 0.2559,
+      "warp": 0.1907,
+      "seamPx": 0.41
+     }
+    },
+    "siradan": {
+     "gps": {
+      "seam": 5.8707,
+      "seamSd": 0.1616,
+      "seamP90": 10.0582,
+      "shift": 3.8737,
+      "shape": 3.5525,
+      "warp": 3.5215,
+      "seamPx": 26.07
+     },
+     "gps_dem": {
+      "seam": 4.8714,
+      "seamSd": 0.244,
+      "seamP90": 8.3258,
+      "shift": 3.5619,
+      "shape": 3.2344,
+      "warp": 3.1993,
+      "seamPx": 21.63
+     },
+     "toplu": {
+      "seam": 1.5492,
+      "seamSd": 0.0392,
+      "seamP90": 2.822,
+      "shift": 16.0299,
+      "shape": 15.9517,
+      "warp": 12.5333,
+      "secondsPython": 18.1428,
+      "seamPx": 6.88
+     },
+     "sfm_duz": {
+      "seam": 3.246,
+      "seamSd": 0.0487,
+      "seamP90": 6.6328,
+      "shift": 2.8635,
+      "shape": 1.3974,
+      "warp": 1.3022,
+      "seamPx": 14.41
+     },
+     "sfm_dsm": {
+      "seam": 0.0923,
+      "seamSd": 0.0001,
+      "seamP90": 0.1468,
+      "shift": 2.3314,
+      "shape": 0.6203,
+      "warp": 0.447,
+      "seamPx": 0.41
      }
     }
    }
