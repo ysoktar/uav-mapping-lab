@@ -113,6 +113,7 @@ export async function renderHow(root: HTMLElement) {
       <li><b>Yüzey modeli:</b> noktalardan arazinin ve ağaçların yüzeyi.</li>
       <li><b>Ortofoto:</b> yüzeyin her noktası, onu en dik gören fotoğraftan boyanır. Sonuç: her yeri tepeden görülüyormuş gibi tek bir harita.</li></ol>
     <div class="callout"><b>GPS neden fark etmiyor?</b> Fotoğraflar birbirine kendi ortak noktalarıyla bağlandığı için modelin içi tutarlıdır; dikişler santimetre düzeyindedir. GPS yalnızca bütün modeli dünyaya oturtmak için kullanılır: modeli bir bütün olarak kaydırır, döndürür, ölçekler. GPS kötüyse harita dünyada birkaç metre kayar ama kendi içinde bozulmaz. SUAS bu kaymayı puanlamıyor.</div>
+    <p><b>Özel sensör gerekmez.</b> Fotogrametri bir yazılımdır (ör. OpenDroneMap, açık kaynak, ücretsiz); canlı mozaikte kullanılan aynı kameranın fotoğraflarını işler. Piyasadaki yüz binlerce liralık "fotogrametri sensörleri" yalnızca daha iyi kameralardır, bu yöntem için şart değildir.</p>
     <p class="small muted">Bedeli: hesap ağırdır (Jetson'da dakikalar, tahmin) ve dokusu az zeminde (düz çimen, kum) ortak nokta bulunamazsa model kurulamaz.</p>
   </section>
 

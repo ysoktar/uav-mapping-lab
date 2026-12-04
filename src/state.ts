@@ -49,9 +49,14 @@ export function warnings(s: HwState): string[] {
   if (gim.sim?.mount === 'gimbal' && cam.weightG > 200 && gim.id === 'g2') out.push('Kamera ağırlığı küçük gimbal kapasitesini aşabilir.');
   if (pc.id === 'orin_nx16' && g('depolama').id === 'microsd') out.push('Jetson ile yoğun kayıt için NVMe önerilir.');
   if (g('gnss').needs?.some((n) => n.includes('baz')) ) out.push('RTK için baz istasyonu veya NTRIP düzeltme bağlantısı ve telemetri gerekir.');
+  const [lo] = hwTotals(s).costTl;
+  if (lo > BUDGET_TL) out.push(`Seçilen parçalar bütün İHA bütçesini (${fmtTl(BUDGET_TL)}) tek başına aşıyor.`);
+  else if (lo > BUDGET_TL * 0.5) out.push(`Seçilen haritalama parçaları bütçenin (${fmtTl(BUDGET_TL)}) yarısından fazlası; gövde, motor, batarya için az kalıyor.`);
   return out;
 }
 
+/** Bütün İHA için toplam bütçe (takımın verdiği). */
+export const BUDGET_TL = 400000;
 export const fmtTl = (v: number) => v.toLocaleString('tr-TR', { maximumFractionDigits: 0 }) + ' TL';
 export const fmtRange = ([a, b]: [number, number]) => (Math.round(a) === Math.round(b) ? fmtTl(a) : `${fmtTl(a)} – ${fmtTl(b)}`);
 export const allParts = PARTS;

@@ -36,9 +36,9 @@ export const PROC_OPTS: Record<P, ProcOpt> = {
     chain: [...BASE_CHAIN, 'önceden indirilen yükseklik modeli'], why: 'Tepeleri ve eğimi düzeltir; ağaç ve binaları düzeltmez. ABD için 1 m çözünürlüklü lidar yükseklik verisi (USGS 3DEP) ücretsiz.' },
   toplu: { name: 'İki boyutlu toplu hizalama: komşu fotoğrafların ortak noktalarıyla düzeltilmiş mozaik', short: 'İki boyutlu toplu hizalama', where: 'Jetson, tarama biter bitmez', method: 'toplu',
     chain: [...BASE_CHAIN, 'fotoğraf eşleştirme'], why: 'Dikişleri kapatır ama harita çarpılabilir. Eşleşme bulunamazsa GPS mozaiğine geri düşer.' },
-  sfm_jetson: { name: 'Fotogrametri (SfM + yüzey modeli + ortofoto, ör. OpenDroneMap) uçaktaki Jetson\'da', short: 'Fotogrametri, Jetson', where: 'Jetson, uçuşun geri kalanında', method: 'sfm_dsm', pess: 'sfm_duz',
+  sfm_jetson: { name: 'Fotogrametri yazılımı (SfM + yüzey modeli + ortofoto; OpenDroneMap, ücretsiz) uçaktaki Jetson\'da; aynı kamera, ek sensör yok', short: 'Fotogrametri, Jetson', where: 'Jetson, uçuşun geri kalanında', method: 'sfm_dsm', pess: 'sfm_duz',
     chain: [...BASE_CHAIN, 'fotoğraf eşleştirme', 'fotogrametri modelinin kurulması'], why: 'Uçak başka görevleri yaparken işleyebilir; dokusuz zeminde (çimen, tarla) model kurulamayabilir.' },
-  sfm_yer: { name: 'Fotogrametri yerde, GPU\'lu dizüstünde (fotoğraflar inişte aktarılır)', short: 'Fotogrametri, dizüstü', where: 'Yer istasyonu, inişten sonra', method: 'sfm_dsm', pess: 'sfm_duz',
+  sfm_yer: { name: 'Fotogrametri yazılımı yerde, GPU\'lu dizüstünde (fotoğraflar inişte aktarılır); aynı kamera, ek sensör yok', short: 'Fotogrametri, dizüstü', where: 'Yer istasyonu, inişten sonra', method: 'sfm_dsm', pess: 'sfm_duz',
     chain: [...BASE_CHAIN, 'fotoğraf eşleştirme', 'fotogrametri modelinin kurulması', 'dizüstüne aktarım', 'dizüstü bilgisayar'], why: 'Jetson\'dan hızlı ama ancak inişten sonra başlar; aktarım adımı ekler.' },
 };
 

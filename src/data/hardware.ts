@@ -127,8 +127,6 @@ export const PARTS: Part[] = [
   // ---- LiDAR ----
   { id: 'lidar_yok', slot: 'lidar', name: 'Yok', specs: '—', weightG: 0, powerW: 0, prices: [{ kind: 'tahmin', usd: [0, 0] }] },
   { id: 'mid360', slot: 'lidar', name: 'Livox Mid-360', specs: '360°×59° FOV, dahili IMU, ~40 m (%10 yansıtma)', weightG: 265, powerW: 6.5, prices: [T([750, 1000])], needs: ['Ethernet', 'Companion computer'] },
-  { id: 'avia', slot: 'lidar', name: 'Livox Avia', specs: '70°×77° FOV, uzun menzil, haritalama odaklı', weightG: 498, powerW: 9, prices: [T([1500, 2200])], needs: ['Ethernet', 'Companion computer'] },
-  { id: 'os1', slot: 'lidar', name: 'Ouster OS1', specs: '32–128 kanal, yüksek doğruluk', weightG: 450, powerW: 15, prices: [T([6000, 12000])], needs: ['Ethernet', 'Companion computer'] },
 
   // ---- mesafe ----
   { id: 'mesafe_yok', slot: 'mesafe', name: 'Yok', specs: '—', weightG: 0, powerW: 0, prices: [{ kind: 'tahmin', usd: [0, 0] }] },

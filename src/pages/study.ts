@@ -135,7 +135,7 @@ export async function renderStudy(root: HTMLElement) {
   root.innerHTML = `
   <section class="intro">
     <h1>SUAS 2027 haritası: hangi sistem?</h1>
-    <p>Bu sayfa bir mühendislik karşılaştırması: kurallardan gereksinimleri çıkarır, mantıklı her donanım ve algoritma seçeneğini <b>birden çok gerçek drone uçuşunda</b> (ormanlık, taş ocağı, tarla; farklı irtifalar) ölçer, sonra ağırlıklı bir karar matrisiyle sıralar. Ağırlıkları siz değiştirirsiniz; karar sizin. Sabit olan tek şey uçak bilgisayarı: <b>Jetson Orin NX 16 GB</b>.</p>
+    <p>Bu sayfa bir mühendislik karşılaştırması: kurallardan gereksinimleri çıkarır, mantıklı her donanım ve algoritma seçeneğini <b>birden çok gerçek drone uçuşunda</b> (ormanlık, taş ocağı, tarla; farklı irtifalar) ölçer, sonra ağırlıklı bir karar matrisiyle sıralar. Ağırlıkları siz değiştirirsiniz; karar sizin. Sabit olanlar: uçak bilgisayarı <b>Jetson Orin NX 16 GB</b> ve bütün İHA için <b>400 bin TL bütçe</b>. Buradaki "fotogrametri" bir <b>yazılım</b> (OpenDroneMap, açık kaynak, ücretsiz): aynı ucuz kameranın fotoğraflarını işler, pahalı fotogrametri sensörü gerekmez.</p>
     <ol class="steps"><li><a href="#k-ger">Gereksinimler</a></li><li><a href="#k-sec">Seçenekler</a></li><li><a href="#k-kanit">Kanıt: gerçek uçuşlar</a></li><li><a href="#k-rtk">RTK ve baz istasyonu</a></li><li><a href="#k-matris">Karşılaştırma</a></li><li><a href="#k-sonuc">Sonuç</a></li></ol>
   </section>
   <div id="study"><p class="muted">Ölçümler yükleniyor…</p></div>`;
