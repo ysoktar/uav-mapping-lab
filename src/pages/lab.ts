@@ -14,7 +14,7 @@ const CFG_KEY = 'uml.lab.cfg.v2', REAL_KEY = 'uml.lab.real.v1';
 /** Deney sayfasındaki gerçek uçuşlar. Yalnız kamerası yana yatmayan (gimballi) uçuşlar: sayfa kamerayı yön + öne eğim ile modelliyor. */
 const DATASETS: Record<RealConfig['dataset'], { name: string; info: string }> = {
   helenenschacht: { name: 'Helenenschacht orman yolu', info: "Autel EVO II Pro RTK ile 50 m'den çekilmiş 176 fotoğraf; ağaçlık, eğimli orman yolu. Kesin konum: uçuştaki RTK kaydı ve gimbal açısı. Sondaki 10 eğik fotoğraf haritada kullanılmaz. OpenDroneMap helenenschacht, GPL-3.0. İlk çalıştırmada ~33 MB indirilir; yöntem başına yaklaşık bir dakika sürer." },
-  sheffield: { name: 'Sheffield Cross parkı', info: "DJI Phantom 3 ile 64 m'den, kamera 15° öne eğik çekilmiş 172 fotoğraf; düz park, yollar, ağaç kümeleri. Uçakta sıradan GPS var; kesin konum ve açı, GPS kullanmadan kurulan fotogrametri modelinden alındı (GPS'e oturtulmuş). Kamu malı (pierotofy/drone_dataset_sheffield_cross). İlk çalıştırmada ~34 MB indirilir." },
+  sheffield: { name: 'Sheffield Cross parkı', info: "DJI Phantom 3 ile 64 m'den, kamera 15° öne eğik çekilmiş 172 fotoğraf; düz park, yollar, ağaç kümeleri. Uçakta sıradan GPS var; kesin konum ve açı, GPS kullanmadan fotogrametri yazılımıyla kurulan modelden alındı (GPS'e oturtulmuş). Kamu malı (pierotofy/drone_dataset_sheffield_cross). İlk çalıştırmada ~34 MB indirilir." },
 };
 const REAL_SELECTS: { key: keyof RealConfig; label: string; opts: Opt[] }[] = [
   { key: 'width', label: 'Çözünürlük', opts: [['960', '960 px'], ['480', '480 px'], ['240', '240 px']] },

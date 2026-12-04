@@ -27,7 +27,7 @@ export function renderNotes(root: HTMLElement) {
       <tr><td>GPS/IMU ile yansıtma (canlı mozaik)</td><td>İki boyutlu harita</td><td>Uçuş sırasında</td><td>—</td><td>Ölçüldü, 6 uçuş (Karşılaştırma)</td></tr>
       <tr><td>Görüntü eşleştirme + birleştirme</td><td>İki boyutlu mozaik</td><td>Uçuş sırasında da olabilir</td><td>ORB, AKAZE, optik akış</td><td>Ölçüldü, 1 uçuş (Ölçümler, Deney)</td></tr>
       <tr><td>İki boyutlu toplu hizalama</td><td>İki boyutlu mozaik</td><td>Tarama biter bitmez</td><td>—</td><td>Ölçüldü, 6 uçuş</td></tr>
-      <tr><td>Fotogrametri (SfM + yüzey modeli + ortofoto)</td><td>Ortofoto, yükseklik modeli</td><td>Uçuş sonrası ya da uçak başka görevdeyken</td><td>OpenDroneMap, COLMAP</td><td>Ölçüldü, 6 uçuş (SfM; ortofoto yüzeyi benzetildi)</td></tr>
+      <tr><td>Fotogrametri yazılımı: SfM ile model, yüzey modeli ve ortofoto</td><td>Ortofoto, yükseklik modeli</td><td>Uçuş sonrası ya da uçak başka görevdeyken</td><td>OpenDroneMap, COLMAP</td><td>Ölçüldü, 6 uçuş (SfM; ortofoto yüzeyi benzetildi)</td></tr>
       <tr><td>Derin öğrenme ile eşleştirme</td><td>Daha doğru eşleşme</td><td>GPU ile uçuş sırasında da olabilir</td><td>SuperPoint / DISK + LightGlue</td><td>Ölçüldü, 1 uçuş (Ölçümler)</td></tr>
       <tr><td>Görsel(-ataletsel) SLAM</td><td>Canlı harita + konum</td><td>Uçuş sırasında</td><td>ORB-SLAM3, VINS-Fusion</td><td>Denenmedi</td></tr>
       <tr><td>Öğrenilmiş üç boyutlu yeniden yapılandırma</td><td>Üç boyutlu nokta bulutu</td><td>Uçuş sonrası</td><td>VGGT, MASt3R</td><td>Denenmedi</td></tr>
@@ -39,7 +39,7 @@ export function renderNotes(root: HTMLElement) {
       <li>Karşılaştırma 6 açık veri uçuşunda (orman yolu, kasaba kenarı, taş ocağı, park, kırsal alan, tarla; 49–162 m). SUAS sahasında aynı kamera ve uçakla uçulmadı.</li>
       <li>Ölçüm düzeneğinin hangi yönteme iyimser davrandığı: <a href="#/">Karşılaştırma</a>, "Karşılaştırma ne kadar adil?" bölümü.</li>
       <li>Ölçümler ve Deney sayfaları uçakta canlı çalışan eşleştiricileri tek bir uçuşta (ve Deney'de ikinci olarak Sheffield'da) tarayıcıda ölçer; süreler cihazlardaki süreyi göstermez.</li>
-      <li>Fotogrametrinin Jetson'daki süresi ölçülmedi; x86'da ölçülen sürelerden ölçeklenmiş tahmin.</li>
+      <li>Fotogrametri yazılımının Jetson'daki süresi ölçülmedi; x86'da ölçülen sürelerden ölçeklenmiş tahmin.</li>
     </ul>
   </section>
 
@@ -48,7 +48,7 @@ export function renderNotes(root: HTMLElement) {
       <li>SUAS 2027 el kitabı RTK, baz istasyonu veya harita teslimi hakkında yeni bir kural getirecek mi?</li>
       <li>OpenDroneMap, Jetson Orin NX'te ~200 fotoğrafı kaç dakikada ortofotoya çeviriyor?</li>
       <li>Gerçek bir OpenDroneMap ortofotosunda dikiş hatası, buradaki benzetimden ne kadar büyük?</li>
-      <li>Fotogrametri dokusuz zeminde (çimen, tarla) SUAS sahasında kurulabiliyor mu?</li>
+      <li>Fotogrametri yazılımı, dokusuz zeminde (çimen, tarla) SUAS sahasında modeli kurabiliyor mu?</li>
     </ol>
   </section>`;
 }

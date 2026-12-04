@@ -1,6 +1,6 @@
 # UAV Mapping Lab
 
-SUAS 2027 alan haritası için sistem karşılaştırması: hangi GPS, hangi işleme yöntemi (canlı GPS mozaiği, iki boyutlu toplu hizalama, fotogrametri). Seçenekler altı açık veri drone uçuşunda ölçülür, sonuçlar ağırlıktan bağımsız ve ayarlanabilir ağırlıklarla yan yana konur. SUAS'ın istediği alanın 2B harita görüntüsüdür; fotogrametrideki yüzey modeli yalnızca bu haritayı dikişsiz yapmak için ara adımdır.
+SUAS 2027 alan haritası için sistem karşılaştırması: hangi GPS, hangi işleme yöntemi (canlı GPS mozaiği, iki boyutlu toplu hizalama, fotogrametri yazılımı). Seçenekler altı açık veri drone uçuşunda ölçülür, sonuçlar ağırlıktan bağımsız ve ayarlanabilir ağırlıklarla yan yana konur. SUAS'ın istediği alanın 2B harita görüntüsüdür; fotogrametrideki yüzey modeli yalnızca bu haritayı dikişsiz yapmak için ara adımdır.
 
 Site: https://ysoktar.github.io/uav-mapping-lab/
 
@@ -10,7 +10,7 @@ Site: https://ysoktar.github.io/uav-mapping-lab/
 | Parçalar | Kamera ve uçuş hesabı (yerde piksel, tarama süresi, bulanıklık), parça listesi, fiyatlar, hazır paketler |
 | Ölçümler | Uçakta canlı çalışan eşleştiricilerin (ORB, AKAZE, optik akış, SuperPoint) tek uçuşta ayrıntılı kıyaslaması, haritalar, kontrol noktası hataları, simülasyon |
 | Deney | Canlı yöntemleri tarayıcıda (OpenCV.js) gerçek uçuşta (Helenenschacht, Sheffield) ya da simülasyonda çalıştırma; canlı haritalama görünümü (uçak, iz, o ana kadar haritalanan kısım); kendi videonuzla deneme |
-| Nasıl çalışır | Her yaklaşımın (canlı GPS mozaiği, yükseklik modeli, eşleştirme, toplu hizalama, fotogrametri, RTK) çizimli ve gerçek fotoğraflı anlatımı |
+| Nasıl çalışır | Her yaklaşımın (canlı GPS mozaiği, yükseklik modeli, eşleştirme, toplu hizalama, fotogrametri yazılımı, RTK) çizimli ve gerçek fotoğraflı anlatımı |
 | Notlar | SUAS 2027 kuralları ve kaynaklar, sözlük, ölçütler, sınırlar, açık sorular |
 
 ## Geliştirme
@@ -38,7 +38,7 @@ yalnızca deney kodu veya senaryosu değişen deneyler yeniden çalışır, geri
 176 fotoğraf 960 px'e küçültüldü; RTK konumu, gimbal açıları ve yer kontrol noktaları `meta.json` içinde.
 Yeniden üretmek için: `python3 scripts/prepare_helenenschacht.py <veri seti klasörü>`
 
-`public/data/sheffield/`: [Sheffield Cross](https://github.com/pierotofy/drone_dataset_sheffield_cross) (kamu malı). Kamera yerleri ve açıları GPS kullanmadan kurulan fotogrametri modelinden (GPS'e oturtulmuş): `scripts/eval/export_lab.py`.
+`public/data/sheffield/`: [Sheffield Cross](https://github.com/pierotofy/drone_dataset_sheffield_cross) (kamu malı). Kamera yerleri ve açıları GPS kullanmadan fotogrametri yazılımıyla kurulan modelden (GPS'e oturtulmuş): `scripts/eval/export_lab.py`.
 
 ## Ölçüm betikleri (`scripts/eval`)
 
@@ -66,7 +66,7 @@ SuperPoint ağırlıkları yalnızca ticari olmayan kullanıma açıktır; DISK 
 
 ## Sınırlar
 
-Simülasyondaki arazi düzdür; gerçek veride haritalar düz zemin varsayar; toplu hizalama 2B'dir (3B arazi ve kamera kalibrasyonu çözen tam fotogrametri değil); tarayıcı süreleri Jetson sürelerini göstermez, satıcı dışı fiyatlar tahmindir (`src/data/hardware.ts`).
+Simülasyondaki arazi düzdür; gerçek veride haritalar düz zemin varsayar; toplu hizalama 2B'dir (3B arazi ve kamera kalibrasyonu çözen tam bir fotogrametri yazılımı değil); tarayıcı süreleri Jetson sürelerini göstermez, satıcı dışı fiyatlar tahmindir (`src/data/hardware.ts`).
 
 ## Çok uçuşlu değerlendirme (Karşılaştırma sayfasının verisi)
 

@@ -43,15 +43,15 @@ Site tarayıcıda JavaScript ile çizilir; içeriği makine okunur olarak aşağ
 
 ## Ne değerlendiriliyor (SUAS)
 - Harita 0–150 kayan puan, hakem gözüyle: kapsama, izdüşüm doğruluğu, dikiş, pozlama tutarlılığı. Metre cinsinden mutlak doğruluk puanlanmıyor.
-- Teslim edilen tek şey alanın 2B harita görüntüsü (PNG/JPEG). Üç boyutlu model istenmez; fotogrametrideki yüzey modeli yalnızca 2B haritayı dikişsiz yapmak için ara adımdır.
+- Teslim edilen tek şey alanın 2B harita görüntüsü (PNG/JPEG). Üç boyutlu model istenmez; fotogrametri yazılımının kurduğu yüzey modeli yalnızca 2B haritayı dikişsiz yapmak için ara adımdır.
 - 45 dakika: kurulum + uçuş + PNG/JPEG'in USB ile teslimi. Süre başlamadan hiçbir cihaz açılamaz.
 
 ## Ana bulgular
-- Fotogrametride (SfM + yüzey modeli ortofoto) dikiş hatası GPS türünden bağımsız, birkaç cm. GPS yalnızca puanlanmayan mutlak kaymayı etkiler.
+- Fotogrametri bir yazılımdır (OpenDroneMap, ücretsiz); aynı ucuz kameranın fotoğraflarını işler, ek sensör gerekmez. Fotogrametri yazılımının yüzey modeliyle ürettiği ortofotoda dikiş hatası GPS türünden bağımsız, yaklaşık 10 cm. GPS yalnızca puanlanmayan mutlak kaymayı etkiler.
 - Canlı GPS mozaiğinde dikiş hatası GPS hatasıyla büyür (RTK <1 m, sıradan GPS birkaç m).
 - İki boyutlu toplu hizalama dikişi kapatır ama haritayı çarpıtır.
-- Gimbal: gimbalsız kamerada IMU eğim hatası (1–3°) canlı mozaiği RTK ile bile metrelerce bozar; fotogrametri kamera açısını fotoğraflardan bulduğu için etkilenmez (data/tradestudy.json, datasets[].imuRuns).
-- Adillik: başvuru geometrisi fotogrametri modelinin kendisi; fotogrametri ve toplu hizalama sayıları iyimser, ama yöntemler arası 10–100 kat farkın altında. Ayrıntı Karşılaştırma sayfasında "Karşılaştırma ne kadar adil?".
+- Gimbal: gimbalsız kamerada IMU eğim hatası (1–3°) canlı mozaiği RTK ile bile metrelerce bozar; fotogrametri yazılımı kamera açısını fotoğraflardan bulduğu için etkilenmez (data/tradestudy.json, datasets[].imuRuns).
+- Adillik: başvuru geometrisi fotogrametri yazılımının kurduğu modelin kendisi; bu yüzden fotogrametri yazılımının ve toplu hizalamanın sayıları iyimser, ama yöntemler arası 10–100 kat farkın altında. Ayrıntı Karşılaştırma sayfasında "Karşılaştırma ne kadar adil?".
 - Öneri: RTK kullanılmasın; baz istasyonu 45 dakikanın içinde kurulmak zorunda, ek karmaşıklık ve hata yüzeyi.
 
 ## Karşılaştırma sayfası akışı
