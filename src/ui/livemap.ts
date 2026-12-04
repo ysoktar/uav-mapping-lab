@@ -23,7 +23,7 @@ export class LiveMap {
     this.el = document.createElement('div');
     this.el.className = 'livemap';
     this.el.innerHTML = `<div class="lm-head"><b>Canlı görünüm</b><span class="small muted lm-info"></span><button class="mini lm-play">Uçuşu oynat</button></div><div class="lm-stack"><canvas width="${SIZE}" height="${SIZE}"></canvas><canvas class="lm-top" width="${SIZE}" height="${SIZE}"></canvas></div>
-      <p class="small muted lm-legend">Kırmızı üçgen: uçak · kırmızı çizgi: uçtuğu yol · fotoğraflar: o ana kadar yere yerleşen kısım</p>`;
+      <p class="small muted lm-legend">Kırmızı üçgen: uçak · kırmızı çizgi: uçtuğu yol · fotoğraflar: o ana kadar yere yerleşen kısım. Gerçek uçuşta fotoğraflar yalnız GPS ve kamera açısıyla, düz zemin kabulüyle yerleştirilir (canlı GPS mozaiği); dikişlerdeki kaymalar bu yüzdendir.</p>`;
     this.cv = this.el.querySelector('canvas')!;
     this.g = this.cv.getContext('2d')!;
     this.o = this.el.querySelector<HTMLCanvasElement>('.lm-top')!.getContext('2d')!;

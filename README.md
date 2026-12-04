@@ -7,7 +7,7 @@ Site: https://ysoktar.github.io/uav-mapping-lab/
 
 | Sayfa | Ne var |
 |---|---|
-| Karşılaştırma | Ana sayfa. Mühendislik karşılaştırması (site karar vermez, sonuçları sunar): 1) SUAS kurallarından gereksinimler, 2) seçenekler (GPS × işleme = 15 sistem), 3) birden çok gerçek uçuşta ölçülen kanıt, 4) RTK ve baz istasyonu (hazırlayanın önerisi: RTK kullanılmasın; takımın kararı değil), 5) ağırlıktan bağımsız sonuçlar, ayarlanabilir ağırlıklar ve duyarlılık, 6) sonuçların özeti |
+| Karşılaştırma | Ana sayfa. Mühendislik karşılaştırması: 1) SUAS kurallarından gereksinimler, 2) seçenekler (GPS × işleme = 15 sistem), 3) birden çok gerçek uçuşta ölçülen kanıt, 4) RTK ve baz istasyonu (öneri: RTK kullanılmasın), 5) ağırlıktan bağımsız sonuçlar, ayarlanabilir ağırlıklar ve duyarlılık, 6) sonuçların özeti |
 | Parçalar | Kamera ve uçuş hesabı (yerde piksel, tarama süresi, bulanıklık), parça listesi, fiyatlar, hazır paketler |
 | Ölçümler | Parçalar sayfasındaki canlı yöntem sayılarının kaynağı: bütün GPS × yöntem kombinasyonları, haritalar, kontrol noktası hataları, GPS'siz yöntemler, simülasyon |
 | Deney | Canlı haritalama görünümü (uçak, iz, o ana kadar haritalanan kısım) ile; gerçek uçuş verisi veya simülasyonla, kendi ayarlarınızla tarayıcıda çalıştırma (OpenCV.js) veya kendi videonuzla deneme |

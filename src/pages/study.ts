@@ -135,7 +135,7 @@ export async function renderStudy(root: HTMLElement) {
   root.innerHTML = `
   <section class="intro">
     <h1>SUAS 2027 haritası: hangi sistem?</h1>
-    <p>Bu sayfa bir mühendislik karşılaştırması: kurallardan gereksinimleri çıkarır, mantıklı her donanım ve algoritma seçeneğini <b>birden çok gerçek drone uçuşunda</b> (ormanlık, taş ocağı, tarla; farklı irtifalar) ölçer, sonra sonuçları yan yana koyar. Site karar vermez, sonuçları sunar; ağırlıkları siz değiştirirsiniz. Sabit olanlar: uçak bilgisayarı <b>Jetson Orin NX 16 GB</b> ve bütün İHA için <b>400 bin TL bütçe</b>. Buradaki "fotogrametri" bir <b>yazılım</b> (OpenDroneMap, açık kaynak, ücretsiz): aynı ucuz kameranın fotoğraflarını işler, pahalı fotogrametri sensörü gerekmez.</p>
+    <p>SUAS 2027 alan haritası için mühendislik karşılaştırması: kurallardan gereksinimleri çıkarır, mantıklı her donanım ve algoritma seçeneğini <b>birden çok gerçek drone uçuşunda</b> (ormanlık, taş ocağı, tarla; farklı irtifalar) ölçer, sonra sonuçları yan yana koyar. Ağırlıklar ayarlanabilir. Sabit olanlar: uçak bilgisayarı <b>Jetson Orin NX 16 GB</b> ve bütün İHA için <b>400 bin TL bütçe</b>. Buradaki "fotogrametri" bir <b>yazılım</b> (OpenDroneMap, açık kaynak, ücretsiz): aynı ucuz kameranın fotoğraflarını işler, pahalı fotogrametri sensörü gerekmez.</p>
     <ol class="steps"><li><a href="#k-ger">Gereksinimler</a></li><li><a href="#k-sec">Seçenekler</a></li><li><a href="#k-kanit">Kanıt: gerçek uçuşlar</a></li><li><a href="#k-rtk">RTK ve baz istasyonu</a></li><li><a href="#k-matris">Karşılaştırma</a></li><li><a href="#k-sonuc">Sonuçların özeti</a></li></ol>
   </section>
   <div id="study"><p class="muted">Ölçümler yükleniyor…</p></div>`;
@@ -191,7 +191,7 @@ export async function renderStudy(root: HTMLElement) {
 
   <section class="card step" id="k-matris">
     <h2>Karşılaştırma</h2>
-    <p class="muted">15 sistemin her biri için 6 sayı. Hiçbirinde benim verdiğim puan yok: sayılar ya uçuşlardan <b>ölçüldü</b>, ya listeden <b>sayıldı</b> (sahada kurulan parça, çalışması şart olan parça), ya katalog fiyatı, ya da açıkça <b>tahmin</b> (yalnız süre). Hepsinde düşük değer iyi.</p>
+    <p class="muted">15 sistemin her biri için 6 sayı. Sayılar ya uçuşlardan <b>ölçüldü</b>, ya listeden <b>sayıldı</b> (sahada kurulan parça, çalışması şart olan parça), ya katalog fiyatı, ya da açıkça <b>tahmin</b> (yalnız süre). Hepsinde düşük değer iyi.</p>
     <div class="tablewrap" id="raw"></div>
 
     <h3>Ağırlık gerektirmeyen sonuç 1: geride kalan sistemler</h3>
@@ -297,7 +297,7 @@ function rtkSection(ds: Dataset[]) {
   const avg = (g: G, m: EvalMethod, k: 'seam' | 'shift' | 'warp') => mean(ds.map((d) => d.results[g][m][k] ?? d.results[g][m].shape));
   const row = (name: string, cells: string[]) => `<tr><td>${name}</td>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`;
   return `
-    <div class="callout"><b>Hazırlayanın önerisi (takımın kararı değil): RTK kullanılmasın.</b> Gerekçe: 45 dakikalık kural. Süre başlamadan hiçbir cihaz açılamıyor, yani baz istasyonu bu 45 dakikanın içinde kurulup konumunu ölçmek zorunda. RTK sisteme ek karmaşıklık ve ek hata yüzeyi getiriyor (ikinci alıcı, anten, tripod, telsiz; her biri ayrı arıza noktası). Getirisi az: canlı mozaikte biraz daha iyi sonuç, fotogrametride ölçülen fark yok. Karar takımın; aşağıda bütün sayılar var.</div>
+    <div class="callout"><b>Öneri: RTK kullanılmasın.</b> Gerekçe: 45 dakikalık kural. Süre başlamadan hiçbir cihaz açılamıyor, yani baz istasyonu bu 45 dakikanın içinde kurulup konumunu ölçmek zorunda. RTK sisteme ek karmaşıklık ve ek hata yüzeyi getiriyor (ikinci alıcı, anten, tripod, telsiz; her biri ayrı arıza noktası). Getirisi az: canlı mozaikte biraz daha iyi sonuç, fotogrametride ölçülen fark yok.</div>
     <p>RTK, GPS hatasını santimetreye indirir. Ama bunun için sahada, uçağın ~birkaç km yakınında, konumu sabit bir <b>baz istasyonu</b> çalışmalı ve düzeltmeleri telsizle uçağa göndermeli. Asıl soru: SUAS'ta bunun getirisi götürüsüne değer mi?</p>
     <h3>Getirisi: ölçülen</h3>
     <div class="tablewrap"><table class="metrics rtkcmp"><thead><tr><th>${ds.length} uçuşun ortalaması</th><th>Sıradan GPS</th><th>Çift frekans</th><th>RTK</th></tr></thead><tbody>

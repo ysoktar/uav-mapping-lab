@@ -61,7 +61,7 @@ export function renderDecide(root: HTMLElement) {
   root.innerHTML = `
   <section class="intro">
     <h1>Parçalar: GPS, yöntem, kamera ve liste</h1>
-    <p>Sistemlerin karşılaştırması <a href="#/">Karşılaştırma</a> sayfasında; bu sayfa parçaları seçtirir. Buradaki yöntemler uçakta canlı çalışan mozaik yöntemleri (fotogrametri değil); onlarda GPS sonucu çok değiştirir. Dört adım sırayla: önce GPS, sonra haritanın nasıl yapılacağı, sonra kamera, en sonda geri kalan parçalar. Her adımdaki sayılar gerçek bir drone uçuşunun 166 fotoğrafından ölçüldü (<a href="#/olcumler">Ölçümler</a>). Seçimleriniz tarayıcıda saklanır.</p>
+    <p>Parça seçimi. Sistemlerin karşılaştırması: <a href="#/">Karşılaştırma</a>. Buradaki yöntemler uçakta canlı çalışan mozaik yöntemleri (fotogrametri değil); onlarda GPS sonucu çok değiştirir. Dört adım sırayla: önce GPS, sonra haritanın nasıl yapılacağı, sonra kamera, en sonda geri kalan parçalar. Her adımdaki sayılar gerçek bir drone uçuşunun 166 fotoğrafından ölçüldü (<a href="#/olcumler">Ölçümler</a>). Seçimleriniz tarayıcıda saklanır.</p>
     <ol class="steps"><li><a href="#s-gps">GPS</a></li><li><a href="#s-yontem">Harita nasıl yapılacak</a></li><li><a href="#s-kamera">Kamera ve uçuş</a></li><li><a href="#s-liste">Parça listesi</a></li></ol>
   </section>
 
@@ -73,7 +73,7 @@ export function renderDecide(root: HTMLElement) {
       <li><b>Sahada yeri ölçülmüş işaret yok</b>; harita yalnızca drone'daki GPS, IMU ve kamerayla kurulur. İrtifa 150–400 ft (46–122 m).</li>
       <li><b>Hafif uçak daha çok puan alıyor</b> (≤4,5 kg tam puan). Harita uçuştan sonra yerde işlenebilir.</li>
     </ul>
-    <p class="small muted">Kuralların ayrıntısı ve kaynaklar: <a href="#/notlar">Notlar</a>. TEKNOFEST'te haritalama görevi olmadığı için bu site onu kapsamıyor.</p>
+    <p class="small muted">Kuralların ayrıntısı ve kaynaklar: <a href="#/notlar">Notlar</a>.</p>
   </section>
 
   <section class="card step" id="s-gps">
@@ -240,10 +240,10 @@ function rtkFacts(M: MF, st: HwState): string {
     ["Türkiye'den taşıma", "Kart + anten ~300 g, bavulda. Sivil GNSS alıcıları ihracat kısıtlamasına girmez. Powerbank kabin bagajında. (Telemetri telsizi ABD'de 915 MHz olmalı; bu her durumda gerekli.)", 'Ek bir şey yok'],
     ['Kurallar', "SUAS 2026 el kitabında ve 2027 Primer'da RTK, baz istasyonu veya düzeltme hakkında madde yok (ne yasak ne izin). Yerdeki direk ≤15 ft. Güvenlik açısından kritik işlevler internete bağlı olamaz, bu yüzden internetten düzeltme (NTRIP) yerine kendi baz istasyonunuz. 2027 el kitabı çıkınca kontrol edin.", 'Kural sorunu yok'],
     ['Riskler', 'Baz oynarsa veya telemetri koparsa alıcı düzeltmesiz moda düşer (çift frekanslı gibi); harita bozulmaz, RTK avantajı gider. Kurulum görev süresinden yer.', `Dikiş hatası RTK'nın ~${ratio(bC?.v)} katı (çift frekanslı) veya ~${ratio(bS?.v)} katı (sıradan); toplu hizalama yazılımı yerde çalışmalı.`],
-    ['Ara seçenek: PPK', "Baz yine kurulur ama düzeltme uçuşta gönderilmez: uçak ve baz ham veriyi kaydeder, inişten sonra birleştirilir (ör. RTKLIB). Telemetri gerekmez, sonuç RTK'ya yakın. Bu sitede ölçülmedi.", ''],
+    ['Ara seçenek: PPK', "Baz yine kurulur ama düzeltme uçuşta gönderilmez: uçak ve baz ham veriyi kaydeder, inişten sonra birleştirilir (ör. RTKLIB). Telemetri gerekmez, sonuç RTK'ya yakın. Ölçülmedi.", ''],
   ];
   return `<div class="tablewrap"><table class="metrics results rtkcmp"><thead><tr><th></th><th>RTK ile</th><th>RTK'sız</th></tr></thead><tbody>
     ${rows.map(([k, a, b]) => `<tr><td><b>${k}</b></td><td class="small">${a}</td><td class="small">${b}</td></tr>`).join('')}
     </tbody></table></div>
-    <p class="small muted">"Tahminen" ve "ölçmedik" yazan bilgiler bu sitede doğrulanmadı. Ölçülen sayılar ağaçlık arazide; açık sahada hepsi küçülür.</p>`;
+    <p class="small muted">"Tahminen" ve "ölçmedik" yazan bilgiler doğrulanmadı. Ölçülen sayılar ağaçlık arazide; açık sahada hepsi küçülür.</p>`;
 }

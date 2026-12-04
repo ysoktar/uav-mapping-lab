@@ -34,7 +34,7 @@ export const COMPETITIONS: Competition[] = [
 
 export function competitionCard(): string {
   return `<section class="card comps"><h2>SUAS 2027 ne istiyor?</h2>
-    <p class="muted">Bu sitenin amacı SUAS 2027'deki alan haritası için donanım ve yöntem seçmek. Kurallar Aralık 2026'da okunabilen belgelerden özetlendi; 2027 el kitabı çıkınca güncellenmeli.
+    <p class="muted">Kurallar Aralık 2026'da okunabilen belgelerden özetlendi; 2027 el kitabı çıkınca güncellenmeli.
     TEKNOFEST'te (İHA ve Sürü İHA) haritalama görevi olmadığı için burada yer almıyor.</p>
     <p class="note">Yarışma alanında önceden yeri ölçülmüş işaret (yer kontrol noktası) olmayacak. Bu yüzden buradaki yöntemlerin hiçbiri kontrol noktası kullanmıyor: yalnızca drone'daki GPS, IMU ve kamera. Sayfadaki 5 kontrol noktası sadece bizim ölçüm cetvelimiz; haritayı kurarken değil, kurulduktan sonra notu vermek için kullanılıyor.</p>
     <div class="compgrid">${COMPETITIONS.map((c) => `<article>
